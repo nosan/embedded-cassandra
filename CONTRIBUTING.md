@@ -25,10 +25,24 @@ You need `JDK 11` or newer. The project is built with the Maven Wrapper:
 ./mvnw clean verify
 ```
 
-This compiles the code, runs [Checkstyle](src/checkstyle/checkstyle.xml), runs the unit and integration tests, and
-generates the reference documentation into `target/generated-docs`.
+This checks the formatting and [Checkstyle](src/checkstyle/checkstyle.xml) rules, compiles the code, runs the unit and
+integration tests, and generates the reference documentation into `target/generated-docs`.
 
 The integration tests start a real Apache Cassandra, so the first run downloads it into `~/.embedded-cassandra`.
+
+## Code Formatting
+
+The source code is formatted with [Spring Java Format](https://github.com/spring-io/spring-javaformat), and the build
+fails if a file is not formatted. To format all files, run:
+
+```bash
+./mvnw spring-javaformat:apply
+```
+
+Spring Java Format also provides plugins for
+[IntelliJ IDEA](https://github.com/spring-io/spring-javaformat#intellij-idea) and
+[Eclipse](https://github.com/spring-io/spring-javaformat#eclipse) that apply the same formatting when you reformat code
+in the IDE.
 
 ## Pull Request Checklist
 
@@ -36,7 +50,8 @@ The integration tests start a real Apache Cassandra, so the first run downloads 
 - Keep commits small and focused, with a clear commit message.
 - Add tests for the fixed bug or the new feature.
 - Make sure `./mvnw clean verify` passes.
-- Follow the existing code style (enforced by Checkstyle):
+- Run `./mvnw spring-javaformat:apply` before committing.
+- Follow the existing code style (enforced by Spring Java Format and Checkstyle):
     - indent with tabs;
     - every source file starts with the Apache license header
       (`Copyright 2020-present the original author or authors.`);
