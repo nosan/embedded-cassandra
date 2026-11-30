@@ -1,33 +1,110 @@
-name: Build and Deploy Release
+name: Release
+run-name: Release ${{ inputs.release-version || '(version from pom.xml)' }}
+
+# One-click release, started manually from the Actions tab on the master branch:
+#   1. sets the release version and points README.md to it, commits "RELEASE x.y.z" and tags it "x.y.z"
+#   2. builds, signs and deploys the release to Maven Central
+#   3. publishes the reference documentation to GitHub Pages (/x.y.z and /latest)
+#   4. sets the next development version and commits "Next development version x.y.(z+1)-SNAPSHOT"
+#   5. pushes both commits and the tag, then creates a GitHub release with generated notes
+# Nothing is pushed unless the deployment succeeds, so a failed run can simply be restarted.
+on:
+  workflow_dispatch:
+    inputs:
+      release-version:
+        description: 'Release version, e.g. 5.0.5 (default: the current version without -SNAPSHOT)'
+        required: false
+        type: string
+      next-version:
+        description: 'Next development version, e.g. 5.1.0-SNAPSHOT (default: the next patch version)'
+        required: false
+        type: string
+
 permissions:
   contents: write
-on:
-  push:
-    tags:
-      - '5.*.*'
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  build:
+  release:
+    name: Release
     runs-on: 'ubuntu-latest'
+    if: github.ref == 'refs/heads/master'
     steps:
       - name: Check Out Code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          # A token that may push to master (needed if master is protected); falls back to GITHUB_TOKEN.
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
       - name: Set up Project
         uses: actions/setup-java@v6
         with:
           java-version: 11
           distribution: 'liberica'
+          cache: 'maven'
           server-id: central
           server-username-env-var: MAVEN_USERNAME
           server-password-env-var: MAVEN_CENTRAL_TOKEN
           gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-      - name: Build and Deploy
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Determine Versions
+        id: versions
+        env:
+          RELEASE_VERSION: ${{ inputs.release-version }}
+          NEXT_VERSION: ${{ inputs.next-version }}
+        run: |
+          CURRENT_VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          RELEASE_VERSION=${RELEASE_VERSION:-${CURRENT_VERSION%-SNAPSHOT}}
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release version '$RELEASE_VERSION' must have the format x.y.z"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$RELEASE_VERSION" > /dev/null; then
+            echo "::error::Tag '$RELEASE_VERSION' already exists"
+            exit 1
+          fi
+          IFS=. read -r MAJOR MINOR PATCH <<< "$RELEASE_VERSION"
+          NEXT_VERSION=${NEXT_VERSION:-$MAJOR.$MINOR.$((PATCH + 1))-SNAPSHOT}
+          if [[ ! "$NEXT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
+            echo "::error::Next development version '$NEXT_VERSION' must have the format x.y.z-SNAPSHOT"
+            exit 1
+          fi
+          echo "Releasing $RELEASE_VERSION (current $CURRENT_VERSION), next development version $NEXT_VERSION"
+          echo "release=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "next=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+      - name: Set Release Version
+        env:
+          VERSION: ${{ steps.versions.outputs.release }}
+        run: |
+          ./mvnw -B -q versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+          perl -0pi -e '
+            s#(<artifactId>embedded-cassandra</artifactId>\s*<version>)[^<]+(</version>)#${1}$ENV{VERSION}${2}#g;
+            s#(com\.github\.nosan:embedded-cassandra:)[^\x27"\s]+#${1}$ENV{VERSION}#g;
+          ' README.md
+          git diff --stat
+          git commit -q -am "RELEASE $VERSION"
+          git tag "$VERSION"
+      - name: Build and Deploy to Maven Central
         run: ./mvnw -B clean deploy
         env:
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           MAVEN_CENTRAL_TOKEN: ${{ secrets.OSSRH_TOKEN }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE  }}
-      - name: Update Documentation
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      - name: Prepare Documentation
+        env:
+          VERSION: ${{ steps.versions.outputs.release }}
+        run: |
+          # /latest always points to the most recent release; README.md links there.
+          rm -rf target/generated-docs/latest
+          cp -R "target/generated-docs/$VERSION" target/generated-docs/latest
+      - name: Publish Documentation
         uses: peaceiris/actions-gh-pages@v4
         with:
           publish_branch: gh-pages
@@ -35,3 +112,22 @@ jobs:
           publish_dir: ./target/generated-docs
           keep_files: true
           enable_jekyll: true
+      - name: Set Next Development Version
+        env:
+          VERSION: ${{ steps.versions.outputs.next }}
+        run: |
+          ./mvnw -B -q versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+          git commit -q -am "Next development version $VERSION"
+      - name: Push Changes
+        env:
+          TAG: ${{ steps.versions.outputs.release }}
+        run: git push --atomic origin HEAD:master "refs/tags/$TAG"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          VERSION: ${{ steps.versions.outputs.release }}
+        run: |
+          gh release create "$VERSION" --title "$VERSION" --generate-notes --verify-tag \
+            "target/embedded-cassandra-$VERSION.jar" \
+            "target/embedded-cassandra-$VERSION-sources.jar" \
+            "target/embedded-cassandra-$VERSION-javadoc.jar"

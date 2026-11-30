@@ -1,10 +1,19 @@
 name: Build and Deploy Snapshot
-permissions:
-  contents: write
+
+# Every push to master deploys the current development version (x.y.z-SNAPSHOT) to the Maven Central snapshot
+# repository and publishes its reference documentation to GitHub Pages (/x.y.z-SNAPSHOT).
 on:
   push:
     branches:
       - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: 'ubuntu-latest'
@@ -16,6 +25,7 @@ jobs:
         with:
           java-version: 11
           distribution: 'liberica'
+          cache: 'maven'
           server-id: central
           server-username-env-var: MAVEN_USERNAME
           server-password-env-var: MAVEN_CENTRAL_TOKEN
@@ -24,16 +34,19 @@ jobs:
       - name: Get Version
         id: get_version
         run: |
-          VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$VERSION" != *-SNAPSHOT ]]; then
+            echo "::notice::Version '$VERSION' is not a snapshot, skipping deployment"
+          fi
       - name: Build and Deploy
         if: ${{ endsWith(steps.get_version.outputs.version, '-SNAPSHOT') }}
         run: ./mvnw -B clean deploy
         env:
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           MAVEN_CENTRAL_TOKEN: ${{ secrets.OSSRH_TOKEN }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE  }}
-      - name: Update Documentation
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      - name: Publish Documentation
         if: ${{ endsWith(steps.get_version.outputs.version, '-SNAPSHOT') }}
         uses: peaceiris/actions-gh-pages@v4
         with:

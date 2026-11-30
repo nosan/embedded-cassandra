@@ -1,6 +1,14 @@
 name: "Manual Update documentation"
 
-on: [ workflow_dispatch ]
+# Rebuilds and publishes the reference documentation of any branch or tag to GitHub Pages (/x.y.z).
+# Building a release tag also refreshes /latest, e.g. run it for the most recent release tag to (re)create /latest.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or tag to build the documentation from, e.g. 5.0.4 (default: the selected branch)'
+        required: false
+        type: string
 permissions:
   contents: write
 jobs:
@@ -9,13 +17,24 @@ jobs:
     steps:
       - name: Check Out Code
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
       - name: Set up Project
         uses: actions/setup-java@v6
         with:
           java-version: 11
           distribution: 'liberica'
+          cache: 'maven'
       - name: Build
         run: ./mvnw -B clean verify
+      - name: Prepare Documentation
+        run: |
+          VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [[ "$VERSION" != *-SNAPSHOT ]]; then
+            echo "::notice::Publishing $VERSION as /latest"
+            rm -rf target/generated-docs/latest
+            cp -R "target/generated-docs/$VERSION" target/generated-docs/latest
+          fi
       - name: Push Docs
         uses: peaceiris/actions-gh-pages@v4
         with:
