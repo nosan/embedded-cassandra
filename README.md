@@ -1,6 +1,7 @@
 Embedded Cassandra
 ==================
-![Github CI](https://github.com/nosan/embedded-cassandra/workflows/build/badge.svg)
+[![Build](https://github.com/nosan/embedded-cassandra/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/nosan/embedded-cassandra/actions/workflows/build.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/com.github.nosan/embedded-cassandra)](https://central.sonatype.com/artifact/com.github.nosan/embedded-cassandra)
 
 Embedded Cassandra provides an easy way to start and stop [Apache Cassandra](https://cassandra.apache.org) from Java
 code — ideal for integration tests.
@@ -15,7 +16,7 @@ It runs the **real** Apache Cassandra distribution in a separate process and tak
 
 ## Documentation
 
-- [Reference documentation (latest release)](https://nosan.github.io/embedded-cassandra/5.0.4)
+- [Reference documentation (latest release)](https://nosan.github.io/embedded-cassandra/latest)
 - [All versions](https://nosan.github.io/embedded-cassandra)
 
 ## Requirements
@@ -92,7 +93,7 @@ Cassandra cassandra = new CassandraBuilder()
 		.build();
 ```
 
-See the [reference documentation](https://nosan.github.io/embedded-cassandra/5.0.4) for all options and how-to guides
+See the [reference documentation](https://nosan.github.io/embedded-cassandra/latest) for all options and how-to guides
 (SSL, authentication, random ports, shared instances across tests, offline usage, and more).
 
 ## Issues
