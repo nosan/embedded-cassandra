@@ -547,4 +547,22 @@ class DefaultCassandraDatabaseFactoryTests {
 				seeds -> Arrays.stream(seeds.split(",")).collect(Collectors.toList())).orElse(Collections.emptyList());
 	}
 
+	@Test
+	void randomPortsAreDistinct(@TempDir Path workingDirectory) throws Exception {
+		initWorkingDir(workingDirectory);
+		this.systemProperties.put("cassandra.native_transport_port", 0);
+		this.systemProperties.put("cassandra.storage_port", 0);
+		this.systemProperties.put("cassandra.jmx.local.port", 0);
+		this.configProperties.put("ssl_storage_port", 0);
+		this.configProperties.put("native_transport_port_ssl", 0);
+		CassandraDatabase database = create(Version.parse("4.0"), workingDirectory);
+		Set<Object> ports = new LinkedHashSet<>();
+		ports.add(database.getSystemProperties().get("cassandra.native_transport_port"));
+		ports.add(database.getSystemProperties().get("cassandra.storage_port"));
+		ports.add(database.getSystemProperties().get("cassandra.jmx.local.port"));
+		ports.add(database.getConfigProperties().get("ssl_storage_port"));
+		ports.add(database.getConfigProperties().get("native_transport_port_ssl"));
+		assertThat(ports).hasSize(5).doesNotContain("0");
+	}
+
 }

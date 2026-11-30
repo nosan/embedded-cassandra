@@ -18,6 +18,7 @@ package com.github.nosan.embedded.cassandra;
 
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,28 +51,55 @@ final class RandomPortProcessor implements CassandraConfigurationProcessor {
 
 	@Override
 	public CassandraConfiguration process(CassandraConfiguration configuration) throws IOException {
-		Map<String, String> systemProperties = new LinkedHashMap<>(configuration.getSystemProperties());
-		for (String name : SYSTEM_PROPERTY_PORTS) {
-			if (isRandom(systemProperties.get(name))) {
-				systemProperties.put(name, getFreePort());
+		// sockets stay open until all ports are picked, otherwise the OS may hand out the same port twice
+		List<ServerSocket> sockets = new ArrayList<>();
+		try {
+			Map<String, String> systemProperties = new LinkedHashMap<>(configuration.getSystemProperties());
+			for (String name : SYSTEM_PROPERTY_PORTS) {
+				if (isRandom(systemProperties.get(name))) {
+					systemProperties.put(name, getFreePort(sockets));
+				}
 			}
-		}
-		Map<String, Object> configProperties = new LinkedHashMap<>(configuration.getConfigProperties());
-		for (String name : CONFIG_PROPERTY_PORTS) {
-			if (isRandom(configProperties.get(name))) {
-				configProperties.put(name, getFreePort());
+			Map<String, Object> configProperties = new LinkedHashMap<>(configuration.getConfigProperties());
+			for (String name : CONFIG_PROPERTY_PORTS) {
+				if (isRandom(configProperties.get(name))) {
+					configProperties.put(name, getFreePort(sockets));
+				}
 			}
+			return configuration.withSystemProperties(systemProperties).withConfigProperties(configProperties);
 		}
-		return configuration.withSystemProperties(systemProperties).withConfigProperties(configProperties);
+		finally {
+			close(sockets);
+		}
 	}
 
 	private boolean isRandom(Object port) {
 		return "0".equals(Objects.toString(port, null));
 	}
 
-	private String getFreePort() throws IOException {
-		try (ServerSocket ss = new ServerSocket(0)) {
-			return Integer.toString(ss.getLocalPort());
+	private String getFreePort(List<ServerSocket> sockets) throws IOException {
+		ServerSocket socket = new ServerSocket(0);
+		sockets.add(socket);
+		return Integer.toString(socket.getLocalPort());
+	}
+
+	private void close(List<ServerSocket> sockets) throws IOException {
+		IOException failure = null;
+		for (ServerSocket socket : sockets) {
+			try {
+				socket.close();
+			}
+			catch (IOException ex) {
+				if (failure == null) {
+					failure = ex;
+				}
+				else {
+					failure.addSuppressed(ex);
+				}
+			}
+		}
+		if (failure != null) {
+			throw failure;
 		}
 	}
 
