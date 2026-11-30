@@ -31,6 +31,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -82,10 +83,11 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	private final Path downloadDirectory;
 
 	/**
-	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} and {@code user.home} directory.
+	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} (1 minute connect and read
+	 * timeouts) and {@code user.home} directory.
 	 */
 	public WebCassandraDirectoryProvider() {
-		this(new JdkHttpClient(), Paths.get(System.getProperty("user.home")));
+		this(createDefaultHttpClient(), Paths.get(System.getProperty("user.home")));
 	}
 
 	/**
@@ -99,12 +101,13 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	}
 
 	/**
-	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} and provided download directory.
+	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} (1 minute connect and read
+	 * timeouts) and provided download directory.
 	 *
 	 * @param downloadDirectory the download directory
 	 */
 	public WebCassandraDirectoryProvider(Path downloadDirectory) {
-		this(new JdkHttpClient(), downloadDirectory);
+		this(createDefaultHttpClient(), downloadDirectory);
 	}
 
 	/**
@@ -366,6 +369,10 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 					&& Files.isDirectory(path.resolve("conf"));
 		}
 		return false;
+	}
+
+	private static HttpClient createDefaultHttpClient() {
+		return new JdkHttpClient(Duration.ofMinutes(1), Duration.ofMinutes(1));
 	}
 
 	private static CassandraPackage createPackage(String name, String uri) {

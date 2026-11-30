@@ -373,8 +373,8 @@ class WebCassandraDirectoryProviderTests {
 		WebCassandraDirectoryProvider wcdp = new WebCassandraDirectoryProvider();
 		assertThat(wcdp).extracting("httpClient").isInstanceOf(JdkHttpClient.class);
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.proxy", null);
-		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.readTimeout", null);
-		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.connectTimeout", null);
+		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.readTimeout", Duration.ofMinutes(1));
+		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.connectTimeout", Duration.ofMinutes(1));
 		assertThat(wcdp).hasFieldOrPropertyWithValue("downloadDirectory", Paths.get(System.getProperty("user.home")));
 	}
 
@@ -391,8 +391,8 @@ class WebCassandraDirectoryProviderTests {
 		WebCassandraDirectoryProvider wcdp = new WebCassandraDirectoryProvider(dir);
 		assertThat(wcdp).extracting("httpClient").isInstanceOf(JdkHttpClient.class);
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.proxy", null);
-		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.readTimeout", null);
-		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.connectTimeout", null);
+		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.readTimeout", Duration.ofMinutes(1));
+		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.connectTimeout", Duration.ofMinutes(1));
 		assertThat(wcdp).hasFieldOrPropertyWithValue("downloadDirectory", dir);
 	}
 
