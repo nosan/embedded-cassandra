@@ -32,9 +32,14 @@ import java.util.Map;
  * that is part of a key can be escaped with a backslash ({@code a\.b}), and a literal
  * backslash preceding a period can be escaped with another backslash ({@code a\\.b}).
  * <p>
- * When both the existing value and the new value are maps, they are merged recursively;
- * otherwise, the existing value is replaced. The original properties are never modified:
- * maps along the property path are copied.
+ * Values are merged the way Helm merges values:
+ * <ul>
+ * <li>only the property name is a path; keys inside a map value are literal keys;</li>
+ * <li>a map value is deep-merged into an existing map, key by key;</li>
+ * <li>any other value (including a list) replaces the existing value;</li>
+ * <li>a {@code null} value removes the key, also inside a map value.</li>
+ * </ul>
+ * The original properties are never modified: maps along the property path are copied.
  *
  * @author Dmytro Nosan
  */
@@ -65,7 +70,8 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 	}
 
 	/**
-	 * Returns a copy of {@code target} with the given property set.
+	 * Returns a copy of {@code target} with the given property set (or removed, if
+	 * {@code value} is {@code null}).
 	 * @param target the properties to start from (not modified)
 	 * @param fullName the full property name, used in error messages
 	 * @param parentName the name of the parent property, used in error messages
@@ -78,14 +84,23 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 			String name, Object value) {
 		PropertyName propertyName = new PropertyName(name);
 		String key = propertyName.getKey();
+		if (key.isEmpty()) {
+			throw new IllegalArgumentException(
+					propertyName.hasNested() ? String.format("Config property: '%s' is invalid", fullName)
+							: "Config property must not be empty");
+		}
 		Object existing = target.get(key);
 		Map<String, Object> result = new LinkedHashMap<>(target);
 		if (propertyName.hasNested()) {
-			if (key.isEmpty()) {
-				throw new IllegalArgumentException(
-						String.format("Config property: '%s' is invalid", key + "." + propertyName.getNested()));
+			if (existing == null && value == null) {
+				// nothing to remove
+				return result;
 			}
 			if (existing != null && !(existing instanceof Map)) {
+				if (value == null) {
+					// nothing to remove
+					return result;
+				}
 				throw new IllegalArgumentException(String.format(
 						"Config property: '%s: %s'" + " cannot be set. Property: '%s.%s' has a type: '%s'"
 								+ " and it cannot have nested properties.",
@@ -95,19 +110,39 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 			result.put(key, withProperty(parent, fullName, key, propertyName.getNested(), value));
 			return result;
 		}
-		if (key.isEmpty()) {
-			throw new IllegalArgumentException("Config property must not be empty");
-		}
-		if (existing instanceof Map && value instanceof Map) {
-			Map<String, Object> merged = (Map<String, Object>) existing;
-			for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-				String childName = String.valueOf(entry.getKey());
-				merged = withProperty(merged, key + "." + childName, key, childName, entry.getValue());
-			}
-			result.put(key, merged);
+		if (value == null) {
+			result.remove(key);
 		}
 		else {
-			result.put(key, value);
+			result.put(key, merge(existing, value));
+		}
+		return result;
+	}
+
+	/**
+	 * Merges {@code value} into {@code existing}. A map value is deep-merged into
+	 * {@code existing} (or into an empty map, if {@code existing} is not a map) by its
+	 * literal keys, and its {@code null} entries remove the corresponding keys. Any other
+	 * value replaces {@code existing}.
+	 * @param existing the existing value (not modified)
+	 * @param value the new value, not {@code null}
+	 * @return the merged value
+	 */
+	private Object merge(Object existing, Object value) {
+		if (!(value instanceof Map)) {
+			return value;
+		}
+		Map<Object, Object> result = new LinkedHashMap<>();
+		if (existing instanceof Map) {
+			result.putAll((Map<?, ?>) existing);
+		}
+		for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
+			if (entry.getValue() == null) {
+				result.remove(entry.getKey());
+			}
+			else {
+				result.put(entry.getKey(), merge(result.get(entry.getKey()), entry.getValue()));
+			}
 		}
 		return result;
 	}

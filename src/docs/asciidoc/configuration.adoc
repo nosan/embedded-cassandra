@@ -176,7 +176,15 @@ parent:
 ----
 
 You can also pass a `Map` (or a `Collection`) as a value.
-When both the existing and the new value are maps, they are merged recursively.
+Values are merged the same way Helm merges values:
+
+* Only the property name is a path.
+Keys inside a `Map` value are literal keys, so `addConfigProperty("parent", Map.of("child.with.dots", "value"))`
+produces the YAML shown above.
+* A `Map` value is merged recursively into the existing map: keys you don't set are kept.
+* Any other value, including a list, replaces the existing value.
+* A `null` value removes the property, for example `addConfigProperty("client_encryption_options.keystore", null)`.
+A `null` entry inside a `Map` value removes that key.
 
 === Value Types
 

@@ -708,7 +708,8 @@ public class CassandraBuilder {
 	 * @param name the name of the configuration property (e.g.,
 	 * {@code native_transport_port}, {@code client_encryption_options.enabled}); must not
 	 * be {@code null} or empty
-	 * @param value the value of the configuration property
+	 * @param value the value of the configuration property; {@code null} removes the
+	 * property from {@code cassandra.yaml}
 	 * @return this builder instance for method chaining
 	 * @see #addConfigProperties(Map)
 	 * @see #configProperties(Map)

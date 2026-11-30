@@ -17,8 +17,11 @@
 package com.github.nosan.embedded.cassandra;
 
 import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -70,6 +73,113 @@ class ConfigPropertiesMergeProcessorTests {
 				new ConfigValueConverter())
 			.process(configuration);
 		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("b.c", 1)));
+	}
+
+	@Test
+	void mapValueKeysAreLiteralWhenPropertyIsMissing() throws IOException {
+		CassandraConfiguration configuration = new CassandraConfiguration(Collections.emptyMap(),
+				Collections.emptyMap());
+		CassandraConfiguration result = process(configuration, Map.of("a", Map.of("b.c", 1)));
+		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("b.c", 1)));
+	}
+
+	@Test
+	void mapValueKeysAreLiteralWhenPropertyIsMerged() throws IOException {
+		Map<String, Object> yaml = new LinkedHashMap<>();
+		yaml.put("a", new LinkedHashMap<>(Map.of("x", 0, "b", Map.of("c", 2))));
+		CassandraConfiguration configuration = new CassandraConfiguration(yaml, Collections.emptyMap());
+		CassandraConfiguration result = process(configuration, Map.of("a", Map.of("b.c", 1)));
+		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("x", 0, "b", Map.of("c", 2), "b.c", 1)));
+	}
+
+	@Test
+	void listsAreReplacedNotMerged() throws IOException {
+		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("a", List.of(Map.of("x", 0), "old")),
+				Collections.emptyMap());
+		CassandraConfiguration result = process(configuration, Map.of("a", List.of(Map.of("b.c", 1))));
+		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", List.of(Map.of("b.c", 1))));
+	}
+
+	@Test
+	void nullValueRemovesProperty() throws IOException {
+		Map<String, Object> yaml = new LinkedHashMap<>();
+		yaml.put("a", Map.of("b", 1, "c", 2));
+		yaml.put("d", 3);
+		CassandraConfiguration configuration = new CassandraConfiguration(yaml, Collections.emptyMap());
+		Map<String, Object> properties = new LinkedHashMap<>();
+		properties.put("a.b", null);
+		properties.put("d", null);
+		CassandraConfiguration result = process(configuration, properties);
+		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("c", 2)));
+	}
+
+	@Test
+	void nullInsideMapValueRemovesKey() throws IOException {
+		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("a", Map.of("b", 1, "c", 2)),
+				Collections.emptyMap());
+		Map<String, Object> value = new LinkedHashMap<>();
+		value.put("b", null);
+		value.put("d", null);
+		CassandraConfiguration result = process(configuration, Map.of("a", value));
+		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("c", 2)));
+	}
+
+	@Test
+	void nullValueForMissingPropertyChangesNothing() throws IOException {
+		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("a", "text"), Collections.emptyMap());
+		Map<String, Object> properties = new LinkedHashMap<>();
+		properties.put("a.b", null);
+		properties.put("x.y.z", null);
+		CassandraConfiguration result = process(configuration, properties);
+		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", "text"));
+	}
+
+	@Test
+	void emptyMapValueReplacesNonMapValue() throws IOException {
+		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("a", "text"), Collections.emptyMap());
+		CassandraConfiguration result = process(configuration, Map.of("a", Map.of()));
+		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of()));
+	}
+
+	@Test
+	void mapValuesAreMergedRecursively() throws IOException {
+		Map<String, Object> options = new LinkedHashMap<>();
+		options.put("enabled", false);
+		options.put("keystore", new LinkedHashMap<>(Map.of("path", "conf/.keystore", "type", "JKS")));
+		Map<String, Object> yaml = new LinkedHashMap<>();
+		yaml.put("client_encryption_options", options);
+		CassandraConfiguration configuration = new CassandraConfiguration(yaml, Collections.emptyMap());
+
+		CassandraConfiguration result = process(configuration,
+				Map.of("client_encryption_options", Map.of("enabled", true, "keystore", Map.of("path", "/ks"))));
+
+		assertThat(result.getConfigProperties().get("client_encryption_options"))
+			.isEqualTo(Map.of("enabled", true, "keystore", Map.of("path", "/ks", "type", "JKS")));
+		assertThat(options).containsEntry("enabled", false);
+		assertThat(options.get("keystore")).isEqualTo(Map.of("path", "conf/.keystore", "type", "JKS"));
+	}
+
+	@Test
+	void mapValueReplacesNonMapValue() throws IOException {
+		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("a", "text"), Collections.emptyMap());
+		CassandraConfiguration result = process(configuration, Map.of("a", Map.of("b", 1)));
+		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("b", 1)));
+	}
+
+	@Test
+	void nestedMapValuesAreConverted() throws IOException {
+		Map<String, Object> yaml = new LinkedHashMap<>();
+		yaml.put("a", new LinkedHashMap<>(Map.of("x", 0)));
+		CassandraConfiguration configuration = new CassandraConfiguration(yaml, Collections.emptyMap());
+		Path path = Paths.get("conf", "..", "keystore");
+		CassandraConfiguration result = process(configuration, Map.of("a", Map.of("b", Map.of("path", path))));
+		assertThat(result.getConfigProperties())
+			.isEqualTo(Map.of("a", Map.of("x", 0, "b", Map.of("path", path.normalize().toAbsolutePath().toString()))));
+	}
+
+	private static CassandraConfiguration process(CassandraConfiguration configuration, Map<String, Object> properties)
+			throws IOException {
+		return new ConfigPropertiesMergeProcessor(properties, new ConfigValueConverter()).process(configuration);
 	}
 
 }
