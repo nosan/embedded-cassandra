@@ -1,0 +1,210 @@
+:apache-cassandra-ref: https://cassandra.apache.org
+:source-highlighter: rouge
+:sources: ../../test/java/examples
+:resources: ../../test/resources
+
+[[core-concepts]]
+= Core Concepts
+
+This section explains the main building blocks of Embedded Cassandra and what happens behind the scenes.
+Understanding them makes the <<configuration>> section much easier to follow.
+
+[[concepts-cassandra]]
+== `Cassandra` and `CassandraBuilder`
+
+`Cassandra` is the main interface of the library.
+It represents one Cassandra node and has a very small API:
+
+[cols="1,3",options="header"]
+|===
+| Method | Description
+
+| `start()`
+| Starts the node and blocks until it is ready to accept connections.
+Calling it on an already started instance has no effect.
+
+| `stop()`
+| Stops the node and cleans up its working directory.
+Calling it on an already stopped instance has no effect.
+
+| `isRunning()`
+| Returns `true` if the node has been started and its process is still alive.
+
+| `getSettings()`
+| Returns the runtime `Settings` (address, ports, effective configuration).
+Only available after a successful `start()`.
+
+| `getName()`, `getVersion()`, `getWorkingDirectory()`
+| Return the instance name, the Cassandra version, and the working directory.
+|===
+
+A `Cassandra` instance is created by `CassandraBuilder`, a fluent, mutable builder:
+
+[source,java]
+----
+Cassandra cassandra = new CassandraBuilder()
+        .version("5.0.9")
+        .addConfigProperty("num_tokens", 1)
+        .build();
+----
+
+Each call to `build()` produces a new, independent `Cassandra` instance with its own working directory.
+A single `Cassandra` instance can be started and stopped several times.
+
+All failures during `start()` and `stop()` are reported as an unchecked `CassandraException`.
+When startup fails, the exception message contains the errors and the output that Cassandra printed, which usually
+explains the problem.
+
+[[concepts-lifecycle]]
+== Lifecycle
+
+The following describes what happens when you call `start()` and `stop()`.
+
+=== Start
+
+. *Initialize the working directory.*
+The working directory is created (if needed) and filled with Cassandra's files by the `WorkingDirectoryInitializer`.
+By default, Cassandra is downloaded once into `~/.embedded-cassandra/<version>` and then copied into the working
+directory.
+See <<configuration-working-directory-initializer>>.
+. *Customize the working directory.*
+Every registered `WorkingDirectoryCustomizer` is invoked, for example, to copy extra files such as certificates or
+libraries.
+See <<configuration-working-directory-customizer>>.
+. *Generate the configuration.*
+The source `cassandra.yaml` is read, your <<configuration-config-properties,config properties>> are merged into
+it, and the result is written to a *new* file inside `conf/`.
+Ports set to `0` are replaced with free ports.
+The source file itself is never modified.
+. *Launch the process.*
+`bin/cassandra -f` is executed in the working directory with your environment variables.
+JVM options and system properties are passed via the `JVM_EXTRA_OPTS` environment variable.
+. *Wait until Cassandra is ready.*
+Cassandra's output is forwarded to the configured logger and parsed.
+`start()` returns once Cassandra reports that startup is complete and the native transport (CQL port) is listening.
+If the process dies, or the <<configuration-startup-timeout,startup timeout>> expires, Cassandra is stopped and a
+`CassandraException` is thrown.
+
+=== Stop
+
+. The Cassandra process is asked to shut down gracefully (`SIGINT`).
+If it does not exit within 10 seconds, it is killed (`SIGKILL`).
+. The working directory is cleaned up by the `WorkingDirectoryDestroyer` (deleted completely by default).
+See <<configuration-working-directory-destroyer>>.
+. The shutdown hook (if any) is removed.
+
+If the Cassandra process exits on its own (for example, it crashes), the same cleanup is performed automatically.
+
+[[concepts-working-directory]]
+== Working Directory
+
+Every `Cassandra` instance runs from its own *working directory*.
+It is a full, private copy of the Cassandra distribution and is used as `$CASSANDRA_HOME`.
+A typical layout looks like this:
+
+----
+<working directory>
+├── bin/                  # start scripts (bin/cassandra)
+├── conf/                 # cassandra.yaml, logback.xml, jvm options, generated config file
+├── lib/                  # Cassandra jars (add your own jars here to extend the class path)
+├── data/                 # data files, commit log, hints, saved caches
+├── logs/                 # system.log, debug.log, gc.log
+└── tools/
+----
+
+Because each instance has its own directory, several instances never share data or configuration files.
+By default, the working directory is a new temporary directory, and it is deleted when Cassandra stops.
+
+Three strategy interfaces control the working directory:
+
+[cols="1,1,3",options="header"]
+|===
+| Interface | When | Purpose
+
+| `WorkingDirectoryInitializer`
+| before start
+| Populates the directory with Cassandra files.
+
+| `WorkingDirectoryCustomizer`
+| before start, after initialization
+| Adjusts the directory, for example, adds or replaces files.
+
+| `WorkingDirectoryDestroyer`
+| after stop
+| Cleans the directory up.
+|===
+
+[[concepts-configuration-layers]]
+== Ways to Configure Cassandra
+
+Cassandra reads its configuration from several places.
+Embedded Cassandra exposes each of them, and it is important to pick the right one:
+
+[cols="1,2,2",options="header"]
+|===
+| Builder method | What it changes | Typical use
+
+| `addConfigProperty(name, value)`
+| Properties in `cassandra.yaml`.
+| Most settings: ports, timeouts, authentication, encryption, etc.
+
+| `configFile(resource)`
+| The base `cassandra.yaml` the config properties are merged into.
+| You already have a complete `cassandra.yaml`.
+
+| `addSystemProperty(name, value)`
+| Java system properties of the Cassandra JVM (`-Dname=value`).
+| Startup parameters such as `cassandra.jmx.local.port` or `cassandra.superuser_setup_delay_ms`.
+
+| `addJvmOptions(options...)`
+| Raw JVM options of the Cassandra JVM.
+| Heap size (`-Xmx512m`), GC flags, debugging agents.
+
+| `addEnvironmentVariable(name, value)`
+| Environment variables of the Cassandra process.
+| `JAVA_HOME`, `MAX_HEAP_SIZE`, `TZ`, etc.
+|===
+
+When a setting can be configured in more than one way, Cassandra's own precedence rules apply.
+For example, the `cassandra.native_transport_port` system property overrides `native_transport_port` from
+`cassandra.yaml`.
+
+[[concepts-settings]]
+== Settings
+
+After `start()` returns, `cassandra.getSettings()` provides the *effective* runtime settings:
+
+* `getAddress()`, `getPort()` and `getSslPort()` -- where clients can connect.
+These are the actual values reported by Cassandra, so they are correct even when random ports are used.
+`getAddress()` and `getPort()` return `null` if the native transport is disabled.
+* `isNativeTransportEnabled()` -- whether the CQL native transport is running.
+* `getConfigurationFile()` -- the generated `cassandra.yaml` that Cassandra actually uses.
+* `getConfigProperties()`, `getSystemProperties()`, `getJvmOptions()`, `getEnvironmentVariables()` -- the
+final values passed to Cassandra, after random ports were resolved.
+* `getWorkingDirectory()`, `getName()`, `getVersion()`.
+
+`getSettings()` throws an `IllegalStateException` if Cassandra was not started.
+
+[[concepts-resources]]
+== Resources
+
+Several APIs accept a `Resource`, an abstraction over "something that can be read".
+The following implementations are available in the `com.github.nosan.embedded.cassandra.commons` package:
+
+* `ClassPathResource` -- a file on the class path, e.g., `new ClassPathResource("cassandra.yaml")`.
+* `FileSystemResource` -- a file on disk, e.g., `new FileSystemResource(Paths.get("cassandra.yaml"))`.
+* `UrlResource` -- any URL, e.g., `new UrlResource(new URL("https://example.com/cassandra.yaml"))`.
+
+[[concepts-cql]]
+== CQL Scripts
+
+The `com.github.nosan.embedded.cassandra.cql` package helps load CQL statements, for example, to create a schema
+or insert test data:
+
+* `CqlScript` -- a single source of statements (a class path file, any `Resource`, or plain strings).
+* `CqlDataSet` -- an ordered collection of scripts that behaves as one script.
+
+A script is parsed into individual statements, which can be executed one by one via `forEachStatement(...)` or
+retrieved via `getStatements()`.
+Comments (`--`, `//`, `/* ... */`) are removed, and statements are split on `;`.
+See <<howto-cql>> for examples.

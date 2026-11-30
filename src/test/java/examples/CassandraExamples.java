@@ -22,6 +22,7 @@ import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 
 import com.datastax.oss.driver.api.core.CqlSession;
@@ -237,6 +238,34 @@ public class CassandraExamples {
 		//end::proxy[]
 	}
 
+	private void downloadDirectory() {
+		//tag::download-directory[]
+		new CassandraBuilder()
+				.workingDirectoryInitializer(
+						new DefaultWorkingDirectoryInitializer(new WebCassandraDirectoryProvider(
+								Paths.get("/opt/cassandra-downloads"))))
+				.build();
+		//end::download-directory[]
+	}
+
+	private void localDistribution() {
+		//tag::local-distribution[]
+		new CassandraBuilder()
+				.version("5.0.9")
+				.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(
+						version -> Paths.get("/opt/apache-cassandra-" + version)))
+				.build();
+		//end::local-distribution[]
+	}
+
+	private void name() {
+		//tag::name[]
+		new CassandraBuilder()
+				.name("cassandra-node-1")
+				.build();
+		//end::name[]
+	}
+
 	private void shutdownHook() {
 		//tag::shutdown-hook[]
 		new CassandraBuilder()
@@ -290,6 +319,12 @@ public class CassandraExamples {
 				.workingDirectoryDestroyer(WorkingDirectoryDestroyer.deleteAll())
 				.build();
 		//end::working-directory-destroyer-all[]
+
+		//tag::working-directory-destroyer-delete-only[]
+		new CassandraBuilder()
+				.workingDirectoryDestroyer(WorkingDirectoryDestroyer.deleteOnly("data", "commitlog", "logs"))
+				.build();
+		//end::working-directory-destroyer-delete-only[]
 	}
 
 	private void addWorkingDirectoryResource() {
@@ -314,6 +349,15 @@ public class CassandraExamples {
 				new FileSystemResource(new File("V1__table.cql"))).forEachStatement(session::execute);
 
 		//end::cql[]
+
+		//tag::cql-builder[]
+		CqlDataSet dataSet = CqlDataSet.builder()
+				.addResource(new ClassPathResource("schema.cql"))
+				.addScript("CREATE TABLE IF NOT EXISTS test.users (id int PRIMARY KEY, name text)")
+				.addStatements("INSERT INTO test.users (id, name) VALUES (1, 'Alice')")
+				.build();
+		dataSet.forEachStatement(session::execute);
+		//end::cql-builder[]
 	}
 
 	private void jdk21SecurityManager() {

@@ -2,19 +2,44 @@
 :sources: ../../test/java/examples
 :resources: ../../test/resources
 
-= F.A.Q
+[[frequently-asked-questions]]
+= Frequently Asked Questions
 
-== What operating systems are supported by Embedded Cassandra?
+[[faq-os]]
+== Which operating systems are supported?
 
-Embedded Cassandra is tested on the `ubuntu-latest` and `macos-latest` platforms.
+Linux and macOS.
+Embedded Cassandra is tested on the `ubuntu-latest` and `macos-latest` GitHub Actions runners.
 
-== What versions are supported by Embedded Cassandra?
+Windows is not supported natively, because Apache Cassandra 4.0 and newer no longer ship Windows start scripts.
+Use WSL (Windows Subsystem for Linux) instead.
 
-The Embedded Cassandra project is tested with Cassandra versions `>= 4.x.x`.
+[[faq-versions]]
+== Which Cassandra versions are supported?
 
-== What are the compile dependencies used by Embedded Cassandra?
+Embedded Cassandra is tested with Apache Cassandra `4.x` and `5.x`.
+The default version is `5.0.9`.
 
-Embedded Cassandra has the following compile dependencies:
+[[faq-java-version]]
+== Which Java version is used to run Cassandra?
+
+Cassandra runs in a separate process.
+By default, that process uses the same JDK as your application (the `java.home` system property), passed to
+Cassandra via the `JAVA_HOME` environment variable.
+
+Every Cassandra version supports only certain Java versions (for example, Cassandra 4.x supports Java 8 and 11, and
+Cassandra 5.0 supports Java 11 and 17).
+If your application runs on a different JDK, point `JAVA_HOME` to a supported one:
+
+[source,java]
+----
+new CassandraBuilder()
+        .addEnvironmentVariable("JAVA_HOME", "/path/to/jdk-17")
+        .build();
+----
+
+[[faq-dependencies]]
+== What are the compile dependencies of Embedded Cassandra?
 
 [source,xml,indent=0,subs="verbatim,quotes,attributes"]
 ----
@@ -37,17 +62,43 @@ Embedded Cassandra has the following compile dependencies:
 </dependencies>
 ----
 
-== Is it possible to start more than one Cassandra instance?
+* `commons-compress` extracts the downloaded Cassandra archive.
+* `snakeyaml` reads and writes `cassandra.yaml`.
+* `logback-classic` provides the SLF4J API used for logging.
 
-Yes, it is possible. Both instances must be started on different ports.
+[[faq-multiple-instances]]
+== Can I start more than one Cassandra instance?
 
-== What are the URLs used for downloading Apache Cassandra?
+Yes.
+Every instance has its own working directory, so instances never share data.
+However, they must listen on different ports.
+The easiest way is to use <<howto-random-ports,random ports>>.
 
-The URLs depend on the version.
-For the latest releases, it will be downloaded from:
-https://downloads.apache.org/cassandra/.
-For older versions, the following URL is used: https://archive.apache.org/dist/cassandra/.
+Note that every instance is a separate JVM and needs its own memory; consider
+<<configuration-jvm-options,limiting the heap>>.
 
-== Where are the files downloaded?
+[[faq-download-urls]]
+== Where is Apache Cassandra downloaded from?
 
-By default, files are downloaded into the *~/.embedded-cassandra/* directory.
+From the official Apache servers:
+
+. https://downloads.apache.org/cassandra/ -- the current releases.
+. https://archive.apache.org/dist/cassandra/ -- all releases, used if the first location does not have the requested
+version.
+
+See <<configuration-cassandra-directory-provider>> to change this behavior, for example, to use a proxy.
+
+[[faq-download-location]]
+== Where are the downloaded files stored?
+
+In `~/.embedded-cassandra/<version>/`.
+Every version is downloaded only once and then reused by all projects on the machine.
+To free up disk space, simply delete that directory.
+
+See <<configuration-cassandra-directory-provider>> to use a different directory.
+
+[[faq-first-start-slow]]
+== Why is the first start so slow?
+
+On the first start, the Cassandra distribution (tens of megabytes) is downloaded and extracted.
+Subsequent starts reuse it and only copy it into a new working directory.

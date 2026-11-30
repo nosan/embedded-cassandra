@@ -3,41 +3,144 @@
 :resources: ../../test/resources
 :apache-cassandra-ref: https://cassandra.apache.org
 
+[[configuration]]
 = Configuration
-This section explains how to configure Embedded Cassandra.
 
+This section describes every option of `CassandraBuilder`.
+All options are optional: `new CassandraBuilder().build()` produces a working Cassandra node.
+
+The table below summarizes the defaults:
+
+[cols="2,3,3",options="header"]
+|===
+| Option | Builder method | Default
+
+| <<configuration-version,Version>>
+| `version(...)`
+| `5.0.9`
+
+| <<configuration-name,Name>>
+| `name(...)`
+| `cassandra-0`, `cassandra-1`, ...
+
+| <<configuration-config-properties,Config properties>>
+| `addConfigProperty(...)`, `addConfigProperties(...)`, `configProperties(...)`
+| none
+
+| <<configuration-config-file,Configuration file>>
+| `configFile(...)`
+| `conf/cassandra.yaml` from the distribution
+
+| <<configuration-system-properties,System properties>>
+| `addSystemProperty(...)`, `addSystemProperties(...)`, `systemProperties(...)`
+| none
+
+| <<configuration-environment-variables,Environment variables>>
+| `addEnvironmentVariable(...)`, `addEnvironmentVariables(...)`, `environmentVariables(...)`
+| `JAVA_HOME` of the current JVM
+
+| <<configuration-jvm-options,JVM options>>
+| `addJvmOptions(...)`, `jvmOptions(...)`
+| none
+
+| <<configuration-working-directory,Working directory>>
+| `workingDirectory(...)`
+| a new temporary directory
+
+| <<configuration-working-directory-initializer,Working directory initializer>>
+| `workingDirectoryInitializer(...)`
+| download from the Apache website, then copy
+
+| <<configuration-working-directory-customizer,Working directory customizers>>
+| `addWorkingDirectoryCustomizers(...)`, `addWorkingDirectoryResource(...)`
+| none
+
+| <<configuration-working-directory-destroyer,Working directory destroyer>>
+| `workingDirectoryDestroyer(...)`
+| delete the whole directory
+
+| <<configuration-startup-timeout,Startup timeout>>
+| `startupTimeout(...)`
+| 2 minutes
+
+| <<configuration-shutdown-hook,Shutdown hook>>
+| `registerShutdownHook(...)`
+| `true`
+
+| <<configuration-logger,Logger>>
+| `logger(...)`
+| `LoggerFactory.getLogger(Cassandra.class)`
+|===
+
+[TIP]
+====
+Methods come in three flavors:
+
+* `addXxx(...)` adds one or more values to the existing ones.
+* `xxx(...)` (without `add`) *replaces* all previously configured values.
+* Passing `null` as a value of a system property, environment variable or JVM option removes it.
+====
+
+[[configuration-version]]
 == Version
+
+The version of Apache Cassandra to start.
+It determines which distribution is downloaded.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=version]
 ----
 
-NOTE: Defaults to *5.0.9*.
+NOTE: Defaults to *5.0.9* (`CassandraBuilder.DEFAULT_VERSION`).
 
+Any released Cassandra version `>= 4.0` can be used.
+Make sure the JDK that runs Cassandra is supported by that version (see <<faq-java-version>>).
+
+[[configuration-name]]
+== Name
+
+A human-readable name of the instance.
+It appears in log messages and in the names of the threads that read Cassandra's output, which helps to tell
+instances apart when several of them run at the same time.
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=name]
+----
+
+NOTE: Defaults to `cassandra-0`, `cassandra-1`, and so on.
+
+[[configuration-config-properties]]
 == Config Properties
 
-Cassandra configuration properties should be merged with the properties from `cassandra.yaml`.
-This method is useful when only a few properties need to be overridden in `cassandra.yaml`.
+Config properties are the settings normally found in `cassandra.yaml`.
+They are *merged* into the configuration file: properties you set override the corresponding properties in the file,
+and everything else is kept as is.
+This is the most convenient way to change a few settings without maintaining a complete `cassandra.yaml`.
 
-For example, `cassandra.yaml`:
+For example, given the following `cassandra.yaml`:
+
 [source,yaml,indent=0]
 ----
 ...
-storage_port: 7199
+storage_port: 7000
 native_transport_port: 9042
 client_encryption_options:
-   enabled: false
-   ...
+  enabled: false
+  optional: true
 ...
 ----
 
-The following configuration properties are used:
+and the following config properties:
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=config-property]
 ----
 
-The resulting `cassandra.yaml`:
+Cassandra is started with this configuration:
+
 [source,yaml,indent=0]
 ----
 ...
@@ -45,146 +148,338 @@ storage_port: 7000
 native_transport_port: 9000
 client_encryption_options:
   enabled: true
-  ...
+  optional: true
 ...
 ----
 
-NOTE: Configuration properties override any corresponding properties in the configuration file.
+=== Nested Properties
 
-TIP: Use `\` to escape a period.
+Use a period (`.`) to address nested properties.
+In the example above, `client_encryption_options.enabled` changes only the `enabled` key of the
+`client_encryption_options` map, and leaves `optional` untouched.
+Missing intermediate maps are created automatically.
 
+If a key itself contains a period, escape it with a backslash.
+In a Java string literal the backslash must be doubled:
+
+[source,java,indent=0]
+----
+new CassandraBuilder()
+        .addConfigProperty("parent.child\\.with\\.dots", "value") // key "child.with.dots" inside "parent"
+        .build();
+----
+
+[source,yaml,indent=0]
+----
+parent:
+  child.with.dots: value
+----
+
+You can also pass a `Map` (or a `Collection`) as a value.
+When both the existing and the new value are maps, they are merged recursively.
+
+=== Value Types
+
+Values are written to YAML as they are, with the following conversions:
+
+[cols="1,3",options="header"]
+|===
+| Value type | Written as
+
+| `Path`, `File`
+| Normalized absolute path.
+
+| `Resource`
+| Absolute path if the resource is a file, otherwise its URI/URL.
+
+| `URI`, `URL`
+| String representation.
+
+| `InetAddress`
+| Host name.
+
+| `Map`, `Collection`, array
+| Converted recursively, element by element.
+|===
+
+The same conversions apply to <<configuration-system-properties,system properties>>.
+
+TIP: A port property set to `0` is replaced with a free port. See <<howto-random-ports>>.
+
+[[configuration-config-file]]
 == Configuration File
+
+By default, Cassandra uses `conf/cassandra.yaml` from the downloaded distribution.
+Use `configFile(...)` to start from your own file instead:
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=config-file]
 ----
 
-== Startup Parameters
+The file can be any `Resource`: a class path resource, a file on disk, or a URL.
+It is read once, merged with the <<configuration-config-properties,config properties>>, and the result is written to a
+new file in the `conf` directory.
+Your original file is never modified.
 
-Use system properties to change Apache Cassandra settings during startup.
+NOTE: `configFile(resource)` is a shortcut for `addSystemProperty("cassandra.config", resource)`.
+
+[[configuration-system-properties]]
+== System Properties
+
+System properties are passed to the Cassandra JVM as `-Dname=value`.
+Cassandra supports many startup parameters this way, for example, to override ports or to control the JMX agent.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=system-property]
 ----
 
-CAUTION: The *-D* prefix should be omitted, as it will be added automatically.
+CAUTION: Do not add the `-D` prefix to the name; it is added automatically.
 
+A property with an empty value is passed as `-Dname` (without `=`).
+
+TIP: See the {apache-cassandra-ref}/doc/latest/[Cassandra documentation] for the list of supported startup
+parameters.
+
+[[configuration-environment-variables]]
 == Environment Variables
 
-Define Cassandra environment variables.
+Environment variables are set for the Cassandra process.
+Cassandra's start scripts read several of them, such as `JAVA_HOME`, `MAX_HEAP_SIZE`, `HEAP_NEWSIZE` and
+`JVM_EXTRA_OPTS`.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=environment-variable]
 ----
 
+NOTE: If `JAVA_HOME` is not set, it defaults to the `java.home` of the JVM that runs Embedded Cassandra.
+In other words, Cassandra runs on the same JDK as your tests.
+
+NOTE: If you set `JVM_EXTRA_OPTS` yourself, your value is kept, and the configured JVM options and system
+properties are appended to it.
+
+[[configuration-jvm-options]]
 == JVM Options
 
-Define Cassandra's native Java Virtual Machine (JVM) options.
+JVM options are passed to the Cassandra JVM as they are.
+Use them for heap size, garbage collection, debugging, etc.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=jvm-options]
 ----
 
+TIP: Cassandra can use a lot of memory by default.
+Limiting the heap (e.g., `-Xmx512m`) is a good idea in tests and on CI servers.
+
+[[configuration-working-directory]]
 == Working Directory
 
-The working directory is used as the `$CASSANDRA_HOME` directory.
+The working directory is the private copy of Cassandra used by an instance (its `$CASSANDRA_HOME`).
+See <<concepts-working-directory>> for details.
 
-Before Cassandra starts, the directory will be initialized by the `WorkingDirectoryInitializer` and customized by one or more `WorkingDirectoryCustomizer` instances.
-
-When Cassandra stops, the directory will be destroyed by the `WorkingDirectoryDestroyer`.
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=working-directory]
 ----
+
+The supplier is invoked once per `build()` call.
+
 NOTE: Defaults to `Files.createTempDirectory("")`.
 
-== Working Directory Customizer
-
-A callback interface to customize the working directory.
-These customizations happen before Cassandra starts.
-For example, you can add specific files.
-[source,java,indent=0]
-----
-include::{sources}/CassandraExamples.java[tag=working-directory-customizer]
-----
-
+[[configuration-working-directory-initializer]]
 == Working Directory Initializer
 
-A strategy interface for initializing the working directory.
-After the `init` method is invoked, the working directory must contain all necessary Cassandra files.
+A `WorkingDirectoryInitializer` fills the working directory with Cassandra's files before Cassandra starts.
+After `init(...)` returns, the working directory must contain a complete Cassandra installation.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=working-directory-initializer]
 ----
 
-The default implementation, `DefaultWorkingDirectoryInitializer`, retrieves the Cassandra directory from the `CassandraDirectoryProvider` and copies all files into the working directory, except *javadoc*, *doc*, and *licenses* directories.
+The default implementation, `DefaultWorkingDirectoryInitializer`, gets a Cassandra distribution from a
+<<configuration-cassandra-directory-provider,`CassandraDirectoryProvider`>> and copies it into the working directory.
+The `javadoc`, `doc` and `licenses` directories are skipped because Cassandra does not need them.
 
-By default, `DefaultWorkingDirectoryInitializer` replaces any existing files in the working directory.
-To avoid replacing files, use a `CopyStrategy`.
+How existing files are handled is controlled by a `CopyStrategy`:
+
+* `CopyStrategy.REPLACE_EXISTING` (default) -- existing files are overwritten.
+* `CopyStrategy.SKIP_EXISTING` -- existing files are kept.
+This is useful when the working directory is reused, or when it is pre-populated with your own files.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=working-directory-initializer-skip-existing]
 ----
 
+[[configuration-cassandra-directory-provider]]
 === Cassandra Directory Provider
 
-The `DefaultWorkingDirectoryInitializer` can be configured with a `CassandraDirectoryProvider` implementation.
+A `CassandraDirectoryProvider` answers a single question: "where is the Cassandra distribution for version _X_?".
 
-A `CassandraDirectoryProvider` supplies the path to the Cassandra directory based on the version.
+The default implementation, `WebCassandraDirectoryProvider`, works as follows:
 
-The default implementation is `WebCassandraDirectoryProvider`.
-It downloads and extracts Cassandra archives from known URLs into the download directory.
-If the archive has already been extracted, then the existing directory is used, skipping the download and extraction steps.
+. It looks for `<download directory>/.embedded-cassandra/<version>/apache-cassandra-<version>`.
+If the directory exists and was fully extracted, it is returned immediately.
+. Otherwise, it downloads `apache-cassandra-<version>-bin.tar.gz` from `https://downloads.apache.org/cassandra/`, and
+falls back to `https://archive.apache.org/dist/cassandra/` (older versions are only available there).
+. The archive's checksum is verified, the archive is extracted, and the directory is marked as complete.
 
-== Working Directory Destroyer
+A file lock ensures that only one process downloads a given version at a time, so parallel builds are safe.
+The download directory defaults to the user's home directory (`user.home`).
 
-A strategy interface for destroying the working directory.
+To use a different download directory:
+
 [source,java,indent=0]
 ----
-include::{sources}/CassandraExamples.java[tag=working-directory-destroyer]
+include::{sources}/CassandraExamples.java[tag=download-directory]
 ----
 
-By default, the entire working directory is deleted.
+To use a custom HTTP client (for example, with a specific proxy):
 
-To preserve the working directory, use the following approach:
 [source,java,indent=0]
 ----
-include::{sources}/CassandraExamples.java[tag=working-directory-destroyer-nothing]
+include::{sources}/CassandraExamples.java[tag=proxy]
 ----
 
-== Working Directory Resources
+TIP: Since `CassandraDirectoryProvider` has a single method, you can also implement it with a lambda, for example,
+to use a distribution that is already installed. See <<howto-local-distribution>>.
 
-To add additional files (e.g., `cassandra-rackdc.properties`, `cassandra-topology.properties`, certificates, etc.) to the working directory, use this method:
+[[configuration-working-directory-customizer]]
+== Working Directory Customizer
+
+A `WorkingDirectoryCustomizer` is a callback that can modify the working directory after it has been initialized and
+before Cassandra starts.
+For example, it can add or replace files.
+Customizers are invoked in the order they were added.
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=working-directory-customizer]
+----
+
+[[configuration-working-directory-resources]]
+=== Working Directory Resources
+
+The most common customization is copying a file into the working directory, e.g., `cassandra-rackdc.properties`,
+`cassandra-topology.properties`, certificates, or additional jars.
+`addWorkingDirectoryResource(...)` does exactly that:
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=add-resource]
 ----
 
-In the example above, the `ClassPathResource` is copied to the working directory at the specified path.
+The resource is copied to the given path, relative to the working directory.
+Missing parent directories are created, and an existing file is replaced.
+The target path must be a file inside the working directory.
 
+NOTE: `addWorkingDirectoryResource(resource, path)` is a shortcut for
+`addWorkingDirectoryCustomizers(WorkingDirectoryCustomizer.addResource(resource, path))`.
+
+[[configuration-working-directory-destroyer]]
+== Working Directory Destroyer
+
+A `WorkingDirectoryDestroyer` cleans up the working directory after Cassandra has stopped (or failed to start).
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=working-directory-destroyer]
+----
+
+The following implementations are available out of the box:
+
+[cols="1,3",options="header"]
+|===
+| Destroyer | Behavior
+
+| `WorkingDirectoryDestroyer.deleteAll()`
+| Deletes the whole working directory. *This is the default.*
+
+| `WorkingDirectoryDestroyer.deleteOnly(paths...)`
+| Deletes only the given paths, relative to the working directory.
+
+| `WorkingDirectoryDestroyer.doNothing()`
+| Keeps the working directory as it is.
+|===
+
+Keeping the working directory is useful to inspect the logs (`logs/system.log`) or the generated configuration after
+a failure:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=working-directory-destroyer-nothing]
+----
+
+Or delete just the data, but keep everything else:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=working-directory-destroyer-delete-only]
+----
+
+[[configuration-startup-timeout]]
 == Startup Timeout
 
-Set the duration to wait until Cassandra is ready to accept connections.
+The maximum time `start()` waits for Cassandra to become ready, that is, until Cassandra reports that startup is
+complete and the CQL native transport is listening.
+If Cassandra is not ready in time, it is stopped and a `CassandraException` is thrown.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=startup-timeout]
 ----
-NOTE: Defaults to *2 minutes*.
 
+NOTE: Defaults to *2 minutes*.
+The time spent downloading Cassandra is *not* included.
+
+[[configuration-shutdown-hook]]
 == Shutdown Hook
 
-Registers a shutdown hook for the created Cassandra instance.
+When enabled, a JVM shutdown hook stops Cassandra when your application (or test run) exits, even if `stop()` was
+never called.
+This prevents orphaned Cassandra processes.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=shutdown-hook]
 ----
-NOTE: Defaults to **true**.
 
+NOTE: Defaults to *true*.
+
+[[configuration-logger]]
 == Logger
 
-Configure a logger to consume Cassandra's `STDOUT` and `STDERR` outputs.
+Cassandra's console output is forwarded to an SLF4J logger: `STDOUT` is logged at `INFO` level and `STDERR` at
+`ERROR` level.
+
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=logger]
 ----
+
 NOTE: Defaults to `LoggerFactory.getLogger(Cassandra.class)`.
+
+TIP: Cassandra is very verbose.
+Set the level of this logger to `WARN` in your logging configuration to keep test output clean.
+Cassandra's own log files are still written to the `logs` directory.
+
+[[configuration-configurator]]
+== Reusable Configuration
+
+A `CassandraBuilderConfigurator` packages a set of builder calls into a reusable object.
+Apply it with `configure(...)`:
+
+[source,java]
+----
+CassandraBuilderConfigurator smallHeap = builder -> builder.addJvmOptions("-Xms256m", "-Xmx512m");
+
+new CassandraBuilder()
+        .configure(smallHeap)
+        .build();
+----
+
+`SimpleSeedProviderConfigurator` is a built-in configurator; see <<howto-seeds>>.

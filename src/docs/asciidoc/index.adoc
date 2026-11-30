@@ -21,10 +21,23 @@
 
 = Embedded Cassandra Reference Documentation
 
+Embedded Cassandra is a small Java library that downloads, configures, starts and stops a real
+{apache-cassandra-ref}[Apache Cassandra] node from your code.
+It is designed primarily for integration tests, but works anywhere you need a throw-away Cassandra instance.
+
+This guide is organized as follows:
+
+* <<getting-started>> -- requirements, installation and a first working example.
+* <<core-concepts>> -- the building blocks of the library and what happens when Cassandra starts and stops.
+* <<configuration>> -- every option of `CassandraBuilder`, explained one by one.
+* <<how-to-guides>> -- recipes for common tasks (SSL, authentication, random ports, shared instances, and more).
+* <<frequently-asked-questions>> -- short answers to common questions.
+
 include::getting-started.adoc[leveloffset=+1]
+include::concepts.adoc[leveloffset=+1]
 include::configuration.adoc[leveloffset=+1]
 include::howto.adoc[leveloffset=+1]
 include::faq.adoc[leveloffset=+1]
 
 [.text-right]
-Copyright &#169; {docyear}
+Copyright &#169; 2020-{docyear}
