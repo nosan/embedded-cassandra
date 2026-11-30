@@ -180,8 +180,9 @@ final class DefaultProcessWrapper implements ProcessWrapper {
 
 		@Override
 		public void attach(Consumer<? super String> consumer) {
-			doStart();
+			// add first, so that lines read right after the thread starts are not lost
 			this.consumers.add(consumer);
+			doStart();
 		}
 
 		@Override
