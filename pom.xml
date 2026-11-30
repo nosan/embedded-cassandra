@@ -40,7 +40,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>11</java.version>
-        <junit5.version>5.13.4</junit5.version>
+        <junit5.version>5.14.5</junit5.version>
         <checkstyle.version>9.3</checkstyle.version>
         <cassandra-java-driver-core.version>4.17.0</cassandra-java-driver-core.version>
         <assertj.version>3.27.7</assertj.version>
@@ -64,7 +64,7 @@
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
         <flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
-        <logback-classic.version>1.5.21</logback-classic.version>
+        <logback-classic.version>1.6.8</logback-classic.version>
         <mockito-all.version>2.0.2-beta</mockito-all.version>
         <jacoco.version>0.8.16</jacoco.version>
         <jacoco.output.directory>${project.build.directory}/jacoco</jacoco.output.directory>
