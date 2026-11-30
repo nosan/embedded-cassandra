@@ -1,0 +1,343 @@
+---
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Embedded Cassandra Documentation</title>
+	<meta name="description" content="Reference documentation for every Embedded Cassandra version.">
+	<style>
+		:root {
+			--bg: #f7f8fa;
+			--surface: #ffffff;
+			--text: #1f2328;
+			--muted: #5b636e;
+			--border: #dfe3e8;
+			--accent: #2156a5;
+			--accent-soft: #e8effa;
+			--snapshot: #8a5a00;
+			--snapshot-soft: #fdf3dc;
+			--shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+		}
+
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--bg: #0f1216;
+				--surface: #171b21;
+				--text: #e6e9ed;
+				--muted: #9aa3ad;
+				--border: #2a3038;
+				--accent: #7aa7ec;
+				--accent-soft: #1c2a40;
+				--snapshot: #e5b45a;
+				--snapshot-soft: #2e2615;
+				--shadow: none;
+			}
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			background: var(--bg);
+			color: var(--text);
+			font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+		}
+
+		a {
+			color: var(--accent);
+		}
+
+		main {
+			max-width: 880px;
+			margin: 0 auto;
+			padding: 56px 16px 72px;
+		}
+
+		header h1 {
+			margin: 0 0 8px;
+			font-size: clamp(1.75rem, 4vw, 2.25rem);
+			line-height: 1.2;
+		}
+
+		header p {
+			margin: 0;
+			color: var(--muted);
+		}
+
+		.links {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px 20px;
+			margin-top: 16px;
+			font-size: .95rem;
+		}
+
+		.hero {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			margin: 32px 0 40px;
+			padding: 24px;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			box-shadow: var(--shadow);
+		}
+
+		.hero .label {
+			color: var(--muted);
+			font-size: .85rem;
+			text-transform: uppercase;
+			letter-spacing: .06em;
+		}
+
+		.hero .version {
+			font-size: 1.75rem;
+			font-weight: 650;
+		}
+
+		.button {
+			display: inline-block;
+			padding: 10px 18px;
+			border-radius: 8px;
+			background: var(--accent);
+			color: var(--surface);
+			font-weight: 600;
+			text-decoration: none;
+		}
+
+		.button:hover {
+			opacity: .9;
+		}
+
+		h2 {
+			margin: 40px 0 12px;
+			font-size: 1.15rem;
+		}
+
+		.group {
+			margin-bottom: 20px;
+		}
+
+		.group h3 {
+			margin: 0 0 8px;
+			color: var(--muted);
+			font-size: .9rem;
+			font-weight: 600;
+		}
+
+		.versions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		.versions a {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 12px;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			background: var(--surface);
+			color: var(--text);
+			font-variant-numeric: tabular-nums;
+			text-decoration: none;
+		}
+
+		.versions a:hover {
+			border-color: var(--accent);
+			color: var(--accent);
+		}
+
+		.versions a.latest {
+			border-color: var(--accent);
+			background: var(--accent-soft);
+			color: var(--accent);
+			font-weight: 600;
+		}
+
+		.versions a.snapshot:hover {
+			border-color: var(--snapshot);
+			color: var(--snapshot);
+		}
+
+		.tag {
+			padding: 0 6px;
+			border-radius: 4px;
+			font-size: .72rem;
+			font-weight: 600;
+		}
+
+		.tag-latest {
+			background: var(--accent);
+			color: var(--surface);
+		}
+
+		.tag-snapshot {
+			background: var(--snapshot-soft);
+			color: var(--snapshot);
+		}
+
+		details summary {
+			cursor: pointer;
+			color: var(--muted);
+		}
+
+		details .versions {
+			margin-top: 12px;
+		}
+
+		footer {
+			margin-top: 56px;
+			color: var(--muted);
+			font-size: .85rem;
+		}
+	</style>
+</head>
+<body>
+<main>
+	<header>
+		<h1>Embedded Cassandra Reference Documentation</h1>
+		<p>Start and stop a real Apache Cassandra from Java code. Pick the documentation for the version you use.</p>
+		<div class="links">
+			<a href="https://github.com/nosan/embedded-cassandra">GitHub</a>
+			<a href="https://central.sonatype.com/artifact/com.github.nosan/embedded-cassandra">Maven Central</a>
+			<a href="https://github.com/nosan/embedded-cassandra/releases">Release notes</a>
+		</div>
+	</header>
+
+	<div id="app">
+		<!-- Plain list shown when JavaScript is disabled. -->
+		<h2>All versions</h2>
+		<ul class="versions">
+			{% for file in site.static_files %}{% assign tokens = file.path | split: "/" %}{% if file.name == "index.html" and tokens.size == 3 %}
+			<li><a href="{{ tokens[1] | escape }}/">{{ tokens[1] | escape }}</a></li>
+			{% endif %}{% endfor %}
+		</ul>
+	</div>
+
+	<footer>Embedded Cassandra is released under the Apache License 2.0.</footer>
+</main>
+
+<script>
+	(function () {
+		var VERSION = /^(\d+)\.(\d+)\.(\d+)(-SNAPSHOT)?$/;
+
+		function parse(name) {
+			var m = VERSION.exec(name);
+			return m && {name: name, parts: [+m[1], +m[2], +m[3]], snapshot: !!m[4]};
+		}
+
+		// Newest first; a release sorts before the snapshot of the same version.
+		function compare(a, b) {
+			for (var i = 0; i < 3; i++) {
+				if (a.parts[i] !== b.parts[i]) {
+					return b.parts[i] - a.parts[i];
+				}
+			}
+			return (a.snapshot ? 1 : 0) - (b.snapshot ? 1 : 0);
+		}
+
+		function el(tag, attrs, children) {
+			var node = document.createElement(tag);
+			Object.keys(attrs || {}).forEach(function (key) {
+				node.setAttribute(key, attrs[key]);
+			});
+			(children || []).forEach(function (child) {
+				node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+			});
+			return node;
+		}
+
+		function link(version, latest) {
+			var classes = latest ? "latest" : (version.snapshot ? "snapshot" : "");
+			var children = [version.name];
+			if (latest) {
+				children.push(el("span", {"class": "tag tag-latest"}, ["latest"]));
+			}
+			return el("li", {}, [el("a", {href: version.name + "/", "class": classes}, children)]);
+		}
+
+		var app = document.getElementById("app");
+		var seen = {};
+		var versions = Array.prototype.map.call(app.querySelectorAll("a"), function (a) {
+			return a.textContent.trim();
+		}).filter(function (name) {
+			return !seen[name] && (seen[name] = true);
+		}).map(parse).filter(Boolean).sort(compare);
+
+		var releases = versions.filter(function (v) {
+			return !v.snapshot;
+		});
+		var snapshots = versions.filter(function (v) {
+			return v.snapshot;
+		});
+		var latest = releases[0];
+		var content = [];
+
+		if (latest) {
+			content.push(el("section", {"class": "hero"}, [
+				el("div", {}, [
+					el("div", {"class": "label"}, ["Latest release"]),
+					el("div", {"class": "version"}, [latest.name])
+				]),
+				el("a", {"class": "button", href: latest.name + "/"}, ["Read the documentation"])
+			]));
+		}
+
+		if (releases.length) {
+			content.push(el("h2", {}, ["Releases"]));
+			var groups = [];
+			releases.forEach(function (v) {
+				var key = v.parts[0] + ".x";
+				var group = groups[groups.length - 1];
+				if (!group || group.key !== key) {
+					groups.push(group = {key: key, items: []});
+				}
+				group.items.push(link(v, v === latest));
+			});
+			groups.forEach(function (group) {
+				content.push(el("div", {"class": "group"}, [
+					el("h3", {}, [group.key]),
+					el("ul", {"class": "versions"}, group.items)
+				]));
+			});
+		}
+
+		if (snapshots.length) {
+			content.push(el("h2", {}, ["Development snapshots"]));
+			var current = snapshots[0];
+			content.push(el("ul", {"class": "versions"}, [el("li", {}, [
+				el("a", {href: current.name + "/", "class": "snapshot"},
+					[current.name, el("span", {"class": "tag tag-snapshot"}, ["in development"])])
+			])]));
+			if (snapshots.length > 1) {
+				content.push(el("details", {}, [
+					el("summary", {}, ["Older snapshots (" + (snapshots.length - 1) + ")"]),
+					el("ul", {"class": "versions"}, snapshots.slice(1).map(function (v) {
+						return link(v, false);
+					}))
+				]));
+			}
+		}
+
+		if (content.length) {
+			app.textContent = "";
+			content.forEach(function (node) {
+				app.appendChild(node);
+			});
+		}
+	})();
+</script>
+</body>
+</html>
