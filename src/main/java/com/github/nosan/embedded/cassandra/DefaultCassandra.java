@@ -98,8 +98,9 @@ class DefaultCassandra implements Cassandra {
 		init();
 		doStart();
 		await();
-		//if a database was stopped outside this class.
-		this.database.onExit().thenRun(this::doStop);
+		// if the database process exits on its own (e.g. crashes), clean up; ignore exits of previous processes
+		CassandraDatabase database = this.database;
+		database.onExit().thenRun(() -> onExit(database));
 	}
 
 	@Override
@@ -202,6 +203,14 @@ class DefaultCassandra implements Cassandra {
 			this.started = false;
 			this.running = false;
 			this.database = null;
+		}
+	}
+
+	private void onExit(CassandraDatabase database) {
+		synchronized (this.lock) {
+			if (this.database == database) {
+				doStop();
+			}
 		}
 	}
 
