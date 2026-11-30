@@ -65,7 +65,7 @@ class UrlResourceInvalidFileTests {
 	@Test
 	void toURI() throws URISyntaxException, IOException {
 		assertThatThrownBy(() -> this.resource.toURI())
-				.hasStackTraceContaining("is not formatted strictly according to RFC2396");
+			.hasStackTraceContaining("is not formatted strictly according to RFC2396");
 	}
 
 	@Test

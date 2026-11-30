@@ -76,8 +76,8 @@ class UnixCassandraDatabaseTests {
 		ArgumentCaptor<ProcessBuilder> pbCapture = ArgumentCaptor.forClass(ProcessBuilder.class);
 		verify(database).start(eq("test"), pbCapture.capture());
 		ProcessBuilder processBuilder = pbCapture.getValue();
-		assertThat(processBuilder.command()).containsExactly(workingDirectory.resolve("bin/cassandra").toString(),
-				"-R", "-f");
+		assertThat(processBuilder.command()).containsExactly(workingDirectory.resolve("bin/cassandra").toString(), "-R",
+				"-f");
 		assertThat(processBuilder.environment()).containsAllEntriesOf(database.getEnvironmentVariables());
 		assertThat(processBuilder.directory()).isEqualTo(workingDirectory.toFile());
 

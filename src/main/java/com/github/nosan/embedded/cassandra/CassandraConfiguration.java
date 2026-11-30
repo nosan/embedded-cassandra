@@ -21,10 +21,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * An immutable snapshot of the configuration Cassandra is started with: the {@code cassandra.yaml} properties and the
- * JVM system properties.
- * <p>Instances are never modified; every {@code withXxx} method returns a new instance. Nested values (maps and lists
- * inside config properties) must be treated as read-only as well.
+ * An immutable snapshot of the configuration Cassandra is started with: the
+ * {@code cassandra.yaml} properties and the JVM system properties.
+ * <p>
+ * Instances are never modified; every {@code withXxx} method returns a new instance.
+ * Nested values (maps and lists inside config properties) must be treated as read-only as
+ * well.
  *
  * @author Dmytro Nosan
  * @see CassandraConfigurationProcessor
@@ -37,7 +39,6 @@ final class CassandraConfiguration {
 
 	/**
 	 * Creates a new {@link CassandraConfiguration}.
-	 *
 	 * @param configProperties the {@code cassandra.yaml} properties
 	 * @param systemProperties the JVM system properties
 	 */
@@ -48,7 +49,6 @@ final class CassandraConfiguration {
 
 	/**
 	 * Gets the {@code cassandra.yaml} properties.
-	 *
 	 * @return the unmodifiable config properties
 	 */
 	Map<String, Object> getConfigProperties() {
@@ -57,7 +57,6 @@ final class CassandraConfiguration {
 
 	/**
 	 * Gets the JVM system properties.
-	 *
 	 * @return the unmodifiable system properties
 	 */
 	Map<String, String> getSystemProperties() {
@@ -66,7 +65,6 @@ final class CassandraConfiguration {
 
 	/**
 	 * Returns a copy of this configuration with the given config properties.
-	 *
 	 * @param configProperties the new config properties
 	 * @return a new configuration
 	 */
@@ -76,7 +74,6 @@ final class CassandraConfiguration {
 
 	/**
 	 * Returns a copy of this configuration with the given system properties.
-	 *
 	 * @param systemProperties the new system properties
 	 * @return a new configuration
 	 */
@@ -85,8 +82,8 @@ final class CassandraConfiguration {
 	}
 
 	/**
-	 * Returns a copy of this configuration with the given system property added or replaced.
-	 *
+	 * Returns a copy of this configuration with the given system property added or
+	 * replaced.
 	 * @param name the system property name
 	 * @param value the system property value
 	 * @return a new configuration

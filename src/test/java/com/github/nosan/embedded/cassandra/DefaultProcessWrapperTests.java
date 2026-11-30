@@ -158,8 +158,8 @@ class DefaultProcessWrapperTests {
 	}
 
 	private enum Stream {
-		STDOUT(1),
-		STDERR(2);
+
+		STDOUT(1), STDERR(2);
 
 		private final int value;
 
@@ -171,6 +171,7 @@ class DefaultProcessWrapperTests {
 		public String toString() {
 			return Integer.toString(this.value);
 		}
+
 	}
 
 	@Test

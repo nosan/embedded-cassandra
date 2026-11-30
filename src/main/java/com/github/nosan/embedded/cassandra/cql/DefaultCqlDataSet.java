@@ -38,9 +38,8 @@ public class DefaultCqlDataSet implements CqlDataSet {
 
 	/**
 	 * Creates a new immutable {@link DefaultCqlDataSet} with the specified CQL scripts.
-	 *
-	 * @param scripts the collection of {@link CqlScript} instances to include in this dataset (must not be
-	 * {@code null})
+	 * @param scripts the collection of {@link CqlScript} instances to include in this
+	 * dataset (must not be {@code null})
 	 * @throws NullPointerException if {@code scripts} is {@code null}
 	 */
 	public DefaultCqlDataSet(Collection<? extends CqlScript> scripts) {
@@ -51,8 +50,9 @@ public class DefaultCqlDataSet implements CqlDataSet {
 	/**
 	 * Gets the list of {@link CqlScript} instances contained within this dataset.
 	 *
-	 * <p>The returned list is unmodifiable to preserve the immutability of the dataset.</p>
-	 *
+	 * <p>
+	 * The returned list is unmodifiable to preserve the immutability of the dataset.
+	 * </p>
 	 * @return an unmodifiable list of {@link CqlScript} instances (never {@code null})
 	 */
 	@Override
@@ -85,11 +85,16 @@ public class DefaultCqlDataSet implements CqlDataSet {
 	/**
 	 * A builder for constructing {@link DefaultCqlDataSet} instances.
 	 *
-	 * <p>The {@code Builder} class provides methods for adding various types of CQL scripts, resources, and raw
-	 * statements to the dataset. Once all components are added, the {@link #build()} method can be called to create an
-	 * immutable {@link DefaultCqlDataSet} instance.</p>
+	 * <p>
+	 * The {@code Builder} class provides methods for adding various types of CQL scripts,
+	 * resources, and raw statements to the dataset. Once all components are added, the
+	 * {@link #build()} method can be called to create an immutable
+	 * {@link DefaultCqlDataSet} instance.
+	 * </p>
 	 *
-	 * <p><b>Example Usage:</b></p>
+	 * <p>
+	 * <b>Example Usage:</b>
+	 * </p>
 	 * <pre>{@code
 	 * CqlDataSet dataSet = CqlDataSet.builder()
 	 *     .addScript("CREATE TABLE test (...);")
@@ -107,9 +112,10 @@ public class DefaultCqlDataSet implements CqlDataSet {
 		/**
 		 * Adds a {@link CqlScript} instance to the builder.
 		 *
-		 * <p>If the provided {@link CqlScript} is an instance of {@link CqlDataSet}, its scripts are flattened
-		 * and added to avoid nested datasets.</p>
-		 *
+		 * <p>
+		 * If the provided {@link CqlScript} is an instance of {@link CqlDataSet}, its
+		 * scripts are flattened and added to avoid nested datasets.
+		 * </p>
 		 * @param script the {@link CqlScript} to add (must not be {@code null})
 		 * @return this builder
 		 * @throws NullPointerException if {@code script} is {@code null}
@@ -128,7 +134,6 @@ public class DefaultCqlDataSet implements CqlDataSet {
 
 		/**
 		 * Adds a plain string CQL script to the builder.
-		 *
 		 * @param script the plain string CQL script to add (must not be {@code null})
 		 * @return this builder
 		 * @throws NullPointerException if {@code script} is {@code null}
@@ -142,7 +147,6 @@ public class DefaultCqlDataSet implements CqlDataSet {
 
 		/**
 		 * Adds a {@link Resource} with the default charset to the builder.
-		 *
 		 * @param resource the {@link Resource} to add (must not be {@code null})
 		 * @return this builder
 		 * @throws NullPointerException if {@code resource} is {@code null}
@@ -156,11 +160,11 @@ public class DefaultCqlDataSet implements CqlDataSet {
 
 		/**
 		 * Adds a {@link Resource} with the specified {@link Charset} to the builder.
-		 *
 		 * @param resource the {@link Resource} to add (must not be {@code null})
 		 * @param charset the character encoding to use (must not be {@code null})
 		 * @return this builder
-		 * @throws NullPointerException if {@code resource} or {@code charset} is {@code null}
+		 * @throws NullPointerException if {@code resource} or {@code charset} is
+		 * {@code null}
 		 */
 		@Override
 		public Builder addResource(Resource resource, Charset charset) {
@@ -172,7 +176,6 @@ public class DefaultCqlDataSet implements CqlDataSet {
 
 		/**
 		 * Adds one or more static CQL statements to the builder.
-		 *
 		 * @param statements the static CQL statements to add (must not be {@code null})
 		 * @return this builder
 		 * @throws NullPointerException if {@code statements} is {@code null}
@@ -186,7 +189,6 @@ public class DefaultCqlDataSet implements CqlDataSet {
 
 		/**
 		 * Adds a list of static CQL statements to the builder.
-		 *
 		 * @param statements the list of CQL statements to add (must not be {@code null})
 		 * @return this builder
 		 * @throws NullPointerException if {@code statements} is {@code null}
@@ -200,7 +202,6 @@ public class DefaultCqlDataSet implements CqlDataSet {
 
 		/**
 		 * Builds and returns a new immutable {@link DefaultCqlDataSet}.
-		 *
 		 * @return a new {@link DefaultCqlDataSet}
 		 */
 		@Override

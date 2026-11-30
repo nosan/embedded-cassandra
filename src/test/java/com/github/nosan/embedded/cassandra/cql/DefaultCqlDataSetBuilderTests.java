@@ -32,15 +32,19 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class DefaultCqlDataSetBuilderTests {
 
-	private static final String CQL_SCRIPT =
-			"CREATE KEYSPACE test WITH REPLICATION = " + "{ 'class' : 'SimpleStrategy', 'replication_factor' : 1 }";
+	private static final String CQL_SCRIPT = "CREATE KEYSPACE test WITH REPLICATION = "
+			+ "{ 'class' : 'SimpleStrategy', 'replication_factor' : 1 }";
 
 	@Test
 	void shouldBuildCqlDataSet() {
-		CqlDataSet dataSet = CqlDataSet.builder().addStatements("1", "2", "3").addStatements(List.of("4", "5"))
-				.addScript(CQL_SCRIPT).addScript(new StringCqlScript(CQL_SCRIPT))
-				.addResource(new ClassPathResource("schema.cql"))
-				.addResource(new ClassPathResource("schema.cql"), StandardCharsets.UTF_8).build();
+		CqlDataSet dataSet = CqlDataSet.builder()
+			.addStatements("1", "2", "3")
+			.addStatements(List.of("4", "5"))
+			.addScript(CQL_SCRIPT)
+			.addScript(new StringCqlScript(CQL_SCRIPT))
+			.addResource(new ClassPathResource("schema.cql"))
+			.addResource(new ClassPathResource("schema.cql"), StandardCharsets.UTF_8)
+			.build();
 		List<String> statements = dataSet.getStatements();
 		assertThat(statements).containsExactly("1", "2", "3", "4", "5", CQL_SCRIPT, CQL_SCRIPT, CQL_SCRIPT, CQL_SCRIPT);
 	}

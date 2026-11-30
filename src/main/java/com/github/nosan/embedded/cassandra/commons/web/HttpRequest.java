@@ -23,14 +23,21 @@ import java.util.Objects;
 /**
  * Represents an HTTP request message.
  *
- * <p>This class encapsulates the important components of an HTTP request,
- * including the URI, HTTP method, and headers, to provide a structured way to create and use HTTP requests.</p>
+ * <p>
+ * This class encapsulates the important components of an HTTP request, including the URI,
+ * HTTP method, and headers, to provide a structured way to create and use HTTP requests.
+ * </p>
  *
- * <p>By default, if not specified, the HTTP method is set to {@code GET}
- * and no headers are included.</p>
+ * <p>
+ * By default, if not specified, the HTTP method is set to {@code GET} and no headers are
+ * included.
+ * </p>
  *
- * <p>The {@link HttpHeaders} object is used to manage request headers,
- * supporting case-insensitive header names and convenient methods for adding or retrieving header values.</p>
+ * <p>
+ * The {@link HttpHeaders} object is used to manage request headers, supporting
+ * case-insensitive header names and convenient methods for adding or retrieving header
+ * values.
+ * </p>
  *
  * @author Dmytro Nosan
  * @since 4.0.0
@@ -44,8 +51,8 @@ public class HttpRequest {
 	private final HttpHeaders headers;
 
 	/**
-	 * Creates a new {@link HttpRequest} with the specified URI and the default HTTP {@code GET} method.
-	 *
+	 * Creates a new {@link HttpRequest} with the specified URI and the default HTTP
+	 * {@code GET} method.
 	 * @param uri the URI of the request
 	 * @throws NullPointerException if {@code uri} is {@code null}
 	 */
@@ -55,7 +62,6 @@ public class HttpRequest {
 
 	/**
 	 * Creates a new {@link HttpRequest} with the specified URI and HTTP method.
-	 *
 	 * @param uri the URI of the request
 	 * @param method the HTTP method of the request (e.g., {@code GET}, {@code POST})
 	 * @throws NullPointerException if {@code uri} or {@code method} is {@code null}
@@ -66,11 +72,11 @@ public class HttpRequest {
 
 	/**
 	 * Creates a new {@link HttpRequest} with the specified URI, HTTP method, and headers.
-	 *
 	 * @param uri the URI of the request
 	 * @param method the HTTP method of the request (e.g., {@code GET}, {@code POST})
 	 * @param headers the HTTP headers of the request
-	 * @throws NullPointerException if {@code uri}, {@code method}, or {@code headers} is {@code null}
+	 * @throws NullPointerException if {@code uri}, {@code method}, or {@code headers} is
+	 * {@code null}
 	 */
 	public HttpRequest(URI uri, String method, HttpHeaders headers) {
 		Objects.requireNonNull(uri, "URI must not be null");
@@ -83,7 +89,6 @@ public class HttpRequest {
 
 	/**
 	 * Returns the URI of the request.
-	 *
 	 * @return the URI of the request
 	 */
 	public URI getUri() {
@@ -93,9 +98,10 @@ public class HttpRequest {
 	/**
 	 * Returns the HTTP method of the request.
 	 *
-	 * <p>The method is always returned in uppercase to ensure compatibility
-	 * with standard HTTP conventions.</p>
-	 *
+	 * <p>
+	 * The method is always returned in uppercase to ensure compatibility with standard
+	 * HTTP conventions.
+	 * </p>
 	 * @return the HTTP method of the request
 	 */
 	public String getMethod() {
@@ -105,9 +111,10 @@ public class HttpRequest {
 	/**
 	 * Returns the HTTP headers associated with this request.
 	 *
-	 * <p>The headers are represented as a {@link HttpHeaders} object, allowing
-	 * for easy access and modification of individual headers.</p>
-	 *
+	 * <p>
+	 * The headers are represented as a {@link HttpHeaders} object, allowing for easy
+	 * access and modification of individual headers.
+	 * </p>
 	 * @return the HTTP headers of the request
 	 */
 	public HttpHeaders getHeaders() {
@@ -117,9 +124,10 @@ public class HttpRequest {
 	/**
 	 * Returns a string representation of the HTTP request.
 	 *
-	 * <p>The string representation includes the URI and HTTP method of the
-	 * request. Headers are not included in this output.</p>
-	 *
+	 * <p>
+	 * The string representation includes the URI and HTTP method of the request. Headers
+	 * are not included in this output.
+	 * </p>
 	 * @return a string representation of the HTTP request
 	 */
 	@Override

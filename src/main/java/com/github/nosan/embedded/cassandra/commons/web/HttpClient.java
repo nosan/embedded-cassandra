@@ -27,9 +27,11 @@ import com.github.nosan.embedded.cassandra.commons.function.IOSupplier;
 /**
  * A simple interface for sending HTTP requests.
  *
- * <p>This interface is designed to abstract the implementation of HTTP clients,
- * allowing for sending requests and receiving responses. It provides methods for sending a request either with or
- * without a body.</p>
+ * <p>
+ * This interface is designed to abstract the implementation of HTTP clients, allowing for
+ * sending requests and receiving responses. It provides methods for sending a request
+ * either with or without a body.
+ * </p>
  *
  * @author Dmytro Nosan
  * @see JdkHttpClient
@@ -39,7 +41,6 @@ public interface HttpClient {
 
 	/**
 	 * Sends an HTTP request.
-	 *
 	 * @param httpRequest The request to be sent
 	 * @return The HTTP response
 	 * @throws IOException If an I/O error occurs
@@ -50,21 +51,22 @@ public interface HttpClient {
 
 	/**
 	 * Sends an HTTP request with an optional body.
-	 *
 	 * @param httpRequest The request to be sent
-	 * @param bodySupplier A supplier for the request body, or {@code null} if no body is needed
+	 * @param bodySupplier A supplier for the request body, or {@code null} if no body is
+	 * needed
 	 * @return The HTTP response
 	 * @throws IOException If an I/O error occurs
 	 * @see BodySuppliers
 	 */
-	HttpResponse send(HttpRequest httpRequest, IOSupplier<? extends InputStream> bodySupplier)
-			throws IOException;
+	HttpResponse send(HttpRequest httpRequest, IOSupplier<? extends InputStream> bodySupplier) throws IOException;
 
 	/**
 	 * A utility class for creating different kinds of body suppliers.
 	 *
-	 * <p>This class contains convenient factory methods for generating
-	 * {@link IOSupplier}s that provide the body content as an input stream.</p>
+	 * <p>
+	 * This class contains convenient factory methods for generating {@link IOSupplier}s
+	 * that provide the body content as an input stream.
+	 * </p>
 	 */
 	final class BodySuppliers {
 
@@ -73,7 +75,6 @@ public interface HttpClient {
 
 		/**
 		 * Creates a body supplier from the given string.
-		 *
 		 * @param body The string to be used as the body
 		 * @return An {@link IOSupplier} that provides the string as an input stream
 		 * @throws NullPointerException If the body is {@code null}
@@ -85,10 +86,10 @@ public interface HttpClient {
 
 		/**
 		 * Creates a body supplier from the given string and charset.
-		 *
 		 * @param body The string to be used as the body
 		 * @param charset The charset to encode the string
-		 * @return An {@link IOSupplier} that provides the encoded string as an input stream
+		 * @return An {@link IOSupplier} that provides the encoded string as an input
+		 * stream
 		 * @throws NullPointerException If the body or charset is {@code null}
 		 */
 		public static IOSupplier<? extends InputStream> ofString(String body, Charset charset) {
@@ -99,7 +100,6 @@ public interface HttpClient {
 
 		/**
 		 * Creates a body supplier from the given byte array.
-		 *
 		 * @param body The byte array to be used as the body
 		 * @return An {@link IOSupplier} that provides the byte array as an input stream
 		 * @throws NullPointerException If the body is {@code null}

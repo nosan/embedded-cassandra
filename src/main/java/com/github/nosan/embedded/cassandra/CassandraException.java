@@ -25,8 +25,8 @@ package com.github.nosan.embedded.cassandra;
 public class CassandraException extends RuntimeException {
 
 	/**
-	 * Constructs a new {@link CassandraException} with the specified detail message and cause.
-	 *
+	 * Constructs a new {@link CassandraException} with the specified detail message and
+	 * cause.
 	 * @param message the detail message
 	 * @param cause the cause of the exception
 	 */

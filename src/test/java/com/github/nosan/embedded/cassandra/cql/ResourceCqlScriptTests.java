@@ -44,8 +44,7 @@ class ResourceCqlScriptTests {
 		assertThat(this.script.equals(this.script)).isTrue();
 		assertThat(this.script.equals(null)).isFalse();
 		assertThat(this.script.equals(new ResourceCqlScript(this.resource))).isTrue();
-		assertThat(this.script.equals(new ResourceCqlScript(this.resource,
-				StandardCharsets.UTF_16LE))).isFalse();
+		assertThat(this.script.equals(new ResourceCqlScript(this.resource, StandardCharsets.UTF_16LE))).isFalse();
 	}
 
 	@Test
@@ -56,14 +55,14 @@ class ResourceCqlScriptTests {
 	@Test
 	void testHashcode() {
 		assertThat(this.script.hashCode())
-				.isEqualTo(31 * Charset.defaultCharset().hashCode() + this.resource.hashCode());
+			.isEqualTo(31 * Charset.defaultCharset().hashCode() + this.resource.hashCode());
 	}
 
 	@Test
 	void testGetStatementsFail() {
 		ClassPathResource resource = new ClassPathResource(UUID.randomUUID().toString());
 		assertThatThrownBy(() -> new ResourceCqlScript(resource).getStatements())
-				.hasStackTraceContaining("Could not open a stream for");
+			.hasStackTraceContaining("Could not open a stream for");
 	}
 
 	@Test

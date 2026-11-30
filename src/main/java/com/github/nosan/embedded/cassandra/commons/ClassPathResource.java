@@ -40,7 +40,6 @@ public class ClassPathResource implements Resource {
 
 	/**
 	 * Constructs a new {@link ClassPathResource} with the specified resource name.
-	 *
 	 * @param path the resource name
 	 */
 	public ClassPathResource(String path) {
@@ -48,8 +47,8 @@ public class ClassPathResource implements Resource {
 	}
 
 	/**
-	 * Constructs a new {@link ClassPathResource} with the specified resource name and class loader.
-	 *
+	 * Constructs a new {@link ClassPathResource} with the specified resource name and
+	 * class loader.
 	 * @param path the resource path
 	 * @param classLoader class loader used to load a resource
 	 */
@@ -134,7 +133,6 @@ public class ClassPathResource implements Resource {
 
 	/**
 	 * Gets the path.
-	 *
 	 * @return the path
 	 */
 	public String getPath() {

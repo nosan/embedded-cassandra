@@ -37,34 +37,29 @@ class DefaultWorkingDirectoryInitializerTests {
 	@Test
 	void testConstruct() {
 		CassandraDirectoryProvider directoryProvider = Mockito.mock(CassandraDirectoryProvider.class);
-		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(
-				directoryProvider,
+		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(directoryProvider,
 				DefaultWorkingDirectoryInitializer.CopyStrategy.SKIP_EXISTING);
-		assertThat(initializer)
-				.hasFieldOrPropertyWithValue("cassandraDirectoryProvider", directoryProvider)
-				.hasFieldOrPropertyWithValue("copyStrategy",
-						DefaultWorkingDirectoryInitializer.CopyStrategy.SKIP_EXISTING);
+		assertThat(initializer).hasFieldOrPropertyWithValue("cassandraDirectoryProvider", directoryProvider)
+			.hasFieldOrPropertyWithValue("copyStrategy", DefaultWorkingDirectoryInitializer.CopyStrategy.SKIP_EXISTING);
 	}
 
 	@Test
 	void testConstruct1() {
 		CassandraDirectoryProvider directoryProvider = Mockito.mock(CassandraDirectoryProvider.class);
 		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(directoryProvider);
-		assertThat(initializer)
-				.hasFieldOrPropertyWithValue("cassandraDirectoryProvider", directoryProvider)
-				.hasFieldOrPropertyWithValue("copyStrategy",
-						DefaultWorkingDirectoryInitializer.CopyStrategy.REPLACE_EXISTING);
+		assertThat(initializer).hasFieldOrPropertyWithValue("cassandraDirectoryProvider", directoryProvider)
+			.hasFieldOrPropertyWithValue("copyStrategy",
+					DefaultWorkingDirectoryInitializer.CopyStrategy.REPLACE_EXISTING);
 	}
 
 	@Test
 	void initializeWorkingDirReplaceExisting(@TempDir Path tempDir) throws IOException {
 		CassandraDirectoryProvider directoryProvider = Mockito.mock(CassandraDirectoryProvider.class);
-		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(
-				directoryProvider, DefaultWorkingDirectoryInitializer.CopyStrategy.REPLACE_EXISTING);
+		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(directoryProvider,
+				DefaultWorkingDirectoryInitializer.CopyStrategy.REPLACE_EXISTING);
 		Path cassandraDirectory = Files.createDirectory(tempDir.resolve("cassandraDirectory"));
 		Path workingDirectory = Files.createDirectory(tempDir.resolve("workingDirectory"));
-		Mockito.when(directoryProvider.getDirectory(CassandraBuilder.DEFAULT_VERSION))
-				.thenReturn(cassandraDirectory);
+		Mockito.when(directoryProvider.getDirectory(CassandraBuilder.DEFAULT_VERSION)).thenReturn(cassandraDirectory);
 		prepare(cassandraDirectory);
 		initializer.init(workingDirectory, CassandraBuilder.DEFAULT_VERSION);
 		assertWorkingDirectory(workingDirectory);
@@ -77,12 +72,11 @@ class DefaultWorkingDirectoryInitializerTests {
 	@Test
 	void initializeWorkingDirectorySkipExisting(@TempDir Path tempDir) throws IOException {
 		CassandraDirectoryProvider directoryProvider = Mockito.mock(CassandraDirectoryProvider.class);
-		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(
-				directoryProvider, DefaultWorkingDirectoryInitializer.CopyStrategy.SKIP_EXISTING);
+		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(directoryProvider,
+				DefaultWorkingDirectoryInitializer.CopyStrategy.SKIP_EXISTING);
 		Path cassandraDirectory = Files.createDirectory(tempDir.resolve("cassandraDirectory"));
 		Path workingDirectory = Files.createDirectory(tempDir.resolve("workingDirectory"));
-		Mockito.when(directoryProvider.getDirectory(CassandraBuilder.DEFAULT_VERSION))
-				.thenReturn(cassandraDirectory);
+		Mockito.when(directoryProvider.getDirectory(CassandraBuilder.DEFAULT_VERSION)).thenReturn(cassandraDirectory);
 		prepare(cassandraDirectory);
 		initializer.init(workingDirectory, CassandraBuilder.DEFAULT_VERSION);
 		assertWorkingDirectory(workingDirectory);

@@ -98,9 +98,8 @@ class JdkHttpClientTests {
 		httpHeaders.set("Accept", null);
 		HttpResponse response = httpClient.send(new HttpRequest(uri, httpMethod, httpHeaders));
 		assertThat(response.getStatus()).isEqualTo(200);
-		assertThat(response.getHeaders())
-				.containsEntry("Content-Type", Collections.singletonList("application/json"))
-				.containsEntry("Accept", Collections.singletonList(""));
+		assertThat(response.getHeaders()).containsEntry("Content-Type", Collections.singletonList("application/json"))
+			.containsEntry("Accept", Collections.singletonList(""));
 		assertThat(response.getHeaders().getFirst("Http-Method")).hasValue(httpMethod);
 		assertThat(response.getUri()).isEqualTo(uri);
 		assertThat(response.toString()).contains("200 OK");
@@ -115,9 +114,8 @@ class JdkHttpClientTests {
 		httpHeaders.add("Accept", null);
 		HttpResponse response = httpClient.send(new HttpRequest(uri, httpMethod, httpHeaders));
 		assertThat(response.getStatus()).isEqualTo(200);
-		assertThat(response.getHeaders())
-				.containsEntry("Content-Type", Collections.singletonList("application/json"))
-				.containsEntry("Accept", Collections.singletonList(""));
+		assertThat(response.getHeaders()).containsEntry("Content-Type", Collections.singletonList("application/json"))
+			.containsEntry("Accept", Collections.singletonList(""));
 		assertThat(response.getHeaders().getFirst("Http-Method")).hasValue(httpMethod);
 		assertThat(response.getUri()).isEqualTo(uri);
 		assertThat(response.getHeaders().getFirst("URI")).hasValue("/api?name=test");
@@ -195,7 +193,7 @@ class JdkHttpClientTests {
 	@Test
 	void CONNECT_TIMEOUT() {
 		assertThatThrownBy(() -> httpClient.send(new HttpRequest(URI.create("http://example.com:81/"))))
-				.hasStackTraceContaining("connect timed out");
+			.hasStackTraceContaining("connect timed out");
 	}
 
 	@Test
@@ -234,7 +232,7 @@ class JdkHttpClientTests {
 	void invalidUrl() {
 		URL resource = getClass().getResource("/test.txt");
 		assertThatThrownBy(() -> new JdkHttpClient().send(new HttpRequest(resource.toURI())))
-				.hasStackTraceContaining("HttpURLConnection required for");
+			.hasStackTraceContaining("HttpURLConnection required for");
 	}
 
 	private static String read(HttpResponse response) throws IOException {

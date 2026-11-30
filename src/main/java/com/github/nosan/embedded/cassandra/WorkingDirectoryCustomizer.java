@@ -26,8 +26,9 @@ import java.util.Objects;
 import com.github.nosan.embedded.cassandra.commons.Resource;
 
 /**
- * A callback to customize the working directory after it has been initialized and before Cassandra starts, for
- * example, to add certificates, extra jars in {@code lib}, or configuration files in {@code conf}.
+ * A callback to customize the working directory after it has been initialized and before
+ * Cassandra starts, for example, to add certificates, extra jars in {@code lib}, or
+ * configuration files in {@code conf}.
  *
  * @author Dmytro Nosan
  * @see #addResource(Resource, String)
@@ -37,21 +38,19 @@ import com.github.nosan.embedded.cassandra.commons.Resource;
 public interface WorkingDirectoryCustomizer {
 
 	/**
-	 * Copies a resource to a target path within the working directory.
-	 * <pre>
+	 * Copies a resource to a target path within the working directory. <pre>
 	 * - If the target file does not exist, it will be created.
 	 * - If the target file exists, it will be replaced.
-	 * </pre>
-	 * For example:
-	 * <pre>
+	 * </pre> For example: <pre>
 	 * {@code WorkingDirectoryCustomizer.addResource(new ClassPathResource("cassandra.yaml"), "conf/cassandra.yaml")}
 	 * </pre>
-	 *
-	 * @param path The path (file only) within the working directory (e.g., conf/cassandra.yaml)
+	 * @param path The path (file only) within the working directory (e.g.,
+	 * conf/cassandra.yaml)
 	 * @param resource The resource to be copied
 	 * @return A new working directory customizer
 	 * @throws NullPointerException if the path or resource is {@code null}
-	 * @throws IllegalArgumentException if the target path points outside the working directory or is a directory
+	 * @throws IllegalArgumentException if the target path points outside the working
+	 * directory or is a directory
 	 */
 	static WorkingDirectoryCustomizer addResource(Resource resource, String path) {
 		Objects.requireNonNull(path, "File path must not be null");
@@ -61,8 +60,8 @@ public interface WorkingDirectoryCustomizer {
 			Objects.requireNonNull(version, "Version must not be null");
 			Path normalizedPath = workingDirectory.resolve(path).normalize().toAbsolutePath();
 			if (!normalizedPath.startsWith(workingDirectory)) {
-				throw new IllegalArgumentException("Path: '" + normalizedPath
-						+ "' is out of the directory: '" + workingDirectory + "'");
+				throw new IllegalArgumentException(
+						"Path: '" + normalizedPath + "' is out of the directory: '" + workingDirectory + "'");
 			}
 			if (Files.isDirectory(normalizedPath)) {
 				throw new IllegalArgumentException("Path: '" + normalizedPath + "' is a directory");
@@ -79,7 +78,6 @@ public interface WorkingDirectoryCustomizer {
 
 	/**
 	 * Customizes the working directory.
-	 *
 	 * @param workingDirectory The working directory
 	 * @param version The version
 	 * @throws IOException If an I/O error occurs

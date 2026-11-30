@@ -30,21 +30,18 @@ public interface HttpResponse extends AutoCloseable {
 
 	/**
 	 * Returns the URI of the HTTP request that resulted in this response.
-	 *
 	 * @return the URI of the associated HTTP request
 	 */
 	URI getUri();
 
 	/**
 	 * Returns the HTTP status code of the response.
-	 *
 	 * @return the HTTP status code
 	 */
 	int getStatus();
 
 	/**
 	 * Returns the headers associated with this HTTP response.
-	 *
 	 * @return a {@link HttpHeaders} object representing the response headers
 	 */
 	HttpHeaders getHeaders();
@@ -52,9 +49,11 @@ public interface HttpResponse extends AutoCloseable {
 	/**
 	 * Returns the body of the HTTP response as an {@link InputStream}.
 	 *
-	 * <p>The response body is available for reading as raw byte content using this
-	 * stream. It is important to ensure this stream is fully read or closed to properly release resources.</p>
-	 *
+	 * <p>
+	 * The response body is available for reading as raw byte content using this stream.
+	 * It is important to ensure this stream is fully read or closed to properly release
+	 * resources.
+	 * </p>
 	 * @return an {@link InputStream} containing the response body
 	 * @throws IOException if an I/O error occurs while retrieving the body
 	 */
@@ -63,8 +62,10 @@ public interface HttpResponse extends AutoCloseable {
 	/**
 	 * Closes the response and releases any underlying resources.
 	 *
-	 * <p>It is recommended to use a try-with-resources statement when working with
-	 * {@code HttpResponse} to automatically handle resource cleanup:</p>
+	 * <p>
+	 * It is recommended to use a try-with-resources statement when working with
+	 * {@code HttpResponse} to automatically handle resource cleanup:
+	 * </p>
 	 *
 	 * <pre>{@code
 	 * try (HttpResponse response = client.send(request)) {
@@ -72,7 +73,6 @@ public interface HttpResponse extends AutoCloseable {
 	 *     // Process the response body
 	 * }
 	 * }</pre>
-	 *
 	 * @throws IOException if an I/O error occurs while closing the response
 	 */
 	@Override

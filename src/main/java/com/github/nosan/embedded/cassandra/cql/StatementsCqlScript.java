@@ -32,7 +32,6 @@ public class StatementsCqlScript implements CqlScript {
 
 	/**
 	 * Constructs a {@link StatementsCqlScript} with the specified list of CQL statements.
-	 *
 	 * @param statements the list of CQL statements (must not be {@code null})
 	 * @throws NullPointerException if {@code statements} is {@code null}
 	 */
@@ -42,7 +41,6 @@ public class StatementsCqlScript implements CqlScript {
 
 	/**
 	 * Retrieves the list of CQL statements.
-	 *
 	 * @return the list of CQL statements (never {@code null})
 	 */
 	@Override
@@ -70,8 +68,8 @@ public class StatementsCqlScript implements CqlScript {
 	@Override
 	public String toString() {
 		return new StringJoiner(", ", StatementsCqlScript.class.getSimpleName() + "[", "]")
-				.add("statements=" + this.statements)
-				.toString();
+			.add("statements=" + this.statements)
+			.toString();
 	}
 
 }

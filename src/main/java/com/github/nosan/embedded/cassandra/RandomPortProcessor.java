@@ -25,33 +25,27 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Replaces well-known port properties whose value is {@code 0} with a free port picked by the operating system.
- * <p>Cassandra itself does not support {@code 0} for most of its ports, so the ports have to be allocated before
- * Cassandra is started.
+ * Replaces well-known port properties whose value is {@code 0} with a free port picked by
+ * the operating system.
+ * <p>
+ * Cassandra itself does not support {@code 0} for most of its ports, so the ports have to
+ * be allocated before Cassandra is started.
  *
  * @author Dmytro Nosan
  */
 final class RandomPortProcessor implements CassandraConfigurationProcessor {
 
-	private static final List<String> SYSTEM_PROPERTY_PORTS = List.of(
-			"cassandra.native_transport_port",
-			"cassandra.storage_port",
-			"cassandra.ssl_storage_port",
-			"cassandra.rpc_port",
-			"cassandra.jmx.remote.port",
-			"cassandra.jmx.local.port",
-			"com.sun.management.jmxremote.rmi.port");
+	private static final List<String> SYSTEM_PROPERTY_PORTS = List.of("cassandra.native_transport_port",
+			"cassandra.storage_port", "cassandra.ssl_storage_port", "cassandra.rpc_port", "cassandra.jmx.remote.port",
+			"cassandra.jmx.local.port", "com.sun.management.jmxremote.rmi.port");
 
-	private static final List<String> CONFIG_PROPERTY_PORTS = List.of(
-			"native_transport_port",
-			"storage_port",
-			"ssl_storage_port",
-			"rpc_port",
-			"native_transport_port_ssl");
+	private static final List<String> CONFIG_PROPERTY_PORTS = List.of("native_transport_port", "storage_port",
+			"ssl_storage_port", "rpc_port", "native_transport_port_ssl");
 
 	@Override
 	public CassandraConfiguration process(CassandraConfiguration configuration) throws IOException {
-		// sockets stay open until all ports are picked, otherwise the OS may hand out the same port twice
+		// sockets stay open until all ports are picked, otherwise the OS may hand out the
+		// same port twice
 		List<ServerSocket> sockets = new ArrayList<>();
 		try {
 			Map<String, String> systemProperties = new LinkedHashMap<>(configuration.getSystemProperties());

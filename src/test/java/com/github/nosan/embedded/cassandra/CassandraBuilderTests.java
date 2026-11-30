@@ -87,13 +87,13 @@ class CassandraBuilderTests {
 	@Test
 	void startupNegative() {
 		assertThatThrownBy(() -> this.builder.startupTimeout(Duration.ofMinutes(-1)))
-				.hasStackTraceContaining("Startup Timeout must be positive");
+			.hasStackTraceContaining("Startup Timeout must be positive");
 	}
 
 	@Test
 	void startupZero() {
 		assertThatThrownBy(() -> this.builder.startupTimeout(Duration.ofMinutes(-1)))
-				.hasStackTraceContaining("Startup Timeout must be positive");
+			.hasStackTraceContaining("Startup Timeout must be positive");
 	}
 
 	@Test
@@ -127,16 +127,16 @@ class CassandraBuilderTests {
 
 	@Test
 	void workingDirectoryCustomizers() {
-		WorkingDirectoryCustomizer w1 = WorkingDirectoryCustomizer
-				.addResource(new ClassPathResource("text.txt"), "conf/text.txt");
-		WorkingDirectoryCustomizer w2 = WorkingDirectoryCustomizer
-				.addResource(new ClassPathResource("empty.txt"), "conf/empty.txt");
+		WorkingDirectoryCustomizer w1 = WorkingDirectoryCustomizer.addResource(new ClassPathResource("text.txt"),
+				"conf/text.txt");
+		WorkingDirectoryCustomizer w2 = WorkingDirectoryCustomizer.addResource(new ClassPathResource("empty.txt"),
+				"conf/empty.txt");
 		assertThat(this.builder.workingDirectoryCustomizers(w1).build())
-				.hasFieldOrPropertyWithValue("workingDirectoryCustomizers", Collections.singleton(w1));
+			.hasFieldOrPropertyWithValue("workingDirectoryCustomizers", Collections.singleton(w1));
 		assertThat(this.builder.workingDirectoryCustomizers(w2).build())
-				.hasFieldOrPropertyWithValue("workingDirectoryCustomizers", Collections.singleton(w2));
+			.hasFieldOrPropertyWithValue("workingDirectoryCustomizers", Collections.singleton(w2));
 		assertThat(this.builder.addWorkingDirectoryCustomizers(w1).build())
-				.hasFieldOrPropertyWithValue("workingDirectoryCustomizers", new LinkedHashSet<>(Arrays.asList(w2, w1)));
+			.hasFieldOrPropertyWithValue("workingDirectoryCustomizers", new LinkedHashSet<>(Arrays.asList(w2, w1)));
 
 	}
 
@@ -150,69 +150,60 @@ class CassandraBuilderTests {
 	void environmentVariables() {
 		Path javaHome = Paths.get(System.getProperty("java.home"));
 		assertThat(this.builder.addEnvironmentVariable("JAVA_HOME", javaHome).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.environmentVariables",
-						mapOf("JAVA_HOME", javaHome));
+			.hasFieldOrPropertyWithValue("databaseFactory.environmentVariables", mapOf("JAVA_HOME", javaHome));
 		assertThat(this.builder.addEnvironmentVariables(mapOf("EXTRA_CLASSPATH", "lib.jar")).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.environmentVariables",
-						mapOf("JAVA_HOME", javaHome, "EXTRA_CLASSPATH", "lib.jar"));
+			.hasFieldOrPropertyWithValue("databaseFactory.environmentVariables",
+					mapOf("JAVA_HOME", javaHome, "EXTRA_CLASSPATH", "lib.jar"));
 		assertThat(this.builder.environmentVariables(mapOf("EXTRA_CLASSPATH", "lib.jar")).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.environmentVariables",
-						mapOf("EXTRA_CLASSPATH", "lib.jar"));
+			.hasFieldOrPropertyWithValue("databaseFactory.environmentVariables", mapOf("EXTRA_CLASSPATH", "lib.jar"));
 	}
 
 	@Test
 	void systemProperties() {
 		ClassPathResource resource = new ClassPathResource("test.txt");
 		assertThat(this.builder.addSystemProperty("cassandra.rpc_port", 9160).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.systemProperties", mapOf("cassandra.rpc_port", 9160));
+			.hasFieldOrPropertyWithValue("databaseFactory.systemProperties", mapOf("cassandra.rpc_port", 9160));
 		assertThat(this.builder.addSystemProperties(mapOf("cassandra.config", resource)).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.systemProperties",
-						mapOf("cassandra.rpc_port", 9160, "cassandra.config", resource));
-		assertThat(this.builder.systemProperties(mapOf("cassandra.config", resource))
-				.build()).hasFieldOrPropertyWithValue("databaseFactory.systemProperties",
-				mapOf("cassandra.config", resource));
+			.hasFieldOrPropertyWithValue("databaseFactory.systemProperties",
+					mapOf("cassandra.rpc_port", 9160, "cassandra.config", resource));
+		assertThat(this.builder.systemProperties(mapOf("cassandra.config", resource)).build())
+			.hasFieldOrPropertyWithValue("databaseFactory.systemProperties", mapOf("cassandra.config", resource));
 	}
 
 	@Test
 	void configurationFile() {
 		ClassPathResource resource = new ClassPathResource("test.txt");
 		assertThat(this.builder.configFile(resource).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.systemProperties",
-						mapOf("cassandra.config", resource));
+			.hasFieldOrPropertyWithValue("databaseFactory.systemProperties", mapOf("cassandra.config", resource));
 	}
 
 	@Test
 	void jvmOptions() {
 		assertThat(this.builder.jvmOptions("-Xmx512m").build())
-				.hasFieldOrPropertyWithValue("databaseFactory.jvmOptions",
-						Collections.singleton("-Xmx512m"));
+			.hasFieldOrPropertyWithValue("databaseFactory.jvmOptions", Collections.singleton("-Xmx512m"));
 
-		assertThat(this.builder.addJvmOptions("-Xmx1024m").build())
-				.hasFieldOrPropertyWithValue("databaseFactory.jvmOptions",
-						new LinkedHashSet<>(Arrays.asList("-Xmx512m", "-Xmx1024m")));
+		assertThat(this.builder.addJvmOptions("-Xmx1024m").build()).hasFieldOrPropertyWithValue(
+				"databaseFactory.jvmOptions", new LinkedHashSet<>(Arrays.asList("-Xmx512m", "-Xmx1024m")));
 
 		assertThat(this.builder.jvmOptions("-Xmx1024m").build())
-				.hasFieldOrPropertyWithValue("databaseFactory.jvmOptions",
-						Collections.singleton("-Xmx1024m"));
+			.hasFieldOrPropertyWithValue("databaseFactory.jvmOptions", Collections.singleton("-Xmx1024m"));
 	}
 
 	@Test
 	void configProperties() {
 		assertThat(this.builder.addConfigProperty("rpc_port", 9160).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.configProperties", mapOf("rpc_port", 9160));
-		assertThat(this.builder
-				.addConfigProperties(mapOf("start_rpc", true)).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.configProperties",
-						mapOf("rpc_port", 9160, "start_rpc", true));
+			.hasFieldOrPropertyWithValue("databaseFactory.configProperties", mapOf("rpc_port", 9160));
+		assertThat(this.builder.addConfigProperties(mapOf("start_rpc", true)).build()).hasFieldOrPropertyWithValue(
+				"databaseFactory.configProperties", mapOf("rpc_port", 9160, "start_rpc", true));
 		assertThat(this.builder.configProperties(mapOf("start_rpc", true)).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.configProperties", mapOf("start_rpc", true));
+			.hasFieldOrPropertyWithValue("databaseFactory.configProperties", mapOf("start_rpc", true));
 	}
 
 	@Test
 	void configPropertiesArrayType() {
-		assertThat(this.builder.addConfigProperty("data_file_directories", new String[]{"./data/data"}).build())
-				.hasFieldOrPropertyWithValue("databaseFactory.configProperties", mapOf("data_file_directories",
-						Collections.singletonList("./data/data")));
+		assertThat(this.builder.addConfigProperty("data_file_directories", new String[] { "./data/data" }).build())
+			.hasFieldOrPropertyWithValue("databaseFactory.configProperties",
+					mapOf("data_file_directories", Collections.singletonList("./data/data")));
 	}
 
 	@Test

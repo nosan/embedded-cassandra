@@ -32,15 +32,17 @@ import java.util.Map;
 import com.github.nosan.embedded.cassandra.commons.Resource;
 
 /**
- * Converts user-supplied configuration values (config properties and system properties) into values that can be written
- * to {@code cassandra.yaml} or passed on the command line.
+ * Converts user-supplied configuration values (config properties and system properties)
+ * into values that can be written to {@code cassandra.yaml} or passed on the command
+ * line.
  * <ul>
- *     <li>{@link Path} and {@link File} become normalized absolute path strings.</li>
- *     <li>{@link URI} and {@link URL} become their string form.</li>
- *     <li>{@link Resource} becomes an absolute path if it is backed by a file, otherwise its URI/URL.</li>
- *     <li>{@link InetAddress} becomes its host name.</li>
- *     <li>{@link Map}, {@link Collection} and arrays are converted recursively.</li>
- *     <li>Any other value is returned as is.</li>
+ * <li>{@link Path} and {@link File} become normalized absolute path strings.</li>
+ * <li>{@link URI} and {@link URL} become their string form.</li>
+ * <li>{@link Resource} becomes an absolute path if it is backed by a file, otherwise its
+ * URI/URL.</li>
+ * <li>{@link InetAddress} becomes its host name.</li>
+ * <li>{@link Map}, {@link Collection} and arrays are converted recursively.</li>
+ * <li>Any other value is returned as is.</li>
  * </ul>
  *
  * @author Dmytro Nosan
@@ -49,7 +51,6 @@ final class ConfigValueConverter {
 
 	/**
 	 * Converts the given value.
-	 *
 	 * @param value the value to convert, may be {@code null}
 	 * @return the converted value, or {@code null} if the value is {@code null}
 	 * @throws IOException if a {@link Resource} cannot be resolved
@@ -92,7 +93,8 @@ final class ConfigValueConverter {
 
 	private Object convertResource(Resource resource) throws IOException {
 		try {
-			// a resource backed by a file (e.g. file:/..., or an exploded class path entry)
+			// a resource backed by a file (e.g. file:/..., or an exploded class path
+			// entry)
 			return convert(Paths.get(resource.toURI()));
 		}
 		catch (Exception ex) {

@@ -103,9 +103,9 @@ final class ReadOnlyHttpHeaders extends HttpHeaders {
 	@Override
 	public Set<Entry<String, List<String>>> entrySet() {
 		return Collections.unmodifiableSet(super.entrySet().stream()
-				.map(entry -> new AbstractMap.SimpleImmutableEntry<>(entry.getKey(),
-						toUnmodifiable(entry.getValue(), Collections::unmodifiableList)))
-				.collect(Collectors.collectingAndThen(Collectors.toSet(), Collections::unmodifiableSet)));
+			.map(entry -> new AbstractMap.SimpleImmutableEntry<>(entry.getKey(),
+					toUnmodifiable(entry.getValue(), Collections::unmodifiableList)))
+			.collect(Collectors.collectingAndThen(Collectors.toSet(), Collections::unmodifiableSet)));
 	}
 
 	private static <C, IC extends C> C toUnmodifiable(C collection, Function<C, IC> constructor) {

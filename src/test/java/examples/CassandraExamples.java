@@ -52,48 +52,42 @@ import com.github.nosan.embedded.cassandra.cql.CqlScript;
  */
 public class CassandraExamples {
 
-	//tag::start-shared-cassandra[]
+	// tag::start-shared-cassandra[]
 	@BeforeAll
 	public static void startCassandra() {
 		SharedCassandra.start();
 	}
-	//end::start-shared-cassandra[]
+	// end::start-shared-cassandra[]
 
 	private void workingDirectoryInitializer() {
-		//tag::working-directory-initializer[]
-		new CassandraBuilder()
-				.workingDirectoryInitializer(new WorkingDirectoryInitializer() {
+		// tag::working-directory-initializer[]
+		new CassandraBuilder().workingDirectoryInitializer(new WorkingDirectoryInitializer() {
 
-					@Override
-					public void init(Path workingDirectory, Version version) throws IOException {
-						//Custom logic
-					}
-				})
-				.build();
-		//end::working-directory-initializer[]
+			@Override
+			public void init(Path workingDirectory, Version version) throws IOException {
+				// Custom logic
+			}
+		}).build();
+		// end::working-directory-initializer[]
 
-		//tag::working-directory-initializer-skip-existing[]
+		// tag::working-directory-initializer-skip-existing[]
 		new CassandraBuilder()
-				.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(new WebCassandraDirectoryProvider(),
-						DefaultWorkingDirectoryInitializer.CopyStrategy.SKIP_EXISTING))
-				.build();
-		//end::working-directory-initializer-skip-existing[]
+			.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(new WebCassandraDirectoryProvider(),
+					DefaultWorkingDirectoryInitializer.CopyStrategy.SKIP_EXISTING))
+			.build();
+		// end::working-directory-initializer-skip-existing[]
 	}
 
 	private void workingDirectory() {
-		//tag::working-directory[]
-		new CassandraBuilder()
-				.workingDirectory(() -> Files.createTempDirectory("apache-cassandra-"))
-				.build();
-		//end::working-directory[]
+		// tag::working-directory[]
+		new CassandraBuilder().workingDirectory(() -> Files.createTempDirectory("apache-cassandra-")).build();
+		// end::working-directory[]
 	}
 
 	private void customClasspath() {
-		//tag::custom-classpath[]
-		new CassandraBuilder()
-				.addWorkingDirectoryResource(new ClassPathResource("lib.jar"), "lib/lib.jar")
-				.build();
-		//end::custom-classpath[]
+		// tag::custom-classpath[]
+		new CassandraBuilder().addWorkingDirectoryResource(new ClassPathResource("lib.jar"), "lib/lib.jar").build();
+		// end::custom-classpath[]
 	}
 
 	private void quickStart() {
@@ -103,9 +97,9 @@ public class CassandraExamples {
 		try {
 			Settings settings = cassandra.getSettings();
 			try (CqlSession session = CqlSession.builder()
-					.addContactPoint(new InetSocketAddress(settings.getAddress(), settings.getPort()))
-					.withLocalDatacenter("datacenter1")
-					.build()) {
+				.addContactPoint(new InetSocketAddress(settings.getAddress(), settings.getPort()))
+				.withLocalDatacenter("datacenter1")
+				.build()) {
 				CqlScript.ofClassPath("schema.cql").forEachStatement(session::execute);
 			}
 		}
@@ -116,228 +110,194 @@ public class CassandraExamples {
 	}
 
 	private void version() {
-		//tag::version[]
-		new CassandraBuilder()
-				.version("5.0.0")
-				.build();
-		//end::version[]
+		// tag::version[]
+		new CassandraBuilder().version("5.0.0").build();
+		// end::version[]
 	}
 
 	private void configFile() {
-		//tag::config-file[]
-		new CassandraBuilder()
-				.configFile(new ClassPathResource("cassandra.yaml"))
-				.build();
-		//end::config-file[]
+		// tag::config-file[]
+		new CassandraBuilder().configFile(new ClassPathResource("cassandra.yaml")).build();
+		// end::config-file[]
 	}
 
 	private void configProperties() {
-		//tag::config-property[]
-		new CassandraBuilder()
-				.addConfigProperty("native_transport_port", 9000)
-				.addConfigProperty("storage_port", 7000)
-				.addConfigProperty("client_encryption_options.enabled", true)
-				.build();
-		//end::config-property[]
+		// tag::config-property[]
+		new CassandraBuilder().addConfigProperty("native_transport_port", 9000)
+			.addConfigProperty("storage_port", 7000)
+			.addConfigProperty("client_encryption_options.enabled", true)
+			.build();
+		// end::config-property[]
 	}
 
 	private void systemProperties() {
-		//tag::system-property[]
-		new CassandraBuilder()
-				.addSystemProperty("cassandra.native_transport_port", 9042)
-				.addSystemProperty("cassandra.jmx.local.port", 7199)
-				.build();
-		//end::system-property[]
+		// tag::system-property[]
+		new CassandraBuilder().addSystemProperty("cassandra.native_transport_port", 9042)
+			.addSystemProperty("cassandra.jmx.local.port", 7199)
+			.build();
+		// end::system-property[]
 	}
 
 	private void environmentVariables() {
-		//tag::environment-variable[]
-		new CassandraBuilder()
-				.addEnvironmentVariable("JAVA_HOME", System.getProperty("java.home"))
-				.build();
-		//end::environment-variable[]
+		// tag::environment-variable[]
+		new CassandraBuilder().addEnvironmentVariable("JAVA_HOME", System.getProperty("java.home")).build();
+		// end::environment-variable[]
 	}
 
 	private void jvmOptions() {
-		//tag::jvm-options[]
-		new CassandraBuilder()
-				.addJvmOptions("-Xmx512m")
-				.build();
-		//end::jvm-options[]
+		// tag::jvm-options[]
+		new CassandraBuilder().addJvmOptions("-Xmx512m").build();
+		// end::jvm-options[]
 	}
 
 	private void clientEncryptionOptions() {
-		//tag::client-encryption-options[]
+		// tag::client-encryption-options[]
 		ClassPathResource keystore = new ClassPathResource("server.keystore");
 		ClassPathResource truststore = new ClassPathResource("server.truststore");
-		new CassandraBuilder()
-				.addWorkingDirectoryResource(keystore, "conf/server.keystore")
-				.addWorkingDirectoryResource(truststore, "conf/server.truststore")
-				.addConfigProperty("client_encryption_options.enabled", true)
-				.addConfigProperty("client_encryption_options.require_client_auth", true)
-				.addConfigProperty("client_encryption_options.optional", false)
-				.addConfigProperty("client_encryption_options.keystore", "conf/server.keystore")
-				.addConfigProperty("client_encryption_options.truststore", "conf/server.truststore")
-				.addConfigProperty("client_encryption_options.keystore_password", "123456")
-				.addConfigProperty("client_encryption_options.truststore_password", "123456")
-				// Use a dedicated SSL port if necessary
-				.addConfigProperty("native_transport_port_ssl", 9142)
-				.build();
-		//end::client-encryption-options[]
+		new CassandraBuilder().addWorkingDirectoryResource(keystore, "conf/server.keystore")
+			.addWorkingDirectoryResource(truststore, "conf/server.truststore")
+			.addConfigProperty("client_encryption_options.enabled", true)
+			.addConfigProperty("client_encryption_options.require_client_auth", true)
+			.addConfigProperty("client_encryption_options.optional", false)
+			.addConfigProperty("client_encryption_options.keystore", "conf/server.keystore")
+			.addConfigProperty("client_encryption_options.truststore", "conf/server.truststore")
+			.addConfigProperty("client_encryption_options.keystore_password", "123456")
+			.addConfigProperty("client_encryption_options.truststore_password", "123456")
+			// Use a dedicated SSL port if necessary
+			.addConfigProperty("native_transport_port_ssl", 9142)
+			.build();
+		// end::client-encryption-options[]
 	}
 
 	private void authenticator() {
-		//tag::authenticator[]
-		new CassandraBuilder()
-				.addConfigProperty("authenticator", "PasswordAuthenticator")
-				.addConfigProperty("authorizer", "CassandraAuthorizer")
-				.addSystemProperty("cassandra.superuser_setup_delay_ms", 0) //<1>
-				.build();
-		//end::authenticator[]
+		// tag::authenticator[]
+		new CassandraBuilder().addConfigProperty("authenticator", "PasswordAuthenticator")
+			.addConfigProperty("authorizer", "CassandraAuthorizer")
+			.addSystemProperty("cassandra.superuser_setup_delay_ms", 0) // <1>
+			.build();
+		// end::authenticator[]
 	}
 
 	private void randomPorts() {
-		//tag::random-ports[]
-		new CassandraBuilder()
-				.addSystemProperty("cassandra.native_transport_port", 0)
-				.addSystemProperty("cassandra.storage_port", 0)
-				.addSystemProperty("cassandra.jmx.local.port", 0)
-				//for Cassandra 4.x.x
-				.configure(new SimpleSeedProviderConfigurator("localhost:0"))
-				.build();
-		//end::random-ports[]
+		// tag::random-ports[]
+		new CassandraBuilder().addSystemProperty("cassandra.native_transport_port", 0)
+			.addSystemProperty("cassandra.storage_port", 0)
+			.addSystemProperty("cassandra.jmx.local.port", 0)
+			// for Cassandra 4.x.x
+			.configure(new SimpleSeedProviderConfigurator("localhost:0"))
+			.build();
+		// end::random-ports[]
 	}
 
 	private void seeds() {
-		//tag::configure-seeds[]
-		new CassandraBuilder()
-				.configure(new SimpleSeedProviderConfigurator()
-						.addSeeds("localhost", "127.0.0.1")
-						//for Cassandra >= 4.x.x
-						.addSeed("localhost", 7199)
-						.addSeed("localhost", 0)) //<1>
-				.build();
-		//end::configure-seeds[]
+		// tag::configure-seeds[]
+		new CassandraBuilder().configure(new SimpleSeedProviderConfigurator().addSeeds("localhost", "127.0.0.1")
+			// for Cassandra >= 4.x.x
+			.addSeed("localhost", 7199)
+			.addSeed("localhost", 0)) // <1>
+			.build();
+		// end::configure-seeds[]
 	}
 
 	private void startupTimeout() {
-		//tag::startup-timeout[]
-		new CassandraBuilder()
-				.startupTimeout(Duration.ofMinutes(1))
-				.build();
-		//end::startup-timeout[]
+		// tag::startup-timeout[]
+		new CassandraBuilder().startupTimeout(Duration.ofMinutes(1)).build();
+		// end::startup-timeout[]
 	}
 
 	private void proxy() {
-		//tag::proxy[]
+		// tag::proxy[]
 		new CassandraBuilder()
-				.workingDirectoryInitializer(
-						new DefaultWorkingDirectoryInitializer(new WebCassandraDirectoryProvider(
-								new JdkHttpClient(Proxy.NO_PROXY))))
-				.build();
-		//end::proxy[]
+			.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(
+					new WebCassandraDirectoryProvider(new JdkHttpClient(Proxy.NO_PROXY))))
+			.build();
+		// end::proxy[]
 	}
 
 	private void downloadDirectory() {
-		//tag::download-directory[]
+		// tag::download-directory[]
 		new CassandraBuilder()
-				.workingDirectoryInitializer(
-						new DefaultWorkingDirectoryInitializer(new WebCassandraDirectoryProvider(
-								Paths.get("/opt/cassandra-downloads"))))
-				.build();
-		//end::download-directory[]
+			.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(
+					new WebCassandraDirectoryProvider(Paths.get("/opt/cassandra-downloads"))))
+			.build();
+		// end::download-directory[]
 	}
 
 	private void localDistribution() {
-		//tag::local-distribution[]
-		new CassandraBuilder()
-				.version("5.0.9")
-				.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(
-						version -> Paths.get("/opt/apache-cassandra-" + version)))
-				.build();
-		//end::local-distribution[]
+		// tag::local-distribution[]
+		new CassandraBuilder().version("5.0.9")
+			.workingDirectoryInitializer(
+					new DefaultWorkingDirectoryInitializer(version -> Paths.get("/opt/apache-cassandra-" + version)))
+			.build();
+		// end::local-distribution[]
 	}
 
 	private void name() {
-		//tag::name[]
-		new CassandraBuilder()
-				.name("cassandra-node-1")
-				.build();
-		//end::name[]
+		// tag::name[]
+		new CassandraBuilder().name("cassandra-node-1").build();
+		// end::name[]
 	}
 
 	private void shutdownHook() {
-		//tag::shutdown-hook[]
-		new CassandraBuilder()
-				.registerShutdownHook(true)
-				.build();
-		//end::shutdown-hook[]
+		// tag::shutdown-hook[]
+		new CassandraBuilder().registerShutdownHook(true).build();
+		// end::shutdown-hook[]
 	}
 
 	private void logger() {
-		//tag::logger[]
-		new CassandraBuilder()
-				.logger(LoggerFactory.getLogger("Cassandra"))
-				.build();
-		//end::logger[]
+		// tag::logger[]
+		new CassandraBuilder().logger(LoggerFactory.getLogger("Cassandra")).build();
+		// end::logger[]
 	}
 
 	private void workingDirectoryCustomizer() {
-		//tag::working-directory-customizer[]
-		new CassandraBuilder()
-				.addWorkingDirectoryCustomizers(new WorkingDirectoryCustomizer() {
+		// tag::working-directory-customizer[]
+		new CassandraBuilder().addWorkingDirectoryCustomizers(new WorkingDirectoryCustomizer() {
 
-					@Override
-					public void customize(Path workingDirectory, Version version) throws IOException {
-						//Custom logic
-					}
-				}).build();
-		//end::working-directory-customizer[]
+			@Override
+			public void customize(Path workingDirectory, Version version) throws IOException {
+				// Custom logic
+			}
+		}).build();
+		// end::working-directory-customizer[]
 	}
 
 	private void workingDirectoryDestroyer() {
-		//tag::working-directory-destroyer[]
-		new CassandraBuilder()
-				.workingDirectoryDestroyer(new WorkingDirectoryDestroyer() {
+		// tag::working-directory-destroyer[]
+		new CassandraBuilder().workingDirectoryDestroyer(new WorkingDirectoryDestroyer() {
 
-					@Override
-					public void destroy(Path workingDirectory, Version version) throws IOException {
-						//Custom logic
-					}
-				})
-				.build();
-		//end::working-directory-destroyer[]
+			@Override
+			public void destroy(Path workingDirectory, Version version) throws IOException {
+				// Custom logic
+			}
+		}).build();
+		// end::working-directory-destroyer[]
 
-		//tag::working-directory-destroyer-nothing[]
-		new CassandraBuilder()
-				.workingDirectoryDestroyer(WorkingDirectoryDestroyer.doNothing())
-				.build();
-		//end::working-directory-destroyer-nothing[]
+		// tag::working-directory-destroyer-nothing[]
+		new CassandraBuilder().workingDirectoryDestroyer(WorkingDirectoryDestroyer.doNothing()).build();
+		// end::working-directory-destroyer-nothing[]
 
-		//tag::working-directory-destroyer-all[]
-		new CassandraBuilder()
-				.workingDirectoryDestroyer(WorkingDirectoryDestroyer.deleteAll())
-				.build();
-		//end::working-directory-destroyer-all[]
+		// tag::working-directory-destroyer-all[]
+		new CassandraBuilder().workingDirectoryDestroyer(WorkingDirectoryDestroyer.deleteAll()).build();
+		// end::working-directory-destroyer-all[]
 
-		//tag::working-directory-destroyer-delete-only[]
+		// tag::working-directory-destroyer-delete-only[]
 		new CassandraBuilder()
-				.workingDirectoryDestroyer(WorkingDirectoryDestroyer.deleteOnly("data", "commitlog", "logs"))
-				.build();
-		//end::working-directory-destroyer-delete-only[]
+			.workingDirectoryDestroyer(WorkingDirectoryDestroyer.deleteOnly("data", "commitlog", "logs"))
+			.build();
+		// end::working-directory-destroyer-delete-only[]
 	}
 
 	private void addWorkingDirectoryResource() {
-		//tag::add-resource[]
-		new CassandraBuilder()
-				.addWorkingDirectoryResource(new ClassPathResource("cassandra-rackdc.properties"),
-						"conf/cassandra-rackdc.properties");
-		//end::add-resource[]
+		// tag::add-resource[]
+		new CassandraBuilder().addWorkingDirectoryResource(new ClassPathResource("cassandra-rackdc.properties"),
+				"conf/cassandra-rackdc.properties");
+		// end::add-resource[]
 	}
 
 	private void cqlStatements() {
 		CqlSession session = null;
-		//tag::cql[]
+		// tag::cql[]
 
 		CqlScript.ofClassPath("schema.cql").forEachStatement(session::execute);
 
@@ -345,26 +305,27 @@ public class CassandraExamples {
 
 		CqlScript.ofResource(new FileSystemResource(new File("schema.cql"))).forEachStatement(session::execute);
 
-		CqlDataSet.ofResources(new FileSystemResource(new File("schema.cql")),
-				new FileSystemResource(new File("V1__table.cql"))).forEachStatement(session::execute);
+		CqlDataSet
+			.ofResources(new FileSystemResource(new File("schema.cql")),
+					new FileSystemResource(new File("V1__table.cql")))
+			.forEachStatement(session::execute);
 
-		//end::cql[]
+		// end::cql[]
 
-		//tag::cql-builder[]
+		// tag::cql-builder[]
 		CqlDataSet dataSet = CqlDataSet.builder()
-				.addResource(new ClassPathResource("schema.cql"))
-				.addScript("CREATE TABLE IF NOT EXISTS test.users (id int PRIMARY KEY, name text)")
-				.addStatements("INSERT INTO test.users (id, name) VALUES (1, 'Alice')")
-				.build();
+			.addResource(new ClassPathResource("schema.cql"))
+			.addScript("CREATE TABLE IF NOT EXISTS test.users (id int PRIMARY KEY, name text)")
+			.addStatements("INSERT INTO test.users (id, name) VALUES (1, 'Alice')")
+			.build();
 		dataSet.forEachStatement(session::execute);
-		//end::cql-builder[]
+		// end::cql-builder[]
 	}
 
 	private void jdk21SecurityManager() {
-		//tag::security-manager[]
-		new CassandraBuilder()
-				.addSystemProperty("java.security.manager", "allow").build();
-		//end::security-manager[]
+		// tag::security-manager[]
+		new CassandraBuilder().addSystemProperty("java.security.manager", "allow").build();
+		// end::security-manager[]
 	}
 
 }

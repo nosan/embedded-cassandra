@@ -43,10 +43,12 @@ class DefaultCqlDataSetTests {
 	void testEquals() {
 		assertThat(this.dataSet.equals(this.dataSet)).isTrue();
 		assertThat(this.dataSet.equals(null)).isFalse();
+		assertThat(
+				this.dataSet.equals(new DefaultCqlDataSet(Collections.singleton(new ResourceCqlScript(this.resource)))))
+			.isTrue();
 		assertThat(this.dataSet.equals(new DefaultCqlDataSet(
-				Collections.singleton(new ResourceCqlScript(this.resource))))).isTrue();
-		assertThat(this.dataSet.equals(new DefaultCqlDataSet(Collections.singleton(new ResourceCqlScript(this.resource,
-				StandardCharsets.UTF_16LE))))).isFalse();
+				Collections.singleton(new ResourceCqlScript(this.resource, StandardCharsets.UTF_16LE)))))
+			.isFalse();
 	}
 
 	@Test
@@ -56,8 +58,7 @@ class DefaultCqlDataSetTests {
 
 	@Test
 	void testHashcode() {
-		assertThat(this.dataSet.hashCode())
-				.isEqualTo(Collections.singleton(this.dataSet).hashCode());
+		assertThat(this.dataSet.hashCode()).isEqualTo(Collections.singleton(this.dataSet).hashCode());
 	}
 
 	@Test

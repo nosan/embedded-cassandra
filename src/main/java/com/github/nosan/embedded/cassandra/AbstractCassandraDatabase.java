@@ -27,8 +27,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Abstract base class for Cassandra database implementations, providing a framework for managing an embedded Cassandra
- * database process.
+ * Abstract base class for Cassandra database implementations, providing a framework for
+ * managing an embedded Cassandra database process.
  *
  * @author Dmytro Nosan
  */

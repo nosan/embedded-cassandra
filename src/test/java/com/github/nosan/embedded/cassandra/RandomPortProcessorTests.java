@@ -49,7 +49,9 @@ class RandomPortProcessorTests {
 		assertThat(Set.of(result.getConfigProperties().get("native_transport_port"),
 				result.getConfigProperties().get("storage_port"),
 				result.getSystemProperties().get("cassandra.jmx.local.port"),
-				result.getSystemProperties().get("cassandra.rpc_port"))).hasSize(4).doesNotContain("0");
+				result.getSystemProperties().get("cassandra.rpc_port")))
+			.hasSize(4)
+			.doesNotContain("0");
 		assertThat(configuration.getConfigProperties()).containsEntry("native_transport_port", 0);
 		assertThat(configuration.getSystemProperties()).containsEntry("cassandra.rpc_port", "0");
 	}

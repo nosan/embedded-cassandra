@@ -87,7 +87,7 @@ class FileUtilsTests {
 	@Test
 	void copyFileReplace() throws IOException {
 		Path src = newFile();
-		Files.copy(new ByteArrayInputStream(new byte[]{1, 2, 3, 4, 5}), src, StandardCopyOption.REPLACE_EXISTING);
+		Files.copy(new ByteArrayInputStream(new byte[] { 1, 2, 3, 4, 5 }), src, StandardCopyOption.REPLACE_EXISTING);
 		Path dest = newFolder();
 
 		assertThat(src).exists();

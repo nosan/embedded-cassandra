@@ -17,8 +17,8 @@
 /**
  * A minimal HTTP client abstraction used to download Apache Cassandra. Provide your own
  * {@link com.github.nosan.embedded.cassandra.commons.web.HttpClient}, or configure
- * {@link com.github.nosan.embedded.cassandra.commons.web.JdkHttpClient} (timeouts, proxy), to control how downloads are
- * performed.
+ * {@link com.github.nosan.embedded.cassandra.commons.web.JdkHttpClient} (timeouts,
+ * proxy), to control how downloads are performed.
  */
 
 package com.github.nosan.embedded.cassandra.commons.web;

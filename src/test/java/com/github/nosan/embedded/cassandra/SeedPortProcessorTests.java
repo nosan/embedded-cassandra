@@ -71,7 +71,7 @@ class SeedPortProcessorTests {
 	@SuppressWarnings("unchecked")
 	private static Object getSeeds(CassandraConfiguration configuration) {
 		List<Map<String, Object>> seedProviders = (List<Map<String, Object>>) configuration.getConfigProperties()
-				.get("seed_provider");
+			.get("seed_provider");
 		List<Map<String, Object>> parameters = (List<Map<String, Object>>) seedProviders.get(0).get("parameters");
 		return parameters.get(0).get("seeds");
 	}

@@ -60,21 +60,26 @@ import com.github.nosan.embedded.cassandra.commons.web.HttpResponse;
 import com.github.nosan.embedded.cassandra.commons.web.JdkHttpClient;
 
 /**
- * A {@link CassandraDirectoryProvider} that downloads Apache Cassandra from the official Apache servers.
- * <p>The archive {@code apache-cassandra-<version>-bin.tar.gz} is downloaded from {@code downloads.apache.org}
- * (falling back to {@code archive.apache.org}), its checksum is verified, and it is extracted into
- * {@code <download directory>/.embedded-cassandra/<version>/apache-cassandra-<version>}. The download directory
- * defaults to {@code user.home}. Once extracted, the directory is reused without network access. A file lock makes
- * concurrent downloads from several JVMs safe.
- * <p>Subclasses can change the download locations ({@link #getCassandraPackages(Version)}), the download itself, or
- * the extraction.
+ * A {@link CassandraDirectoryProvider} that downloads Apache Cassandra from the official
+ * Apache servers.
+ * <p>
+ * The archive {@code apache-cassandra-<version>-bin.tar.gz} is downloaded from
+ * {@code downloads.apache.org} (falling back to {@code archive.apache.org}), its checksum
+ * is verified, and it is extracted into
+ * {@code <download directory>/.embedded-cassandra/<version>/apache-cassandra-<version>}.
+ * The download directory defaults to {@code user.home}. Once extracted, the directory is
+ * reused without network access. A file lock makes concurrent downloads from several JVMs
+ * safe.
+ * <p>
+ * Subclasses can change the download locations ({@link #getCassandraPackages(Version)}),
+ * the download itself, or the extraction.
  *
  * @author Dmytro Nosan
  * @since 4.0.0
  */
 public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider {
 
-	protected static final String[] ALGORITHMS = {"SHA-512", "SHA-256", "SHA-1", "MD5"};
+	protected static final String[] ALGORITHMS = { "SHA-512", "SHA-256", "SHA-1", "MD5" };
 
 	private static final Logger log = LoggerFactory.getLogger(WebCassandraDirectoryProvider.class);
 
@@ -83,17 +88,16 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	private final Path downloadDirectory;
 
 	/**
-	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} (1 minute connect and read
-	 * timeouts) and {@code user.home} directory.
+	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} (1
+	 * minute connect and read timeouts) and {@code user.home} directory.
 	 */
 	public WebCassandraDirectoryProvider() {
 		this(createDefaultHttpClient(), Paths.get(System.getProperty("user.home")));
 	}
 
 	/**
-	 * Creates a new {@link WebCassandraDirectoryProvider} with provided {@link HttpClient}  and {@code user.home}
-	 * directory.
-	 *
+	 * Creates a new {@link WebCassandraDirectoryProvider} with provided
+	 * {@link HttpClient} and {@code user.home} directory.
 	 * @param httpClient http client to use
 	 */
 	public WebCassandraDirectoryProvider(HttpClient httpClient) {
@@ -101,9 +105,8 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	}
 
 	/**
-	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} (1 minute connect and read
-	 * timeouts) and provided download directory.
-	 *
+	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} (1
+	 * minute connect and read timeouts) and provided download directory.
 	 * @param downloadDirectory the download directory
 	 */
 	public WebCassandraDirectoryProvider(Path downloadDirectory) {
@@ -111,8 +114,8 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	}
 
 	/**
-	 * Creates a new {@link WebCassandraDirectoryProvider} with provided {@link HttpClient} and download directory.
-	 *
+	 * Creates a new {@link WebCassandraDirectoryProvider} with provided
+	 * {@link HttpClient} and download directory.
 	 * @param httpClient http client to use
 	 * @param downloadDirectory the download directory
 	 */
@@ -130,7 +133,8 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 		Path successFile = downloadDirectory.resolve(".success").normalize().toAbsolutePath();
 		Path cassandraDirectory = downloadDirectory.resolve(String.format("apache-cassandra-%s", version))
-				.normalize().toAbsolutePath();
+			.normalize()
+			.toAbsolutePath();
 
 		if (Files.exists(successFile) && Files.exists(cassandraDirectory)) {
 			return cassandraDirectory;
@@ -152,8 +156,8 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 			List<CassandraPackage> cassandraPackages = getCassandraPackages(version);
 			if (cassandraPackages.isEmpty()) {
-				throw new FileNotFoundException(String.format("Unable to provide Cassandra Directory"
-						+ " for a version: '%s'. No Packages!", version));
+				throw new FileNotFoundException(String
+					.format("Unable to provide Cassandra Directory" + " for a version: '%s'. No Packages!", version));
 			}
 			List<Exception> failures = new ArrayList<>();
 			for (CassandraPackage cassandraPackage : cassandraPackages) {
@@ -170,7 +174,9 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 				}
 			}
 			StringBuilder builder = new StringBuilder("Unable to provide Cassandra Directory for a version: '")
-					.append(version).append("'").append(System.lineSeparator());
+				.append(version)
+				.append("'")
+				.append(System.lineSeparator());
 			for (Exception failure : failures) {
 				StringWriter writer = new StringWriter();
 				failure.printStackTrace(new PrintWriter(writer));
@@ -182,26 +188,24 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 	/**
 	 * Gets Cassandra packages to download.
-	 * <p>Subclasses may override this method and return their packages to download.
-	 *
+	 * <p>
+	 * Subclasses may override this method and return their packages to download.
 	 * @param version Cassandra version
 	 * @return the list of packages
 	 */
 	protected List<CassandraPackage> getCassandraPackages(Version version) {
 		List<CassandraPackage> packages = new ArrayList<>();
-		packages.add(createPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				String.format("https://downloads.apache.org/cassandra"
-						+ "/%1$s/apache-cassandra-%1$s-bin.tar.gz", version)));
-		packages.add(createPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				String.format("https://archive.apache.org/dist/cassandra/%1$s/"
-						+ "apache-cassandra-%1$s-bin.tar.gz", version)));
+		packages.add(createPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version), String
+			.format("https://downloads.apache.org/cassandra" + "/%1$s/apache-cassandra-%1$s-bin.tar.gz", version)));
+		packages.add(createPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version), String
+			.format("https://archive.apache.org/dist/cassandra/%1$s/" + "apache-cassandra-%1$s-bin.tar.gz", version)));
 		return packages;
 	}
 
 	/**
 	 * Acquires an exclusive lock on the file.
-	 * <p>Subclasses may override this method to change {@code tryLock} timeout.
-	 *
+	 * <p>
+	 * Subclasses may override this method to change {@code tryLock} timeout.
 	 * @param fileLock the file lock
 	 * @return true if lock has been acquired otherwise false
 	 * @throws IOException If some other I/O error occurs
@@ -211,9 +215,10 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	}
 
 	/**
-	 * Downloads the archive file from the provided URI and writes it into the provided output stream.
-	 * <p>Subclasses may override this method and implement their logic for downloading.
-	 *
+	 * Downloads the archive file from the provided URI and writes it into the provided
+	 * output stream.
+	 * <p>
+	 * Subclasses may override this method and implement their logic for downloading.
 	 * @param os the output stream to write from URI
 	 * @param version Cassandra version
 	 * @param httpClient Http client to use
@@ -223,10 +228,9 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	protected void download(HttpClient httpClient, Version version, URI uri, OutputStream os) throws IOException {
 		try (HttpResponse response = httpClient.send(new HttpRequest(uri))) {
 			if (response.getStatus() == 200) {
-				log.info("Downloading Apache Cassandra: ''{}'' from URI: ''{}''."
-						+ " It takes a while...", version, response.getUri());
-				long totalBytes = response.getHeaders().getFirst("Content-Length")
-						.map(Long::parseLong).orElse(-1L);
+				log.info("Downloading Apache Cassandra: ''{}'' from URI: ''{}''." + " It takes a while...", version,
+						response.getUri());
+				long totalBytes = response.getHeaders().getFirst("Content-Length").map(Long::parseLong).orElse(-1L);
 				long readBytes = 0;
 				int lastPercent = 0;
 				byte[] buffer = new byte[8192];
@@ -253,8 +257,8 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 	/**
 	 * Extracts the given archive file into the given destination directory.
-	 * <p>Subclasses may override this method and implement their logic for extraction.
-	 *
+	 * <p>
+	 * Subclasses may override this method and implement their logic for extraction.
 	 * @param archiveFile the archive file to extract
 	 * @param destination the directory to which to extract the files (already created)
 	 * @throws IOException an I/O error occurs
@@ -283,7 +287,6 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 	/**
 	 * Creates the ArchiveInputStream for a given archive file.
-	 *
 	 * @param archiveFile the archive file
 	 * @return the input stream to use
 	 * @throws IOException an I/O error occurs
@@ -295,12 +298,15 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	private void downloadAndExtract(Version version, Path downloadDirectory, Path cassandraDirectory,
 			CassandraPackage cassandraPackage) throws IOException, NoSuchAlgorithmException {
 		Path downloadFile = Files.createTempFile(downloadDirectory, "", "-" + cassandraPackage.getName())
-				.normalize().toAbsolutePath();
+			.normalize()
+			.toAbsolutePath();
 		try (OutputStream outputStream = Files.newOutputStream(downloadFile, StandardOpenOption.WRITE)) {
 			download(this.httpClient, version, cassandraPackage.getUri(), outputStream);
 			verifyChecksums(this.httpClient, downloadFile, cassandraPackage);
-			Path extractDirectory = Files.createTempDirectory(downloadDirectory,
-					String.format("apache-cassandra-%s-", version)).normalize().toAbsolutePath();
+			Path extractDirectory = Files
+				.createTempDirectory(downloadDirectory, String.format("apache-cassandra-%s-", version))
+				.normalize()
+				.toAbsolutePath();
 			try {
 				log.info("Extracting...");
 				extract(downloadFile, extractDirectory);
@@ -351,15 +357,16 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 	private void verify(String actual, String expected) {
 		if (!actual.equalsIgnoreCase(expected)) {
-			throw new IllegalStateException(String.format("Checksum mismatch. "
-					+ "Actual: '%s' Expected: '%s'", actual, expected));
+			throw new IllegalStateException(
+					String.format("Checksum mismatch. " + "Actual: '%s' Expected: '%s'", actual, expected));
 		}
 	}
 
 	private Path findCassandraHome(Path directory) throws IOException {
 		try (Stream<Path> stream = Files.find(directory, 5, this::isCassandraHome)) {
-			return stream.findFirst().orElseThrow(() -> new IllegalStateException(
-					"Could not find Apache Cassandra directory in directory: '" + directory + "'"));
+			return stream.findFirst()
+				.orElseThrow(() -> new IllegalStateException(
+						"Could not find Apache Cassandra directory in directory: '" + directory + "'"));
 		}
 	}
 
@@ -378,8 +385,8 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	private static CassandraPackage createPackage(String name, String uri) {
 		Map<String, URI> checksums = new LinkedHashMap<>();
 		for (String algo : ALGORITHMS) {
-			checksums.put(algo, URI.create(String.format("%s.%s", uri,
-					algo.toLowerCase(Locale.ENGLISH).replace("-", ""))));
+			checksums.put(algo,
+					URI.create(String.format("%s.%s", uri, algo.toLowerCase(Locale.ENGLISH).replace("-", ""))));
 		}
 		return new CassandraPackage(name, URI.create(uri), checksums);
 	}
@@ -389,7 +396,7 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 			FileUtils.delete(path);
 		}
 		catch (Exception ex) {
-			//ignore
+			// ignore
 		}
 	}
 
@@ -406,12 +413,12 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 		/**
 		 * Creates {@link CassandraPackage}.
-		 *
 		 * @param name the name of the package.
 		 * <pre>apache-cassandra-4.0.1-bin.tar.gz</pre>
 		 * @param uri the URI to the package to download.
 		 * <pre><a href="https://URL/apache-cassandra-4.0.1-bin.tar.gz">...</a></pre>
-		 * @param checksums URIs to download checksums. If empty checksum verifying is skipped.
+		 * @param checksums URIs to download checksums. If empty checksum verifying is
+		 * skipped.
 		 * <pre>SHA-512 : https://URL/apache-cassandra-4.0.1-bin.tar.gz.sha512</pre>
 		 */
 		public CassandraPackage(String name, URI uri, Map<String, URI> checksums) {
@@ -428,7 +435,6 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 		/**
 		 * Gets the URI to the package to download.
-		 *
 		 * @return the URI
 		 */
 		public URI getUri() {
@@ -437,7 +443,6 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 		/**
 		 * Gets the package name.
-		 *
 		 * @return the name
 		 */
 		public String getName() {
@@ -446,7 +451,6 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 		/**
 		 * Gets URIs to download checksums.
-		 *
 		 * @return the URIS
 		 */
 		public Map<String, URI> getChecksums() {

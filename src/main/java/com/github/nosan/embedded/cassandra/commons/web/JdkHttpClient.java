@@ -59,8 +59,8 @@ public class JdkHttpClient implements HttpClient {
 	}
 
 	/**
-	 * Creates a {@link JdkHttpClient} with no connection or read timeouts and a specific proxy.
-	 *
+	 * Creates a {@link JdkHttpClient} with no connection or read timeouts and a specific
+	 * proxy.
 	 * @param proxy the proxy to use for HTTP requests (can be {@code null})
 	 */
 	public JdkHttpClient(Proxy proxy) {
@@ -70,9 +70,10 @@ public class JdkHttpClient implements HttpClient {
 	}
 
 	/**
-	 * Creates a {@link JdkHttpClient} with specified connection and read timeouts, but no proxy.
-	 *
-	 * @param connectTimeout the duration to wait for establishing a connection (can be {@code null})
+	 * Creates a {@link JdkHttpClient} with specified connection and read timeouts, but no
+	 * proxy.
+	 * @param connectTimeout the duration to wait for establishing a connection (can be
+	 * {@code null})
 	 * @param readTimeout the duration to wait for reading data (can be {@code null})
 	 */
 	public JdkHttpClient(Duration connectTimeout, Duration readTimeout) {
@@ -82,9 +83,10 @@ public class JdkHttpClient implements HttpClient {
 	}
 
 	/**
-	 * Creates a {@link JdkHttpClient} with specified connection and read timeouts and a proxy.
-	 *
-	 * @param connectTimeout the duration to wait for establishing a connection (can be {@code null})
+	 * Creates a {@link JdkHttpClient} with specified connection and read timeouts and a
+	 * proxy.
+	 * @param connectTimeout the duration to wait for establishing a connection (can be
+	 * {@code null})
 	 * @param readTimeout the duration to wait for reading data (can be {@code null})
 	 * @param proxy the proxy to use for HTTP requests (can be {@code null})
 	 */
@@ -96,11 +98,11 @@ public class JdkHttpClient implements HttpClient {
 
 	/**
 	 * Sends an HTTP request using the {@link HttpURLConnection} API.
-	 *
 	 * @param httpRequest the HTTP request to send (must not be {@code null})
 	 * @param bodySupplier an optional supplier for the request body (can be {@code null})
 	 * @return the HTTP response representing the server's reply (never {@code null})
-	 * @throws IOException if an I/O error occurs while sending the request or reading the response
+	 * @throws IOException if an I/O error occurs while sending the request or reading the
+	 * response
 	 * @throws IllegalStateException if the connection cannot be established correctly
 	 */
 	@Override
@@ -124,12 +126,12 @@ public class JdkHttpClient implements HttpClient {
 
 	/**
 	 * Configures and opens the {@link HttpURLConnection}.
-	 *
 	 * @param url the target URL for the HTTP request (must not be {@code null})
 	 * @param proxy the proxy to use for the connection (can be {@code null})
 	 * @return the configured {@link HttpURLConnection}
 	 * @throws IOException if an error occurs while opening the connection
-	 * @throws IllegalStateException if the connection does not use {@link HttpURLConnection}
+	 * @throws IllegalStateException if the connection does not use
+	 * {@link HttpURLConnection}
 	 */
 	protected HttpURLConnection open(URL url, Proxy proxy) throws IOException {
 		URLConnection urlConnection = (proxy != null) ? url.openConnection(proxy) : url.openConnection();
@@ -188,7 +190,6 @@ public class JdkHttpClient implements HttpClient {
 
 		/**
 		 * Creates a new {@code JdkHttpResponse} for the given {@link HttpURLConnection}.
-		 *
 		 * @param connection the HTTP connection (must not be {@code null})
 		 */
 		JdkHttpResponse(HttpURLConnection connection) {
@@ -202,9 +203,8 @@ public class JdkHttpClient implements HttpClient {
 				return this.connection.getURL().toURI();
 			}
 			catch (URISyntaxException ex) {
-				throw new IllegalStateException(
-						"URL '" + this.connection.getURL() + "' is not formatted strictly according to RFC2396"
-								+ " and cannot be converted to a URI", ex);
+				throw new IllegalStateException("URL '" + this.connection.getURL()
+						+ "' is not formatted strictly according to RFC2396" + " and cannot be converted to a URI", ex);
 			}
 		}
 

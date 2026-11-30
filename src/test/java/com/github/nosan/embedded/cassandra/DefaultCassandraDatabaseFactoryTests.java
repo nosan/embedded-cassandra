@@ -135,10 +135,10 @@ class DefaultCassandraDatabaseFactoryTests {
 			Map<String, Object> actual = new Yaml().loadAs(inputStream, Map.class);
 			assertThat(actual).containsAllEntriesOf(database.getConfigProperties());
 		}
-		assertThat(systemProperties.get("cassandra.config")).isEqualTo(
-				database.getConfigurationFile().toUri().toString());
-		assertThat(environmentVariables.get("JVM_EXTRA_OPTS")).contains(
-				"-Dcassandra.config=" + database.getConfigurationFile().toUri());
+		assertThat(systemProperties.get("cassandra.config"))
+			.isEqualTo(database.getConfigurationFile().toUri().toString());
+		assertThat(environmentVariables.get("JVM_EXTRA_OPTS"))
+			.contains("-Dcassandra.config=" + database.getConfigurationFile().toUri());
 
 	}
 
@@ -158,10 +158,10 @@ class DefaultCassandraDatabaseFactoryTests {
 			Map<String, Object> actual = new Yaml().loadAs(inputStream, Map.class);
 			assertThat(actual).containsAllEntriesOf(database.getConfigProperties());
 		}
-		assertThat(systemProperties.get("cassandra.config")).isEqualTo(
-				database.getConfigurationFile().toUri().toString());
-		assertThat(environmentVariables.get("JVM_EXTRA_OPTS")).contains(
-				"-Dcassandra.config=" + database.getConfigurationFile().toUri());
+		assertThat(systemProperties.get("cassandra.config"))
+			.isEqualTo(database.getConfigurationFile().toUri().toString());
+		assertThat(environmentVariables.get("JVM_EXTRA_OPTS"))
+			.contains("-Dcassandra.config=" + database.getConfigurationFile().toUri());
 	}
 
 	@Test
@@ -180,10 +180,10 @@ class DefaultCassandraDatabaseFactoryTests {
 			Map<String, Object> actual = new Yaml().loadAs(inputStream, Map.class);
 			assertThat(actual).containsAllEntriesOf(database.getConfigProperties());
 		}
-		assertThat(systemProperties.get("cassandra.config")).isEqualTo(
-				database.getConfigurationFile().toUri().toString());
-		assertThat(environmentVariables.get("JVM_EXTRA_OPTS")).contains(
-				"-Dcassandra.config=" + database.getConfigurationFile().toUri());
+		assertThat(systemProperties.get("cassandra.config"))
+			.isEqualTo(database.getConfigurationFile().toUri().toString());
+		assertThat(environmentVariables.get("JVM_EXTRA_OPTS"))
+			.contains("-Dcassandra.config=" + database.getConfigurationFile().toUri());
 	}
 
 	@Test
@@ -202,10 +202,10 @@ class DefaultCassandraDatabaseFactoryTests {
 			Map<String, Object> actual = new Yaml().loadAs(inputStream, Map.class);
 			assertThat(actual).containsAllEntriesOf(database.getConfigProperties());
 		}
-		assertThat(systemProperties.get("cassandra.config")).isEqualTo(
-				database.getConfigurationFile().toUri().toString());
-		assertThat(environmentVariables.get("JVM_EXTRA_OPTS")).contains(
-				"-Dcassandra.config=" + database.getConfigurationFile().toUri());
+		assertThat(systemProperties.get("cassandra.config"))
+			.isEqualTo(database.getConfigurationFile().toUri().toString());
+		assertThat(environmentVariables.get("JVM_EXTRA_OPTS"))
+			.contains("-Dcassandra.config=" + database.getConfigurationFile().toUri());
 	}
 
 	@Test
@@ -224,10 +224,10 @@ class DefaultCassandraDatabaseFactoryTests {
 			Map<String, Object> actual = new Yaml().loadAs(inputStream, Map.class);
 			assertThat(actual).containsAllEntriesOf(database.getConfigProperties());
 		}
-		assertThat(systemProperties.get("cassandra.config")).isEqualTo(
-				database.getConfigurationFile().toUri().toString());
-		assertThat(environmentVariables.get("JVM_EXTRA_OPTS")).contains(
-				"-Dcassandra.config=" + database.getConfigurationFile().toUri());
+		assertThat(systemProperties.get("cassandra.config"))
+			.isEqualTo(database.getConfigurationFile().toUri().toString());
+		assertThat(environmentVariables.get("JVM_EXTRA_OPTS"))
+			.contains("-Dcassandra.config=" + database.getConfigurationFile().toUri());
 	}
 
 	@Test
@@ -246,10 +246,10 @@ class DefaultCassandraDatabaseFactoryTests {
 			Map<String, Object> actual = new Yaml().loadAs(inputStream, Map.class);
 			assertThat(actual).containsAllEntriesOf(database.getConfigProperties());
 		}
-		assertThat(systemProperties.get("cassandra.config")).isEqualTo(
-				database.getConfigurationFile().toUri().toString());
-		assertThat(environmentVariables.get("JVM_EXTRA_OPTS")).contains(
-				"-Dcassandra.config=" + database.getConfigurationFile().toUri());
+		assertThat(systemProperties.get("cassandra.config"))
+			.isEqualTo(database.getConfigurationFile().toUri().toString());
+		assertThat(environmentVariables.get("JVM_EXTRA_OPTS"))
+			.contains("-Dcassandra.config=" + database.getConfigurationFile().toUri());
 	}
 
 	@Test
@@ -374,18 +374,18 @@ class DefaultCassandraDatabaseFactoryTests {
 		CassandraDatabase database = create(Version.parse("4.0"), workingDirectory);
 		Map<String, Object> configProperties = database.getConfigProperties();
 		assertThat(configProperties.get("native_transport_port")).isEqualTo(9142);
-		assertThat(((Map<String, Object>) configProperties.get("client_encryption_options"))).contains(
-				entry("enabled", true));
-		assertThat(((Map<String, Object>) configProperties.get("server_encryption_options"))).contains(
-				entry("internode_encryption", "all"));
+		assertThat(((Map<String, Object>) configProperties.get("client_encryption_options")))
+			.contains(entry("enabled", true));
+		assertThat(((Map<String, Object>) configProperties.get("server_encryption_options")))
+			.contains(entry("internode_encryption", "all"));
 		assertThat(((Map<String, Object>) configProperties.get("test"))).contains(entry("enabled", "A"));
 		assertThat((configProperties.get("test.enabled"))).isEqualTo("B");
 		assertThat(((Map<String, Object>) configProperties.get("test\\"))).contains(entry("enabled", "C"));
 		assertThat((configProperties.get("test\\.enabled"))).isEqualTo("D");
 		assertThat(((Map<String, Object>) configProperties.get("test\\\\"))).contains(entry("enabled", "F"));
 		assertThat((configProperties.get("test\\\\.enabled"))).isEqualTo("E");
-		assertThat(((Map<String, Object>) configProperties.get("test"))).contains(
-				entry("nested", Collections.singletonMap("enabled", "AA")));
+		assertThat(((Map<String, Object>) configProperties.get("test")))
+			.contains(entry("nested", Collections.singletonMap("enabled", "AA")));
 		assertThat(((Map<String, Object>) configProperties.get("test.nested"))).contains(entry("enabled", "BB"));
 		assertThat(configProperties.get("test.nested.enabled")).isEqualTo("CC");
 	}
@@ -394,32 +394,32 @@ class DefaultCassandraDatabaseFactoryTests {
 	void setConfigPropertiesEmptyName(@TempDir Path workingDirectory) throws IOException {
 		initWorkingDir(workingDirectory);
 		this.configProperties.put("", true);
-		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory)).hasStackTraceContaining(
-				"Config property must not be empty");
+		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
+			.hasStackTraceContaining("Config property must not be empty");
 	}
 
 	@Test
 	void setConfigPropertiesSubPropertyEmpty(@TempDir Path workingDirectory) throws IOException {
 		initWorkingDir(workingDirectory);
 		this.configProperties.put("a.", true);
-		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory)).hasStackTraceContaining(
-				"Config property must not be empty");
+		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
+			.hasStackTraceContaining("Config property must not be empty");
 	}
 
 	@Test
 	void setConfigPropertiesSubPropertyEmpty1(@TempDir Path workingDirectory) throws IOException {
 		initWorkingDir(workingDirectory);
 		this.configProperties.put(".", true);
-		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory)).hasStackTraceContaining(
-				"Config property: '.' is invalid");
+		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
+			.hasStackTraceContaining("Config property: '.' is invalid");
 	}
 
 	@Test
 	void setConfigPropertiesCannotHaveNestedProperties(@TempDir Path workingDirectory) throws Exception {
 		initWorkingDir(workingDirectory);
 		this.configProperties.put("client_encryption_options.enabled.nested", true);
-		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory)).hasStackTraceContaining(
-				"and it cannot have nested properties");
+		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
+			.hasStackTraceContaining("and it cannot have nested properties");
 	}
 
 	@Test
@@ -472,11 +472,11 @@ class DefaultCassandraDatabaseFactoryTests {
 	void setConfigPropertyArrayClassPathResource(@TempDir Path workingDirectory) throws Exception {
 		initWorkingDir(workingDirectory);
 		ClassPathResource resource = new ClassPathResource("cassandra.yaml");
-		this.configProperties.put("test", new ClassPathResource[]{resource});
+		this.configProperties.put("test", new ClassPathResource[] { resource });
 		CassandraDatabase database = create(Version.parse("4.0"), workingDirectory);
 		Map<String, Object> configProperties = database.getConfigProperties();
-		assertThat(((Collection<Object>) configProperties.get("test"))).containsExactly(
-				Paths.get(resource.toURI()).toString());
+		assertThat(((Collection<Object>) configProperties.get("test")))
+			.containsExactly(Paths.get(resource.toURI()).toString());
 	}
 
 	@Test
@@ -513,7 +513,8 @@ class DefaultCassandraDatabaseFactoryTests {
 
 	private CassandraDatabase create(Version version, Path workingDirectory) throws Exception {
 		return new DefaultCassandraDatabaseFactory("test", version, this.environmentVariables, this.configProperties,
-				this.systemProperties, this.jvmOptions).create(workingDirectory);
+				this.systemProperties, this.jvmOptions)
+			.create(workingDirectory);
 	}
 
 	private static void initWorkingDir(Path workingDirectory) throws IOException {
@@ -543,8 +544,11 @@ class DefaultCassandraDatabaseFactoryTests {
 	}
 
 	private static List<String> getSeeds(Map<String, Object> parameter) {
-		return Optional.ofNullable(parameter).map(p -> p.get("seeds")).map(String::valueOf).map(
-				seeds -> Arrays.stream(seeds.split(",")).collect(Collectors.toList())).orElse(Collections.emptyList());
+		return Optional.ofNullable(parameter)
+			.map(p -> p.get("seeds"))
+			.map(String::valueOf)
+			.map(seeds -> Arrays.stream(seeds.split(",")).collect(Collectors.toList()))
+			.orElse(Collections.emptyList());
 	}
 
 	@Test
@@ -552,9 +556,9 @@ class DefaultCassandraDatabaseFactoryTests {
 		initWorkingDir(workingDirectory);
 		this.systemProperties.put("my.property", "a b");
 		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
-				.isInstanceOf(IllegalArgumentException.class)
-				.hasMessageContaining("-Dmy.property=a b")
-				.hasMessageContaining("must not contain whitespace");
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("-Dmy.property=a b")
+			.hasMessageContaining("must not contain whitespace");
 	}
 
 	@Test
@@ -562,8 +566,8 @@ class DefaultCassandraDatabaseFactoryTests {
 		initWorkingDir(workingDirectory);
 		this.jvmOptions.add("-XX:OnOutOfMemoryError=kill -9 %p");
 		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
-				.isInstanceOf(IllegalArgumentException.class)
-				.hasMessageContaining("must not contain whitespace");
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("must not contain whitespace");
 	}
 
 	@Test

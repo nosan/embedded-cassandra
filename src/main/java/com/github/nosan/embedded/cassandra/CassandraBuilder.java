@@ -44,18 +44,27 @@ import com.github.nosan.embedded.cassandra.commons.web.JdkHttpClient;
 
 /**
  * Configures and creates {@link Cassandra} instances.
- * <p>All options are optional; {@code new CassandraBuilder().build()} creates a node with sensible defaults. Each call
- * to {@link #build()} creates a new, independent instance with its own working directory.
- * <p>Cassandra can be configured on several levels:
+ * <p>
+ * All options are optional; {@code new CassandraBuilder().build()} creates a node with
+ * sensible defaults. Each call to {@link #build()} creates a new, independent instance
+ * with its own working directory.
+ * <p>
+ * Cassandra can be configured on several levels:
  * <ul>
- *     <li>{@link #addConfigProperty(String, Object) config properties} - merged into {@code cassandra.yaml};</li>
- *     <li>{@link #addSystemProperty(String, Object) system properties} - passed to the Cassandra JVM as
- *     {@code -Dname=value};</li>
- *     <li>{@link #addEnvironmentVariable(String, Object) environment variables} - set for the Cassandra process;</li>
- *     <li>{@link #addJvmOptions(String...) JVM options} - passed to the Cassandra JVM as is.</li>
+ * <li>{@link #addConfigProperty(String, Object) config properties} - merged into
+ * {@code cassandra.yaml};</li>
+ * <li>{@link #addSystemProperty(String, Object) system properties} - passed to the
+ * Cassandra JVM as {@code -Dname=value};</li>
+ * <li>{@link #addEnvironmentVariable(String, Object) environment variables} - set for the
+ * Cassandra process;</li>
+ * <li>{@link #addJvmOptions(String...) JVM options} - passed to the Cassandra JVM as
+ * is.</li>
  * </ul>
- * <p>Methods named {@code addXxx} add to the existing values, while methods named {@code xxx} replace them.
- * <p><b>This class is not thread-safe.</b>
+ * <p>
+ * Methods named {@code addXxx} add to the existing values, while methods named
+ * {@code xxx} replace them.
+ * <p>
+ * <b>This class is not thread-safe.</b>
  *
  * @author Dmytro Nosan
  * @see #build()
@@ -98,14 +107,13 @@ public class CassandraBuilder {
 	private WorkingDirectoryInitializer workingDirectoryInitializer;
 
 	/**
-	 * Creates a new {@link  CassandraBuilder}.
+	 * Creates a new {@link CassandraBuilder}.
 	 */
 	public CassandraBuilder() {
 	}
 
 	/**
 	 * Build a new {@link Cassandra} instance.
-	 *
 	 * @return a {@link Cassandra} instance.
 	 */
 	public Cassandra build() {
@@ -161,8 +169,8 @@ public class CassandraBuilder {
 
 	/**
 	 * Sets the Cassandra instance name.
-	 * <p> Defaults to "cassandra-0", "cassandra-1", and so on.
-	 *
+	 * <p>
+	 * Defaults to "cassandra-0", "cassandra-1", and so on.
 	 * @param name the Cassandra instance name
 	 * @return this builder
 	 */
@@ -177,7 +185,6 @@ public class CassandraBuilder {
 
 	/**
 	 * Gets the currently configured Cassandra instance name.
-	 *
 	 * @return the Cassandra instance name, or {@code null} if not configured
 	 */
 	public String getName() {
@@ -186,8 +193,8 @@ public class CassandraBuilder {
 
 	/**
 	 * Sets the Cassandra version.
-	 * <p> Defaults to {@link #DEFAULT_VERSION}.
-	 *
+	 * <p>
+	 * Defaults to {@link #DEFAULT_VERSION}.
 	 * @param version the Cassandra version to set
 	 * @return this builder
 	 */
@@ -198,8 +205,8 @@ public class CassandraBuilder {
 
 	/**
 	 * Sets the Cassandra version.
-	 * <p> Defaults to {@link #DEFAULT_VERSION}.
-	 *
+	 * <p>
+	 * Defaults to {@link #DEFAULT_VERSION}.
 	 * @param version the Cassandra version to be set
 	 * @return this builder instance
 	 */
@@ -211,8 +218,8 @@ public class CassandraBuilder {
 
 	/**
 	 * Gets the currently configured Cassandra version.
-	 * <p> Defaults to {@link #DEFAULT_VERSION} if no version is explicitly set.
-	 *
+	 * <p>
+	 * Defaults to {@link #DEFAULT_VERSION} if no version is explicitly set.
 	 * @return the configured Cassandra version, never {@code null}
 	 */
 	public Version getVersion() {
@@ -221,9 +228,10 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the Cassandra logger. This logger will capture and consume Cassandra's stdout and stderr outputs.
-	 * <p> Defaults to {@code LoggerFactory.getLogger(Cassandra.class)}.
-	 *
+	 * Sets the Cassandra logger. This logger will capture and consume Cassandra's stdout
+	 * and stderr outputs.
+	 * <p>
+	 * Defaults to {@code LoggerFactory.getLogger(Cassandra.class)}.
 	 * @param logger the logger to be used for Cassandra
 	 * @return this builder instance
 	 */
@@ -234,10 +242,12 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Specifies whether the created {@link Cassandra} instance should have a shutdown hook registered.
-	 * <p> Defaults to {@code true}.
-	 *
-	 * @param registerShutdownHook {@code true} to register a shutdown hook, {@code false} otherwise
+	 * Specifies whether the created {@link Cassandra} instance should have a shutdown
+	 * hook registered.
+	 * <p>
+	 * Defaults to {@code true}.
+	 * @param registerShutdownHook {@code true} to register a shutdown hook, {@code false}
+	 * otherwise
 	 * @return this builder instance
 	 */
 	public CassandraBuilder registerShutdownHook(boolean registerShutdownHook) {
@@ -247,8 +257,8 @@ public class CassandraBuilder {
 
 	/**
 	 * Sets the startup timeout.
-	 * <p>Defaults to 2 minutes.
-	 *
+	 * <p>
+	 * Defaults to 2 minutes.
 	 * @param startupTimeout the startup timeout
 	 * @return this builder
 	 */
@@ -264,14 +274,13 @@ public class CassandraBuilder {
 	/**
 	 * Sets the Cassandra configuration file path.
 	 * <p>
-	 * This is equivalent to:
-	 * <pre>
+	 * This is equivalent to: <pre>
 	 * {@code
 	 * addSystemProperty("cassandra.config", configFile);
 	 * }
 	 * </pre>
-	 *
-	 * @param configFile the path to the Cassandra configuration file, must not be {@code null}
+	 * @param configFile the path to the Cassandra configuration file, must not be
+	 * {@code null}
 	 * @return this builder instance
 	 */
 	public CassandraBuilder configFile(Resource configFile) {
@@ -279,14 +288,18 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the {@code Supplier} for the working directory, which will be invoked each time {@link #build()} is called.
-	 * <p> The supplied directory will be initialized by {@link WorkingDirectoryInitializer} and used as the Cassandra
-	 * home directory.
-	 * <p> At the end of the process, the provided working directory may be fully or partially deleted by
-	 * {@link WorkingDirectoryDestroyer}.
-	 * <p> Defaults to {@code Files.createTempDirectory("")}.
-	 *
-	 * @param workingDirectorySupplier the supplier providing the working directory, must not be {@code null}
+	 * Sets the {@code Supplier} for the working directory, which will be invoked each
+	 * time {@link #build()} is called.
+	 * <p>
+	 * The supplied directory will be initialized by {@link WorkingDirectoryInitializer}
+	 * and used as the Cassandra home directory.
+	 * <p>
+	 * At the end of the process, the provided working directory may be fully or partially
+	 * deleted by {@link WorkingDirectoryDestroyer}.
+	 * <p>
+	 * Defaults to {@code Files.createTempDirectory("")}.
+	 * @param workingDirectorySupplier the supplier providing the working directory, must
+	 * not be {@code null}
 	 * @return this builder instance
 	 * @see IOSupplier#wrap(Supplier)
 	 */
@@ -297,12 +310,13 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the {@link WorkingDirectoryInitializer} to be used for initializing the working directory.
-	 * <p> Defaults to {@link DefaultWorkingDirectoryInitializer}, which uses the underlying
+	 * Sets the {@link WorkingDirectoryInitializer} to be used for initializing the
+	 * working directory.
+	 * <p>
+	 * Defaults to {@link DefaultWorkingDirectoryInitializer}, which uses the underlying
 	 * {@link WebCassandraDirectoryProvider}.
-	 *
-	 * @param workingDirectoryInitializer the initializer responsible for setting up the working directory, must not be
-	 * {@code null}
+	 * @param workingDirectoryInitializer the initializer responsible for setting up the
+	 * working directory, must not be {@code null}
 	 * @return this builder instance
 	 * @see DefaultWorkingDirectoryInitializer
 	 */
@@ -313,11 +327,12 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the {@link WorkingDirectoryDestroyer} to handle the cleanup of the working directory.
-	 * <p> Defaults to {@code WorkingDirectoryDestroyer.deleteAll()}.
-	 *
-	 * @param workingDirectoryDestroyer the destroyer responsible for managing the cleanup of the working directory,
-	 * must not be {@code null}
+	 * Sets the {@link WorkingDirectoryDestroyer} to handle the cleanup of the working
+	 * directory.
+	 * <p>
+	 * Defaults to {@code WorkingDirectoryDestroyer.deleteAll()}.
+	 * @param workingDirectoryDestroyer the destroyer responsible for managing the cleanup
+	 * of the working directory, must not be {@code null}
 	 * @return this builder instance
 	 * @see WorkingDirectoryDestroyer#doNothing()
 	 * @see WorkingDirectoryDestroyer#deleteOnly(String...)
@@ -330,11 +345,10 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the {@link WorkingDirectoryCustomizer} to customize the working directory. Setting this value will replace
-	 * any previously configured customizers.
-	 *
-	 * @param workingDirectoryCustomizers the customizers to use for configuring the working directory, must not be
-	 * {@code null}
+	 * Sets the {@link WorkingDirectoryCustomizer} to customize the working directory.
+	 * Setting this value will replace any previously configured customizers.
+	 * @param workingDirectoryCustomizers the customizers to use for configuring the
+	 * working directory, must not be {@code null}
 	 * @return this builder instance
 	 * @see WorkingDirectoryCustomizer#addResource(Resource, String)
 	 * @see #workingDirectoryCustomizers(Collection)
@@ -347,10 +361,10 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the {@link WorkingDirectoryCustomizer} instances to customize the working directory. This operation will
-	 * replace any previously configured customizers.
-	 *
-	 * @param workingDirectoryCustomizers the customizers to configure the working directory, must not be {@code null}
+	 * Sets the {@link WorkingDirectoryCustomizer} instances to customize the working
+	 * directory. This operation will replace any previously configured customizers.
+	 * @param workingDirectoryCustomizers the customizers to configure the working
+	 * directory, must not be {@code null}
 	 * @return this builder instance
 	 * @see WorkingDirectoryCustomizer#addResource(Resource, String)
 	 * @see #workingDirectoryCustomizers(WorkingDirectoryCustomizer...)
@@ -366,8 +380,8 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Adds one or more {@link WorkingDirectoryCustomizer} instances to customize the working directory.
-	 *
+	 * Adds one or more {@link WorkingDirectoryCustomizer} instances to customize the
+	 * working directory.
 	 * @param workingDirectoryCustomizers the customizers to add, must not be {@code null}
 	 * @return this builder instance
 	 * @see WorkingDirectoryCustomizer#addResource(Resource, String)
@@ -381,9 +395,10 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Adds one or more {@link WorkingDirectoryCustomizer} instances to the current configuration.
-	 *
-	 * @param workingDirectoryCustomizers the customizers to add, must not be {@code null} or empty
+	 * Adds one or more {@link WorkingDirectoryCustomizer} instances to the current
+	 * configuration.
+	 * @param workingDirectoryCustomizers the customizers to add, must not be {@code null}
+	 * or empty
 	 * @return this builder instance for chaining
 	 * @see WorkingDirectoryCustomizer#addResource(Resource, String)
 	 * @see #addWorkingDirectoryCustomizers(WorkingDirectoryCustomizer...)
@@ -398,17 +413,19 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the Cassandra environment variables. This operation will replace any previously configured environment
-	 * variables.
+	 * Sets the Cassandra environment variables. This operation will replace any
+	 * previously configured environment variables.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * Map<String, Object> environmentVariables = new LinkedHashMap<>();
 	 * environmentVariables.put("TZ", "Europe/London");
 	 * builder.environmentVariables(environmentVariables);
 	 * }</pre>
-	 *
-	 * @param environmentVariables a map containing the Cassandra environment variables, must not be {@code null}
+	 * @param environmentVariables a map containing the Cassandra environment variables,
+	 * must not be {@code null}
 	 * @return this builder instance for method chaining
 	 * @see #addEnvironmentVariable(String, Object)
 	 * @see #addEnvironmentVariables(Map)
@@ -423,13 +440,16 @@ public class CassandraBuilder {
 	/**
 	 * Adds a Cassandra environment variable to the current configuration.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * builder.addEnvironmentVariable("TZ", "Europe/London");
 	 * }</pre>
-	 *
-	 * @param name the name of the Cassandra environment variable, must not be {@code null} or empty
-	 * @param value the value of the Cassandra environment variable, must not be {@code null}
+	 * @param name the name of the Cassandra environment variable, must not be
+	 * {@code null} or empty
+	 * @param value the value of the Cassandra environment variable, must not be
+	 * {@code null}
 	 * @return this builder instance for method chaining
 	 * @see #addEnvironmentVariables(Map)
 	 * @see #environmentVariables(Map)
@@ -441,14 +461,16 @@ public class CassandraBuilder {
 	/**
 	 * Adds multiple Cassandra environment variables to the current configuration.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * Map<String, Object> environmentVariables = new LinkedHashMap<>();
 	 * environmentVariables.put("TZ", "Europe/London");
 	 * builder.addEnvironmentVariables(environmentVariables);
 	 * }</pre>
-	 *
-	 * @param environmentVariables a map containing Cassandra environment variables, must not be {@code null} or empty
+	 * @param environmentVariables a map containing Cassandra environment variables, must
+	 * not be {@code null} or empty
 	 * @return this builder instance for method chaining
 	 * @see #addEnvironmentVariable(String, Object)
 	 * @see #environmentVariables(Map)
@@ -460,10 +482,12 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the Cassandra native Java Virtual Machine (JVM) system properties. This action replaces any previously
-	 * configured system properties.
+	 * Sets the Cassandra native Java Virtual Machine (JVM) system properties. This action
+	 * replaces any previously configured system properties.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * Map<String, Object> systemProperties = new LinkedHashMap<>();
 	 * systemProperties.put("cassandra.config", new ClassPathResource("cassandra.yaml"));
@@ -471,8 +495,8 @@ public class CassandraBuilder {
 	 * systemProperties.put("cassandra.jmx.local.port", 7199);
 	 * builder.systemProperties(systemProperties);
 	 * }</pre>
-	 *
-	 * @param systemProperties a map of Cassandra system properties, must not be {@code null} or empty
+	 * @param systemProperties a map of Cassandra system properties, must not be
+	 * {@code null} or empty
 	 * @return this builder instance for method chaining
 	 * @see #addSystemProperty(String, Object)
 	 */
@@ -484,15 +508,18 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Adds a single Cassandra native Java Virtual Machine (JVM) system property to the current configuration.
+	 * Adds a single Cassandra native Java Virtual Machine (JVM) system property to the
+	 * current configuration.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * builder.addSystemProperty("cassandra.config", new ClassPathResource("cassandra.yaml"));
 	 * builder.addSystemProperty("user.timezone", "Europe/London");
 	 * }</pre>
-	 *
-	 * @param name the name of the Cassandra system property, must not be {@code null} or empty
+	 * @param name the name of the Cassandra system property, must not be {@code null} or
+	 * empty
 	 * @param value the value of the Cassandra system property, must not be {@code null}
 	 * @return this builder instance for method chaining
 	 * @see #addSystemProperties(Map)
@@ -502,10 +529,13 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Adds multiple Cassandra native Java Virtual Machine (JVM) system properties to the current configuration. This
-	 * method can be used to set or override existing system properties.
+	 * Adds multiple Cassandra native Java Virtual Machine (JVM) system properties to the
+	 * current configuration. This method can be used to set or override existing system
+	 * properties.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * Map<String, Object> systemProperties = new LinkedHashMap<>();
 	 * systemProperties.put("cassandra.config", new ClassPathResource("cassandra.yaml"));
@@ -513,8 +543,8 @@ public class CassandraBuilder {
 	 * systemProperties.put("cassandra.jmx.local.port", 7199);
 	 * builder.addSystemProperties(systemProperties);
 	 * }</pre>
-	 *
-	 * @param systemProperties a map of Cassandra system properties, must not be {@code null} or empty
+	 * @param systemProperties a map of Cassandra system properties, must not be
+	 * {@code null} or empty
 	 * @return this builder instance for method chaining
 	 * @see #addSystemProperty(String, Object)
 	 */
@@ -525,9 +555,8 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets Cassandra native Java Virtual Machine (JVM) Options. Setting this value will replace any previously
-	 * configured options.
-	 *
+	 * Sets Cassandra native Java Virtual Machine (JVM) Options. Setting this value will
+	 * replace any previously configured options.
 	 * @param jvmOptions the JVM options to set
 	 * @return this builder
 	 * @see #jvmOptions(Collection)
@@ -540,15 +569,17 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the Cassandra native Java Virtual Machine (JVM) options. This method replaces any previously configured JVM
-	 * options with the specified values.
+	 * Sets the Cassandra native Java Virtual Machine (JVM) options. This method replaces
+	 * any previously configured JVM options with the specified values.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * builder.jvmOptions(Arrays.asList("-Xmx1024m", "-Xms512m"));
 	 * }</pre>
-	 *
-	 * @param jvmOptions a collection of JVM options to set, must not be {@code null} or contain {@code null} elements
+	 * @param jvmOptions a collection of JVM options to set, must not be {@code null} or
+	 * contain {@code null} elements
 	 * @return this builder instance for method chaining
 	 * @see #jvmOptions(Collection)
 	 * @see #addJvmOptions(Collection)
@@ -562,15 +593,18 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Adds Cassandra native Java Virtual Machine (JVM) options to the current configuration. This method appends the
-	 * specified options to the existing list without replacing them.
+	 * Adds Cassandra native Java Virtual Machine (JVM) options to the current
+	 * configuration. This method appends the specified options to the existing list
+	 * without replacing them.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * builder.addJvmOptions("-Xmx1024m", "-Xms512m");
 	 * }</pre>
-	 *
-	 * @param jvmOptions the JVM options to add, must not be {@code null} or contain {@code null} elements
+	 * @param jvmOptions the JVM options to add, must not be {@code null} or contain
+	 * {@code null} elements
 	 * @return this builder instance for method chaining
 	 * @see #addJvmOptions(Collection)
 	 * @see #jvmOptions(Collection)
@@ -582,15 +616,18 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Adds the specified Cassandra native Java Virtual Machine (JVM) options to the existing configuration. This method
-	 * appends the given options rather than replacing any previously configured ones.
+	 * Adds the specified Cassandra native Java Virtual Machine (JVM) options to the
+	 * existing configuration. This method appends the given options rather than replacing
+	 * any previously configured ones.
 	 *
-	 * <p>Example usage:</p>
+	 * <p>
+	 * Example usage:
+	 * </p>
 	 * <pre>{@code
 	 * builder.addJvmOptions(Arrays.asList("-Xmx2048m", "-Xms1024m"));
 	 * }</pre>
-	 *
-	 * @param jvmOptions a collection of JVM options to add; must not be {@code null} or contain {@code null} elements
+	 * @param jvmOptions a collection of JVM options to add; must not be {@code null} or
+	 * contain {@code null} elements
 	 * @return this builder instance for method chaining
 	 * @see #addJvmOptions(String...)
 	 * @see #jvmOptions(Collection)
@@ -603,13 +640,17 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the Cassandra configuration properties to be merged with the properties defined in the
-	 * {@code cassandra.yaml} file. Setting this value replaces any previously configured properties.
-	 * <p>A property name may use dot notation for nested properties (e.g. {@code client_encryption_options.enabled});
-	 * a literal dot in a key can be escaped with a backslash. A port property set to {@code 0} is replaced with a free
-	 * port.
+	 * Sets the Cassandra configuration properties to be merged with the properties
+	 * defined in the {@code cassandra.yaml} file. Setting this value replaces any
+	 * previously configured properties.
+	 * <p>
+	 * A property name may use dot notation for nested properties (e.g.
+	 * {@code client_encryption_options.enabled}); a literal dot in a key can be escaped
+	 * with a backslash. A port property set to {@code 0} is replaced with a free port.
 	 *
-	 * <p>For example:</p>
+	 * <p>
+	 * For example:
+	 * </p>
 	 * <pre>{@code
 	 * Map<String, Object> properties = new LinkedHashMap<>();
 	 * properties.put("client_encryption_options.enabled", true);
@@ -617,7 +658,9 @@ public class CassandraBuilder {
 	 * builder.configProperties(properties);
 	 * }</pre>
 	 *
-	 * <p>This will produce the following YAML output:</p>
+	 * <p>
+	 * This will produce the following YAML output:
+	 * </p>
 	 * <pre>
 	 * ...
 	 * cluster_name: "MyCluster"
@@ -626,8 +669,8 @@ public class CassandraBuilder {
 	 *    ...
 	 * ...
 	 * </pre>
-	 *
-	 * @param configProperties the Cassandra configuration properties to set; must not be {@code null}
+	 * @param configProperties the Cassandra configuration properties to set; must not be
+	 * {@code null}
 	 * @return this builder instance for method chaining
 	 * @see #addConfigProperty(String, Object)
 	 * @see #addConfigProperties(Map)
@@ -640,16 +683,20 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Adds a single Cassandra configuration property, which will be merged with properties defined in the
-	 * {@code cassandra.yaml} file.
+	 * Adds a single Cassandra configuration property, which will be merged with
+	 * properties defined in the {@code cassandra.yaml} file.
 	 *
-	 * <p>For example:</p>
+	 * <p>
+	 * For example:
+	 * </p>
 	 * <pre>{@code
 	 * builder.addConfigProperty("client_encryption_options.enabled", true)
 	 *        .addConfigProperty("cluster_name", "MyCluster");
 	 * }</pre>
 	 *
-	 * <p>This will produce the following YAML output:</p>
+	 * <p>
+	 * This will produce the following YAML output:
+	 * </p>
 	 * <pre>
 	 * ...
 	 * cluster_name: "MyCluster"
@@ -658,9 +705,9 @@ public class CassandraBuilder {
 	 *    ...
 	 * ...
 	 * </pre>
-	 *
-	 * @param name the name of the configuration property (e.g., {@code native_transport_port},
-	 * {@code client_encryption_options.enabled}); must not be {@code null} or empty
+	 * @param name the name of the configuration property (e.g.,
+	 * {@code native_transport_port}, {@code client_encryption_options.enabled}); must not
+	 * be {@code null} or empty
 	 * @param value the value of the configuration property
 	 * @return this builder instance for method chaining
 	 * @see #addConfigProperties(Map)
@@ -671,10 +718,13 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Adds multiple Cassandra configuration properties to the current configuration, merging them with the properties
-	 * defined in the {@code cassandra.yaml} file. Previously added properties with the same name are overridden.
+	 * Adds multiple Cassandra configuration properties to the current configuration,
+	 * merging them with the properties defined in the {@code cassandra.yaml} file.
+	 * Previously added properties with the same name are overridden.
 	 *
-	 * <p>For example:</p>
+	 * <p>
+	 * For example:
+	 * </p>
 	 * <pre>{@code
 	 * Map<String, Object> properties = new LinkedHashMap<>();
 	 * properties.put("client_encryption_options.enabled", true);
@@ -682,7 +732,9 @@ public class CassandraBuilder {
 	 * builder.addConfigProperties(properties);
 	 * }</pre>
 	 *
-	 * <p>This will result in the following YAML structure:</p>
+	 * <p>
+	 * This will result in the following YAML structure:
+	 * </p>
 	 * <pre>
 	 * ...
 	 * cluster_name: "MyCluster"
@@ -691,7 +743,6 @@ public class CassandraBuilder {
 	 *    ...
 	 * ...
 	 * </pre>
-	 *
 	 * @param configProperties a map of Cassandra configuration properties to add
 	 * @return this builder instance for method chaining
 	 * @see #addConfigProperty(String, Object)
@@ -706,17 +757,21 @@ public class CassandraBuilder {
 	/**
 	 * Copies a resource to a specified target path within the working directory.
 	 *
-	 * <p>This method is equivalent to the following:</p>
+	 * <p>
+	 * This method is equivalent to the following:
+	 * </p>
 	 * <pre>{@code
 	 * addWorkingDirectoryCustomizers(WorkingDirectoryCustomizer.addResource(resource, path));
 	 * }</pre>
 	 *
-	 * <p>Use this method to place files like configuration files, such as
-	 * {@code conf/cassandra.yaml}, into the appropriate location within the working directory.</p>
-	 *
+	 * <p>
+	 * Use this method to place files like configuration files, such as
+	 * {@code conf/cassandra.yaml}, into the appropriate location within the working
+	 * directory.
+	 * </p>
 	 * @param resource the resource to copy; must not be {@code null}
-	 * @param path the target path (file only) within the working directory (e.g., {@code conf/cassandra.yaml}); must
-	 * not be {@code null} or empty
+	 * @param path the target path (file only) within the working directory (e.g.,
+	 * {@code conf/cassandra.yaml}); must not be {@code null} or empty
 	 * @return this builder instance for method chaining
 	 * @see WorkingDirectoryCustomizer#addResource(Resource, String)
 	 */
@@ -727,11 +782,13 @@ public class CassandraBuilder {
 	/**
 	 * Applies the specified configurator to customize this builder.
 	 *
-	 * <p>This method provides a way to modify the builder using the logic defined
-	 * in the given configurator. Configurators can encapsulate reusable configuration logic, making it easier to apply
-	 * pre-defined settings to multiple builders.</p>
-	 *
-	 * @param configurator the configurator to apply to this builder; must not be {@code null}
+	 * <p>
+	 * This method provides a way to modify the builder using the logic defined in the
+	 * given configurator. Configurators can encapsulate reusable configuration logic,
+	 * making it easier to apply pre-defined settings to multiple builders.
+	 * </p>
+	 * @param configurator the configurator to apply to this builder; must not be
+	 * {@code null}
 	 * @return this builder instance for method chaining
 	 * @see SimpleSeedProviderConfigurator
 	 */

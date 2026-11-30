@@ -33,7 +33,6 @@ final class Parser {
 
 	/**
 	 * Constructs a new {@link Parser} for the given CQL script.
-	 *
 	 * @param script the CQL script to be parsed (must not be {@code null})
 	 * @throws NullPointerException if {@code script} is {@code null}
 	 */
@@ -44,9 +43,10 @@ final class Parser {
 	/**
 	 * Parses the CQL script and returns a list of valid CQL statements.
 	 *
-	 * <p>This method removes comments, handles quoted strings, and splits the script
-	 * into statements based on the semicolon {@code ;} delimiter.</p>
-	 *
+	 * <p>
+	 * This method removes comments, handles quoted strings, and splits the script into
+	 * statements based on the semicolon {@code ;} delimiter.
+	 * </p>
 	 * @return a list of CQL statements (never {@code null}, but may be empty)
 	 */
 	List<String> getStatements() {
@@ -151,9 +151,9 @@ final class Parser {
 	}
 
 	/**
-	 * A removed comment acts as a token separator (e.g. {@code SELECT a--comment\nFROM t}), so a space is appended
-	 * unless the statement is empty or already ends with whitespace.
-	 *
+	 * A removed comment acts as a token separator (e.g.
+	 * {@code SELECT a--comment\nFROM t}), so a space is appended unless the statement is
+	 * empty or already ends with whitespace.
 	 * @param statement the current statement
 	 */
 	private void separate(StringBuilder statement) {
@@ -164,10 +164,10 @@ final class Parser {
 
 	/**
 	 * Checks if the next character in the script matches the expected value.
-	 *
 	 * @param index the current index
 	 * @param expected the expected character
-	 * @return {@code true} if the next character matches the expected value; otherwise {@code false}
+	 * @return {@code true} if the next character matches the expected value; otherwise
+	 * {@code false}
 	 */
 	private boolean next(int index, char expected) {
 		return index + 1 < this.chars.length && this.chars[index + 1] == expected;
@@ -184,12 +184,14 @@ final class Parser {
 		NONE,
 
 		/**
-		 * Represents a single-line comment (e.g., starting with {@code --} or {@code //}).
+		 * Represents a single-line comment (e.g., starting with {@code --} or
+		 * {@code //}).
 		 */
 		COMMENT,
 
 		/**
-		 * Represents a multi-line comment (e.g., starting with {@code /*} and ending with {@code *\/}).
+		 * Represents a multi-line comment (e.g., starting with {@code /*} and ending with
+		 * {@code *\/}).
 		 */
 		MULTI_COMMENT,
 

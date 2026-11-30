@@ -19,7 +19,8 @@ package com.github.nosan.embedded.cassandra;
 import java.net.InetAddress;
 
 /**
- * An immutable description of Cassandra's native transport (the CQL endpoint clients connect to).
+ * An immutable description of Cassandra's native transport (the CQL endpoint clients
+ * connect to).
  *
  * @author Dmytro Nosan
  */
@@ -35,7 +36,6 @@ final class NativeTransport {
 
 	/**
 	 * Creates a new {@link NativeTransport}.
-	 *
 	 * @param started whether the native transport is listening
 	 * @param address the address it listens on, or {@code null}
 	 * @param port the port it listens on, or {@code null}
@@ -50,7 +50,6 @@ final class NativeTransport {
 
 	/**
 	 * Whether the native transport is listening.
-	 *
 	 * @return {@code true} if started
 	 */
 	boolean isStarted() {
@@ -59,7 +58,6 @@ final class NativeTransport {
 
 	/**
 	 * Gets the address the native transport listens on.
-	 *
 	 * @return the address, or {@code null} if not started
 	 */
 	InetAddress getAddress() {
@@ -68,7 +66,6 @@ final class NativeTransport {
 
 	/**
 	 * Gets the port the native transport listens on.
-	 *
 	 * @return the port, or {@code null} if not started
 	 */
 	Integer getPort() {
@@ -76,8 +73,8 @@ final class NativeTransport {
 	}
 
 	/**
-	 * Gets the dedicated SSL port ({@code native_transport_port_ssl}) the native transport listens on.
-	 *
+	 * Gets the dedicated SSL port ({@code native_transport_port_ssl}) the native
+	 * transport listens on.
 	 * @return the SSL port, or {@code null} if not configured or not started
 	 */
 	Integer getSslPort() {

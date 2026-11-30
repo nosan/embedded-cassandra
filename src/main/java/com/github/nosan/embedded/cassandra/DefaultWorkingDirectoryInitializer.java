@@ -30,28 +30,28 @@ import com.github.nosan.embedded.cassandra.commons.FileUtils;
 
 /**
  * The default {@link WorkingDirectoryInitializer}: gets a Cassandra distribution from a
- * {@link CassandraDirectoryProvider} and copies it into the working directory, skipping the {@code javadoc},
- * {@code doc} and {@code licenses} directories. Existing files are handled according to the {@link CopyStrategy}
- * ({@link CopyStrategy#REPLACE_EXISTING} by default).
+ * {@link CassandraDirectoryProvider} and copies it into the working directory, skipping
+ * the {@code javadoc}, {@code doc} and {@code licenses} directories. Existing files are
+ * handled according to the {@link CopyStrategy} ({@link CopyStrategy#REPLACE_EXISTING} by
+ * default).
  *
  * @author Dmytro Nosan
  * @since 4.0.0
  */
 public class DefaultWorkingDirectoryInitializer implements WorkingDirectoryInitializer {
 
-	private static final Set<String> SKIP_DIRECTORIES = Collections.unmodifiableSet(
-			new LinkedHashSet<>(Arrays.asList("javadoc", "doc", "licenses")));
+	private static final Set<String> SKIP_DIRECTORIES = Collections
+		.unmodifiableSet(new LinkedHashSet<>(Arrays.asList("javadoc", "doc", "licenses")));
 
 	private final CassandraDirectoryProvider cassandraDirectoryProvider;
 
 	private final CopyStrategy copyStrategy;
 
 	/**
-	 * Creates a new {@link DefaultWorkingDirectoryInitializer} with the {@link CopyStrategy#REPLACE_EXISTING} copy
-	 * strategy.
-	 *
-	 * @param cassandraDirectoryProvider the Cassandra directory provider. This provider is used to retrieve the path to
-	 * the Cassandra directory.
+	 * Creates a new {@link DefaultWorkingDirectoryInitializer} with the
+	 * {@link CopyStrategy#REPLACE_EXISTING} copy strategy.
+	 * @param cassandraDirectoryProvider the Cassandra directory provider. This provider
+	 * is used to retrieve the path to the Cassandra directory.
 	 */
 	public DefaultWorkingDirectoryInitializer(CassandraDirectoryProvider cassandraDirectoryProvider) {
 		this(cassandraDirectoryProvider, DefaultWorkingDirectoryInitializer.CopyStrategy.REPLACE_EXISTING);
@@ -59,9 +59,8 @@ public class DefaultWorkingDirectoryInitializer implements WorkingDirectoryIniti
 
 	/**
 	 * Creates a new {@link DefaultWorkingDirectoryInitializer}.
-	 *
-	 * @param cassandraDirectoryProvider the Cassandra directory provider. This provider is used to retrieve the path to
-	 * the Cassandra directory.
+	 * @param cassandraDirectoryProvider the Cassandra directory provider. This provider
+	 * is used to retrieve the path to the Cassandra directory.
 	 * @param copyStrategy the strategy for copying Cassandra files.
 	 */
 	public DefaultWorkingDirectoryInitializer(CassandraDirectoryProvider cassandraDirectoryProvider,
@@ -110,7 +109,6 @@ public class DefaultWorkingDirectoryInitializer implements WorkingDirectoryIniti
 
 		/**
 		 * Copies Cassandra files into the working directory.
-		 *
 		 * @param cassandraDirectory the Cassandra directory
 		 * @param workingDirectory the Cassandra working directory
 		 * @throws IOException if an I/O error occurs

@@ -32,8 +32,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * UnixCassandraDatabase is implementation of {@link AbstractCassandraDatabase} that provides management for a Cassandra
- * database process specifically tailored for Unix-like environments.
+ * UnixCassandraDatabase is implementation of {@link AbstractCassandraDatabase} that
+ * provides management for a Cassandra database process specifically tailored for
+ * Unix-like environments.
  *
  * @author Dmytro Nosan
  */

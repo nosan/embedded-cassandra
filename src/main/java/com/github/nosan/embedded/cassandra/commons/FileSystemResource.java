@@ -40,7 +40,6 @@ public class FileSystemResource implements Resource {
 
 	/**
 	 * Constructs a new {@link FileSystemResource} with the specified {@link Path}.
-	 *
 	 * @param file the {@link Path}
 	 */
 	public FileSystemResource(Path file) {
@@ -50,7 +49,6 @@ public class FileSystemResource implements Resource {
 
 	/**
 	 * Constructs a new {@link FileSystemResource} with the specified {@link File}.
-	 *
 	 * @param file the {@link File}
 	 */
 	public FileSystemResource(File file) {
@@ -112,7 +110,6 @@ public class FileSystemResource implements Resource {
 
 	/**
 	 * Gets the file.
-	 *
 	 * @return the file
 	 */
 	public Path getFile() {

@@ -30,19 +30,23 @@ import java.util.Set;
 import com.github.nosan.embedded.cassandra.commons.StringUtils;
 
 /**
- * Default {@link CassandraDatabaseFactory} that prepares an already initialized working directory and creates a
- * {@link UnixCassandraDatabase}.
- * <p>The following steps are performed:
+ * Default {@link CassandraDatabaseFactory} that prepares an already initialized working
+ * directory and creates a {@link UnixCassandraDatabase}.
+ * <p>
+ * The following steps are performed:
  * <ol>
- *     <li>The configuration file ({@code cassandra.config} system property, or {@code conf/cassandra.yaml}) is read
- *     into a {@link CassandraConfiguration} together with the system properties.</li>
- *     <li>The configuration is passed through a chain of {@link CassandraConfigurationProcessor}s: user config
- *     properties are merged, {@code 0} ports are replaced with free ports, and {@code 0} seed ports are replaced with
- *     the storage port.</li>
- *     <li>The resulting config properties are written to a new file in {@code conf}, which is passed to Cassandra via
- *     the {@code cassandra.config} system property.</li>
- *     <li>JVM options and system properties are passed to Cassandra via the {@code JVM_EXTRA_OPTS} environment
- *     variable, and {@code JAVA_HOME} defaults to the current JVM.</li>
+ * <li>The configuration file ({@code cassandra.config} system property, or
+ * {@code conf/cassandra.yaml}) is read into a {@link CassandraConfiguration} together
+ * with the system properties.</li>
+ * <li>The configuration is passed through a chain of
+ * {@link CassandraConfigurationProcessor}s: user config properties are merged, {@code 0}
+ * ports are replaced with free ports, and {@code 0} seed ports are replaced with the
+ * storage port.</li>
+ * <li>The resulting config properties are written to a new file in {@code conf}, which is
+ * passed to Cassandra via the {@code cassandra.config} system property.</li>
+ * <li>JVM options and system properties are passed to Cassandra via the
+ * {@code JVM_EXTRA_OPTS} environment variable, and {@code JAVA_HOME} defaults to the
+ * current JVM.</li>
  * </ol>
  *
  * @author Dmytro Nosan
@@ -83,19 +87,18 @@ class DefaultCassandraDatabaseFactory implements CassandraDatabaseFactory {
 		for (CassandraConfigurationProcessor processor : getProcessors()) {
 			configuration = processor.process(configuration);
 		}
-		Path newConfigFile = configFile.writeTo(workingDirectory.resolve("conf"),
-				configuration.getConfigProperties());
+		Path newConfigFile = configFile.writeTo(workingDirectory.resolve("conf"), configuration.getConfigProperties());
 		configuration = configuration.withSystemProperty(CONFIG_SYSTEM_PROPERTY, newConfigFile.toUri().toString());
 		Map<String, String> environmentVariables = getEnvironmentVariables(configuration.getSystemProperties());
 		Files.createDirectories(workingDirectory.resolve("logs"));
 		Files.createDirectories(workingDirectory.resolve("data"));
-		return new UnixCassandraDatabase(this.name, this.version, newConfigFile, workingDirectory,
-				environmentVariables, configuration.getConfigProperties(), configuration.getSystemProperties(),
-				this.jvmOptions);
+		return new UnixCassandraDatabase(this.name, this.version, newConfigFile, workingDirectory, environmentVariables,
+				configuration.getConfigProperties(), configuration.getSystemProperties(), this.jvmOptions);
 	}
 
 	private List<CassandraConfigurationProcessor> getProcessors() {
-		// order matters: random ports must be resolved before seeds refer to the storage port
+		// order matters: random ports must be resolved before seeds refer to the storage
+		// port
 		return List.of(new ConfigPropertiesMergeProcessor(this.configProperties, this.converter),
 				new RandomPortProcessor(), new SeedPortProcessor(this.version));
 	}
@@ -126,13 +129,15 @@ class DefaultCassandraDatabaseFactory implements CassandraDatabaseFactory {
 
 	private List<String> getJvmExtraOpts(Map<String, String> systemProperties) {
 		List<String> jvmExtraOpts = new ArrayList<>(this.jvmOptions);
-		systemProperties.forEach((name, value) -> jvmExtraOpts.add(
-				value.isEmpty() ? "-D" + name : "-D" + name + "=" + value));
+		systemProperties
+			.forEach((name, value) -> jvmExtraOpts.add(value.isEmpty() ? "-D" + name : "-D" + name + "=" + value));
 		for (String option : jvmExtraOpts) {
-			// Cassandra's start script expands JVM_EXTRA_OPTS unquoted, so whitespace would split the option
+			// Cassandra's start script expands JVM_EXTRA_OPTS unquoted, so whitespace
+			// would split the option
 			if (option.chars().anyMatch(Character::isWhitespace)) {
-				throw new IllegalArgumentException(String.format("JVM option or system property '%s' must not"
-						+ " contain whitespace, because Cassandra's start script splits options on whitespace",
+				throw new IllegalArgumentException(String.format(
+						"JVM option or system property '%s' must not"
+								+ " contain whitespace, because Cassandra's start script splits options on whitespace",
 						option));
 			}
 		}

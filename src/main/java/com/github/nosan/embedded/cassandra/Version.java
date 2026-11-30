@@ -22,10 +22,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A Cassandra version in the {@code major.minor[.patch][-label]} format, e.g. {@code 5.0.9} or {@code 4.0-beta1}.
- * <p>Versions are ordered by major, minor and patch (a missing patch is treated as {@code 0}); a version with a label
- * is ordered before the same version without a label. Note that {@link #equals(Object)} compares the original text, so
- * {@code 4.0} and {@code 4.0.0} are ordered equally but are not equal.
+ * A Cassandra version in the {@code major.minor[.patch][-label]} format, e.g.
+ * {@code 5.0.9} or {@code 4.0-beta1}.
+ * <p>
+ * Versions are ordered by major, minor and patch (a missing patch is treated as
+ * {@code 0}); a version with a label is ordered before the same version without a label.
+ * Note that {@link #equals(Object)} compares the original text, so {@code 4.0} and
+ * {@code 4.0.0} are ordered equally but are not equal.
  *
  * @author Dmytro Nosan
  * @see #parse(String)
@@ -34,7 +37,7 @@ import java.util.regex.Pattern;
 public final class Version implements Comparable<Version> {
 
 	private static final Pattern VERSION_PATTERN = Pattern
-			.compile("^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?(-([^\\\\/]+))?$");
+		.compile("^([0-9]+)\\.([0-9]+)(\\.([0-9]+))?(-([^\\\\/]+))?$");
 
 	private final String version;
 
@@ -56,7 +59,6 @@ public final class Version implements Comparable<Version> {
 
 	/**
 	 * Creates a {@link Version} from a textual representation, such as {@code 4.0}.
-	 *
 	 * @param version the version to parse
 	 * @return the parsed {@link Version}
 	 * @throws IllegalArgumentException if the version is invalid
@@ -78,7 +80,6 @@ public final class Version implements Comparable<Version> {
 
 	/**
 	 * Retrieves the major version.
-	 *
 	 * @return the major version
 	 */
 	public int getMajor() {
@@ -87,7 +88,6 @@ public final class Version implements Comparable<Version> {
 
 	/**
 	 * Retrieves the minor version.
-	 *
 	 * @return the minor version
 	 */
 	public int getMinor() {
@@ -96,8 +96,8 @@ public final class Version implements Comparable<Version> {
 
 	/**
 	 * Retrieves the patch version, if available.
-	 *
-	 * @return an {@link OptionalInt} containing the patch version, or an empty {@code OptionalInt} if not present
+	 * @return an {@link OptionalInt} containing the patch version, or an empty
+	 * {@code OptionalInt} if not present
 	 */
 	public OptionalInt getPatch() {
 		Integer patch = this.patch;
@@ -106,8 +106,8 @@ public final class Version implements Comparable<Version> {
 
 	/**
 	 * Retrieves the pre-release label, if available.
-	 *
-	 * @return an {@link Optional} containing the label, or an empty {@code Optional} if not present
+	 * @return an {@link Optional} containing the label, or an empty {@code Optional} if
+	 * not present
 	 */
 	public Optional<String> getLabel() {
 		return Optional.ofNullable(this.label);

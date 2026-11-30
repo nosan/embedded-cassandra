@@ -130,10 +130,9 @@ class WebCassandraDirectoryProviderTests {
 
 		List<CassandraPackage> packages = new ArrayList<>();
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(),
-						version)), Collections.singletonMap("SHA-512",
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha512", getBaseUri(),
-						version)))));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				Collections.singletonMap("SHA-512", URI.create(
+						String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha512", getBaseUri(), version)))));
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 
@@ -183,15 +182,13 @@ class WebCassandraDirectoryProviderTests {
 		List<CassandraPackage> packages = new ArrayList<>();
 		Map<String, URI> checksums = new LinkedHashMap<>();
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s.tgz", getBaseUri(),
-						version)), checksums));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s.tgz", getBaseUri(), version)), checksums));
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s.tgz", getBaseUri(),
-						version)), checksums));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s.tgz", getBaseUri(), version)), checksums));
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 
-		assertThatThrownBy(() -> this.directoryProvider.getDirectory(version)).hasStackTraceContaining(
-				" Could not download a file");
+		assertThatThrownBy(() -> this.directoryProvider.getDirectory(version))
+			.hasStackTraceContaining(" Could not download a file");
 
 	}
 
@@ -200,14 +197,14 @@ class WebCassandraDirectoryProviderTests {
 		Version version = Version.parse("4.0.1");
 
 		Files.createDirectories(root.resolve(".embedded-cassandra")
-				.resolve(version.toString())
-				.resolve(String.format("apache-cassandra-%s", version)));
+			.resolve(version.toString())
+			.resolve(String.format("apache-cassandra-%s", version)));
 
 		List<CassandraPackage> packages = new ArrayList<>();
 		Map<String, URI> checksums = new LinkedHashMap<>();
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(),
-						version)), checksums));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				checksums));
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 
 		Path directory = this.directoryProvider.getDirectory(version);
@@ -229,11 +226,10 @@ class WebCassandraDirectoryProviderTests {
 		List<CassandraPackage> packages = new ArrayList<>();
 		Map<String, URI> checksums = new LinkedHashMap<>();
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s.tgz", getBaseUri(),
-						version)), checksums));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s.tgz", getBaseUri(), version)), checksums));
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(),
-						version)), checksums));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				checksums));
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 
 		Path directory = this.directoryProvider.getDirectory(version);
@@ -256,13 +252,12 @@ class WebCassandraDirectoryProviderTests {
 		List<CassandraPackage> packages = new ArrayList<>();
 		Map<String, URI> checksums = new LinkedHashMap<>();
 		checksums.put("SHA-256",
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha256", getBaseUri(),
-						version)));
-		checksums.put("SHA-1", URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha1", getBaseUri(),
-				version)));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha256", getBaseUri(), version)));
+		checksums.put("SHA-1",
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha1", getBaseUri(), version)));
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(),
-						version)), checksums));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				checksums));
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 
 		Path directory = this.directoryProvider.getDirectory(version);
@@ -282,8 +277,8 @@ class WebCassandraDirectoryProviderTests {
 
 		List<CassandraPackage> packages = new ArrayList<>();
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(),
-						version)), new LinkedHashMap<>()));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				new LinkedHashMap<>()));
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 
 		Path directory = this.directoryProvider.getDirectory(version);
@@ -301,14 +296,13 @@ class WebCassandraDirectoryProviderTests {
 
 		List<CassandraPackage> packages = new ArrayList<>();
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(),
-						version)), Collections.singletonMap("SHA-512",
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha1", getBaseUri(),
-						version)))));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				Collections.singletonMap("SHA-512", URI
+					.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha1", getBaseUri(), version)))));
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 
 		assertThatThrownBy(() -> this.directoryProvider.getDirectory(version))
-				.hasStackTraceContaining("Checksum mismatch");
+			.hasStackTraceContaining("Checksum mismatch");
 
 		assertThat(this.out.toString()).doesNotContain("Extracting");
 		assertThat(this.out.toString()).contains("Downloading");
@@ -323,10 +317,9 @@ class WebCassandraDirectoryProviderTests {
 
 		List<CassandraPackage> packages = new ArrayList<>();
 		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(),
-						version)), Collections.singletonMap("SHA-256",
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha256", getBaseUri(),
-						version)))));
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				Collections.singletonMap("SHA-256", URI.create(
+						String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha256", getBaseUri(), version)))));
 		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
 
 		Path directory = this.directoryProvider.getDirectory(version);
@@ -345,11 +338,10 @@ class WebCassandraDirectoryProviderTests {
 		this.directoryProvider = spy(new WebCassandraDirectoryProvider(httpClient, root));
 		Version version = Version.parse("4.0.1");
 		Path expected = Files.createDirectories(root.resolve(".embedded-cassandra")
-				.resolve(version.toString())
-				.resolve(String.format("apache-cassandra-%s", version)));
+			.resolve(version.toString())
+			.resolve(String.format("apache-cassandra-%s", version)));
 
-		Files.createDirectories(root.resolve(".embedded-cassandra")
-				.resolve(version.toString()).resolve(".success"));
+		Files.createDirectories(root.resolve(".embedded-cassandra").resolve(version.toString()).resolve(".success"));
 
 		Path actual = this.directoryProvider.getDirectory(version);
 
@@ -365,7 +357,7 @@ class WebCassandraDirectoryProviderTests {
 		doReturn(false).when(this.directoryProvider).tryLock(any());
 
 		assertThatThrownBy(() -> this.directoryProvider.getDirectory(Version.parse("4.0.1")))
-				.hasStackTraceContaining(" File lock could not be acquire");
+			.hasStackTraceContaining(" File lock could not be acquire");
 	}
 
 	@Test

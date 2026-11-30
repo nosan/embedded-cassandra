@@ -121,7 +121,7 @@ class UrlResourceTests {
 	@Test
 	void getFileNameFromLongUrl() throws MalformedURLException {
 		assertThat(new UrlResource(new URL("http://localhost:8080/v1/api/file.txt")).getFileName())
-				.hasValue("file.txt");
+			.hasValue("file.txt");
 	}
 
 	@Test

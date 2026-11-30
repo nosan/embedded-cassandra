@@ -41,13 +41,13 @@ class WorkingDirectoryCustomizerTests {
 	void copy(@TempDir Path directory) throws IOException {
 		ClassPathResource resource = new ClassPathResource("schema.cql");
 		WorkingDirectoryCustomizer.addResource(resource, "conf/schema.cql")
-				.customize(directory, CassandraBuilder.DEFAULT_VERSION);
+			.customize(directory, CassandraBuilder.DEFAULT_VERSION);
 
 		WorkingDirectoryCustomizer.addResource(resource, "schema.cql")
-				.customize(directory, CassandraBuilder.DEFAULT_VERSION);
+			.customize(directory, CassandraBuilder.DEFAULT_VERSION);
 
 		WorkingDirectoryCustomizer.addResource(resource, "bin/tools/schema.cql")
-				.customize(directory, CassandraBuilder.DEFAULT_VERSION);
+			.customize(directory, CassandraBuilder.DEFAULT_VERSION);
 
 		try (InputStream inputStream = resource.getInputStream()) {
 			byte[] expected = StreamUtils.toByteArray(inputStream);
@@ -62,8 +62,7 @@ class WorkingDirectoryCustomizerTests {
 	void shouldNotCopyOutOfDirectory(@TempDir Path directory) {
 		ClassPathResource resource = new ClassPathResource("schema.cql");
 		assertThatThrownBy(() -> WorkingDirectoryCustomizer.addResource(resource, "/conf/schema.cql")
-				.customize(directory, CassandraBuilder.DEFAULT_VERSION)).hasMessageContaining(
-				"is out of the directory");
+			.customize(directory, CassandraBuilder.DEFAULT_VERSION)).hasMessageContaining("is out of the directory");
 	}
 
 	@Test
@@ -71,7 +70,7 @@ class WorkingDirectoryCustomizerTests {
 		Files.createDirectories(directory.resolve("conf/schema.cql"));
 		ClassPathResource resource = new ClassPathResource("schema.cql");
 		assertThatThrownBy(() -> WorkingDirectoryCustomizer.addResource(resource, "conf/schema.cql")
-				.customize(directory, CassandraBuilder.DEFAULT_VERSION)).hasMessageContaining("is a directory");
+			.customize(directory, CassandraBuilder.DEFAULT_VERSION)).hasMessageContaining("is a directory");
 	}
 
 }

@@ -55,8 +55,11 @@ class SimpleSeedProviderConfiguratorTests {
 
 	@Test
 	void addSeed() throws Exception {
-		this.configurator.addSeed("127.0.0.1", 8080).addSeed("::1", 8080)
-				.addSeeds("::1").addSeed("[::1]", 9000).configure(this.builder);
+		this.configurator.addSeed("127.0.0.1", 8080)
+			.addSeed("::1", 8080)
+			.addSeeds("::1")
+			.addSeed("[::1]", 9000)
+			.configure(this.builder);
 		hasSeeds("localhost", "127.0.0.1:8080", "[::1]:8080", "::1", "[::1]:9000");
 	}
 
@@ -103,10 +106,10 @@ class SimpleSeedProviderConfiguratorTests {
 
 	private static List<String> getSeeds(Map<String, Object> parameter) {
 		return Optional.ofNullable(parameter)
-				.map(p -> p.get("seeds"))
-				.map(String::valueOf)
-				.map(seeds -> Arrays.stream(seeds.split(",")).collect(Collectors.toList()))
-				.orElse(Collections.emptyList());
+			.map(p -> p.get("seeds"))
+			.map(String::valueOf)
+			.map(seeds -> Arrays.stream(seeds.split(",")).collect(Collectors.toList()))
+			.orElse(Collections.emptyList());
 	}
 
 }

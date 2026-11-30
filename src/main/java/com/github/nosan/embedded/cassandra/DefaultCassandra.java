@@ -29,8 +29,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Default implementation of the {@link Cassandra} interface, which manages the lifecycle of a Cassandra database
- * instance, including its initialization, startup, shutdown, and the destruction of its working directory.
+ * Default implementation of the {@link Cassandra} interface, which manages the lifecycle
+ * of a Cassandra database instance, including its initialization, startup, shutdown, and
+ * the destruction of its working directory.
  *
  * @author Dmytro Nosan
  */
@@ -73,8 +74,8 @@ class DefaultCassandra implements Cassandra {
 	DefaultCassandra(String name, Version version, Path workingDirectory, boolean registerShutdownHook,
 			WorkingDirectoryInitializer workingDirectoryInitializer,
 			WorkingDirectoryDestroyer workingDirectoryDestroyer, Duration startupTimeout,
-			Set<WorkingDirectoryCustomizer> workingDirectoryCustomizers,
-			CassandraDatabaseFactory databaseFactory, Logger logger) {
+			Set<WorkingDirectoryCustomizer> workingDirectoryCustomizers, CassandraDatabaseFactory databaseFactory,
+			Logger logger) {
 		this.name = name;
 		this.version = version;
 		this.startupTimeout = startupTimeout;
@@ -98,7 +99,8 @@ class DefaultCassandra implements Cassandra {
 		init();
 		doStart();
 		await();
-		// if the database process exits on its own (e.g. crashes), clean up; ignore exits of previous processes
+		// if the database process exits on its own (e.g. crashes), clean up; ignore exits
+		// of previous processes
 		CassandraDatabase database = this.database;
 		database.onExit().thenRun(() -> onExit(database));
 	}
@@ -158,8 +160,7 @@ class DefaultCassandra implements Cassandra {
 		}
 		catch (Exception ex) {
 			destroyWorkingDirectory();
-			throw new CassandraException(
-					String.format("Unable to initialize %s. Caused by: %s", this, ex), ex);
+			throw new CassandraException(String.format("Unable to initialize %s. Caused by: %s", this, ex), ex);
 		}
 	}
 
@@ -177,8 +178,7 @@ class DefaultCassandra implements Cassandra {
 				catch (Exception suppressed) {
 					ex.addSuppressed(suppressed);
 				}
-				throw new CassandraException(
-						String.format("Unable to start %s. Caused by: %s", this, ex), ex);
+				throw new CassandraException(String.format("Unable to start %s. Caused by: %s", this, ex), ex);
 			}
 		}
 	}
@@ -194,8 +194,7 @@ class DefaultCassandra implements Cassandra {
 					database.stop();
 				}
 				catch (Exception ex) {
-					throw new CassandraException(
-							String.format("Unable to stop %s. Caused by: %s", this, ex), ex);
+					throw new CassandraException(String.format("Unable to stop %s. Caused by: %s", this, ex), ex);
 				}
 			}
 			destroyWorkingDirectory();
@@ -218,7 +217,8 @@ class DefaultCassandra implements Cassandra {
 		CassandraDatabase database = this.database;
 		Duration timeout = this.startupTimeout;
 		try (StartupMonitor monitor = new StartupMonitor(database)) {
-			// a single consumer per stream: every line reaches both the logger and the monitor, none is lost
+			// a single consumer per stream: every line reaches both the logger and the
+			// monitor, none is lost
 			database.getStdOut().attach(line -> {
 				this.logger.info(line);
 				monitor.onStdOut(line);
@@ -235,18 +235,18 @@ class DefaultCassandra implements Cassandra {
 			}
 			if (!database.isAlive() || monitor.isFailed()) {
 				StringBuilder message = new StringBuilder(String.format("'%s' is not alive.", database))
-						.append(" Please see logs for more details.");
+					.append(" Please see logs for more details.");
 				List<String> errors = monitor.getErrors();
 				if (!errors.isEmpty()) {
 					message.append(String.format("%nErrors:%n%s", String.join(System.lineSeparator(), errors)));
 				}
-				message.append(String.format("%nOutput:%n%s",
-						String.join(System.lineSeparator(), monitor.getRecentOutput())));
+				message.append(
+						String.format("%nOutput:%n%s", String.join(System.lineSeparator(), monitor.getRecentOutput())));
 				throw new IOException(message.toString());
 			}
 			if (rem <= 0) {
-				throw new IllegalStateException(String.format("%s couldn't be started within %sms",
-						database, this.startupTimeout.toMillis()));
+				throw new IllegalStateException(
+						String.format("%s couldn't be started within %sms", database, this.startupTimeout.toMillis()));
 			}
 			NativeTransport nativeTransport = monitor.getNativeTransport();
 			this.settings = new DefaultSettings(database.getName(), database.getVersion(), nativeTransport.getAddress(),
@@ -265,8 +265,7 @@ class DefaultCassandra implements Cassandra {
 			if (ex instanceof InterruptedException) {
 				Thread.currentThread().interrupt();
 			}
-			throw new CassandraException(
-					String.format("Unable to await %s. Caused by: %s", this, ex), ex);
+			throw new CassandraException(String.format("Unable to await %s. Caused by: %s", this, ex), ex);
 		}
 	}
 

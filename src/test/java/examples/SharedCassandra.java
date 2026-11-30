@@ -25,13 +25,13 @@ import com.github.nosan.embedded.cassandra.Settings;
  *
  * @author Dmytro Nosan
  */
-//tag::shared-cassandra[]
+// tag::shared-cassandra[]
 public final class SharedCassandra {
 
 	private static final Cassandra CASSANDRA = new CassandraBuilder()
-			//			... additional configuration
-			.registerShutdownHook(true) //<1>
-			.build();
+		// ... additional configuration
+		.registerShutdownHook(true) // <1>
+		.build();
 
 	private SharedCassandra() {
 	}
@@ -53,5 +53,4 @@ public final class SharedCassandra {
 	}
 
 }
-//end::shared-cassandra[]
-
+// end::shared-cassandra[]

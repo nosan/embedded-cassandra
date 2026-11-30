@@ -37,8 +37,8 @@ class NativeTransportListenerTests {
 	@Test
 	void shouldFailAddressInvalid() {
 		assertThatThrownBy(() -> this.listener
-				.accept("Starting listening for CQL clients on localhost/256.256.256.256:9042 (unencrypted)"))
-				.hasMessageContaining("256.256.256.256");
+			.accept("Starting listening for CQL clients on localhost/256.256.256.256:9042 (unencrypted)"))
+			.hasMessageContaining("256.256.256.256");
 	}
 
 	@Test

@@ -22,14 +22,19 @@ import java.util.List;
 import com.github.nosan.embedded.cassandra.commons.StringUtils;
 
 /**
- * An abstract implementation of the {@link CqlScript} interface that facilitates parsing a CQL (Cassandra Query
- * Language) script into individual statements.
+ * An abstract implementation of the {@link CqlScript} interface that facilitates parsing
+ * a CQL (Cassandra Query Language) script into individual statements.
  *
- * <p>This class provides the base functionality for handling CQL scripts by converting them into a list of statements.
- * The actual script content is determined by the implementation of the {@link #getScript()} method in subclasses.</p>
+ * <p>
+ * This class provides the base functionality for handling CQL scripts by converting them
+ * into a list of statements. The actual script content is determined by the
+ * implementation of the {@link #getScript()} method in subclasses.
+ * </p>
  *
- * <p>Subclasses need only to provide the actual CQL script content by implementing the {@link #getScript()}
- * method.</p>
+ * <p>
+ * Subclasses need only to provide the actual CQL script content by implementing the
+ * {@link #getScript()} method.
+ * </p>
  *
  * @author Dmytro Nosan
  * @since 4.0.0
@@ -44,8 +49,8 @@ public abstract class AbstractCqlScript implements CqlScript {
 
 	/**
 	 * Retrieves the list of statements parsed from the CQL script.
-	 *
-	 * @return the list of parsed CQL statements, or an empty list if the script is null, empty, or whitespace-only
+	 * @return the list of parsed CQL statements, or an empty list if the script is null,
+	 * empty, or whitespace-only
 	 */
 	@Override
 	public final List<String> getStatements() {
@@ -59,7 +64,6 @@ public abstract class AbstractCqlScript implements CqlScript {
 
 	/**
 	 * Retrieves the CQL script that will be parsed into statements.
-	 *
 	 * @return the CQL script to parse, or {@code null} if no script is defined
 	 */
 	protected abstract String getScript();

@@ -19,9 +19,9 @@ package com.github.nosan.embedded.cassandra;
 import java.io.IOException;
 
 /**
- * A single step that transforms a {@link CassandraConfiguration} before Cassandra starts, e.g. merging user config
- * properties or resolving random ports. Implementations must not modify the given configuration; they return a new one
- * instead.
+ * A single step that transforms a {@link CassandraConfiguration} before Cassandra starts,
+ * e.g. merging user config properties or resolving random ports. Implementations must not
+ * modify the given configuration; they return a new one instead.
  *
  * @author Dmytro Nosan
  * @see ConfigPropertiesMergeProcessor
@@ -33,7 +33,6 @@ interface CassandraConfigurationProcessor {
 
 	/**
 	 * Processes the given configuration.
-	 *
 	 * @param configuration the configuration to process
 	 * @return the processed configuration (possibly the same instance if nothing changed)
 	 * @throws IOException if an I/O error occurs

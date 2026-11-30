@@ -23,24 +23,25 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Detects the state of the native transport (the CQL port clients connect to) from Cassandra's output: the address
- * and ports it listens on, whether it is disabled, and whether it failed to bind.
+ * Detects the state of the native transport (the CQL port clients connect to) from
+ * Cassandra's output: the address and ports it listens on, whether it is disabled, and
+ * whether it failed to bind.
  *
  * @author Dmytro Nosan
  */
 final class NativeTransportListener implements Consumer<String> {
 
-	private static final Pattern STARTED = Pattern
-			.compile("Starting listening for CQL clients on .*/(.+):(\\d+)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern STARTED = Pattern.compile("Starting listening for CQL clients on .*/(.+):(\\d+)",
+			Pattern.CASE_INSENSITIVE);
 
 	private static final Pattern NATIVE_TRANSPORT_DISABLED = Pattern
-			.compile("Not starting native transport as requested", Pattern.CASE_INSENSITIVE);
+		.compile("Not starting native transport as requested", Pattern.CASE_INSENSITIVE);
 
-	private static final Pattern CLIENT_TRANSPORTS_DISABLED = Pattern
-			.compile("Not starting client transports", Pattern.CASE_INSENSITIVE);
+	private static final Pattern CLIENT_TRANSPORTS_DISABLED = Pattern.compile("Not starting client transports",
+			Pattern.CASE_INSENSITIVE);
 
-	private static final Pattern FAILED_TO_BIND = Pattern
-			.compile("Failed to bind port (\\d+) on .+", Pattern.CASE_INSENSITIVE);
+	private static final Pattern FAILED_TO_BIND = Pattern.compile("Failed to bind port (\\d+) on .+",
+			Pattern.CASE_INSENSITIVE);
 
 	private static final String ENCRYPTED = "(encrypted)";
 
@@ -58,9 +59,9 @@ final class NativeTransportListener implements Consumer<String> {
 
 	/**
 	 * Creates a new {@link NativeTransportListener}.
-	 *
 	 * @param version the Cassandra version
-	 * @param expectedSslPort the configured dedicated SSL port ({@code native_transport_port_ssl}), or {@code null}
+	 * @param expectedSslPort the configured dedicated SSL port
+	 * ({@code native_transport_port_ssl}), or {@code null}
 	 */
 	NativeTransportListener(Version version, Integer expectedSslPort) {
 		this.expectedSslPort = expectedSslPort;
@@ -89,8 +90,8 @@ final class NativeTransportListener implements Consumer<String> {
 	}
 
 	/**
-	 * Whether the native transport is either started (including the dedicated SSL port, if configured) or disabled.
-	 *
+	 * Whether the native transport is either started (including the dedicated SSL port,
+	 * if configured) or disabled.
 	 * @return {@code true} if there is nothing more to wait for
 	 */
 	boolean isComplete() {
@@ -98,8 +99,8 @@ final class NativeTransportListener implements Consumer<String> {
 	}
 
 	/**
-	 * Whether the native transport is listening (including the dedicated SSL port, if configured).
-	 *
+	 * Whether the native transport is listening (including the dedicated SSL port, if
+	 * configured).
 	 * @return {@code true} if started
 	 */
 	boolean isStarted() {
@@ -111,7 +112,6 @@ final class NativeTransportListener implements Consumer<String> {
 
 	/**
 	 * Whether the native transport failed to bind its port.
-	 *
 	 * @return {@code true} if failed
 	 */
 	boolean isFailed() {

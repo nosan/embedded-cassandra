@@ -37,7 +37,6 @@ public class UrlResource implements Resource {
 
 	/**
 	 * Constructs a new {@link UrlResource} with the specified URL.
-	 *
 	 * @param url the {@link URL}
 	 */
 	public UrlResource(URL url) {

@@ -45,13 +45,12 @@ class DefaultSettingsTests {
 		LinkedHashSet<String> jvmOptions = new LinkedHashSet<>(Collections.singletonList("-Xmx512m"));
 		LinkedHashMap<String, String> systemProperties = new LinkedHashMap<>(
 				Collections.singletonMap("cassandra.rpc_port", "9160"));
-		LinkedHashMap<String, String> environmentVariables = new LinkedHashMap<>(Collections.singletonMap(
-				"JAVA_HOME", System.getProperty("java.home")));
+		LinkedHashMap<String, String> environmentVariables = new LinkedHashMap<>(
+				Collections.singletonMap("JAVA_HOME", System.getProperty("java.home")));
 		LinkedHashMap<String, Object> configProperties = new LinkedHashMap<>(
 				Collections.singletonMap("rpc_port", 9160));
-		DefaultSettings settings = new DefaultSettings(name, version, address, true, port, sslPort,
-				configurationFile, workingDirectory, jvmOptions, systemProperties,
-				environmentVariables, configProperties);
+		DefaultSettings settings = new DefaultSettings(name, version, address, true, port, sslPort, configurationFile,
+				workingDirectory, jvmOptions, systemProperties, environmentVariables, configProperties);
 
 		assertThat(settings.getName()).isEqualTo(name);
 		assertThat(settings.getVersion()).isEqualTo(version);

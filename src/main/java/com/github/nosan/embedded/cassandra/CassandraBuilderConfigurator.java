@@ -29,7 +29,6 @@ public interface CassandraBuilderConfigurator {
 
 	/**
 	 * Configure the builder.
-	 *
 	 * @param builder the builder to configure
 	 */
 	void configure(CassandraBuilder builder);

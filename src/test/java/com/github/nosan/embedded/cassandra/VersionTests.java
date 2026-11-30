@@ -96,20 +96,20 @@ class VersionTests {
 
 	@Test
 	void shouldNotParseInvalid() {
-		assertThatThrownBy(() -> Version.parse("3.")).hasStackTraceContaining("is invalid").isInstanceOf(
-				IllegalArgumentException.class);
+		assertThatThrownBy(() -> Version.parse("3.")).hasStackTraceContaining("is invalid")
+			.isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test
 	void shouldNotParseNull() {
 		assertThatThrownBy(() -> Version.parse(null)).hasStackTraceContaining("Version must not be null or blank")
-				.isInstanceOf(IllegalArgumentException.class);
+			.isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test
 	void shouldNotParseEmpty() {
 		assertThatThrownBy(() -> Version.parse("")).hasStackTraceContaining("Version must not be null or blank")
-				.isInstanceOf(IllegalArgumentException.class);
+			.isInstanceOf(IllegalArgumentException.class);
 	}
 
 	private static Version of(int major, int minor, int patch, String label) {

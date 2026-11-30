@@ -23,9 +23,10 @@ import java.util.Objects;
 import com.github.nosan.embedded.cassandra.commons.FileUtils;
 
 /**
- * A strategy to clean up the working directory after Cassandra has stopped or failed to start: delete everything
- * ({@link #deleteAll()}, the default), delete only some paths ({@link #deleteOnly(String...)}), or keep everything
- * ({@link #doNothing()}, useful to inspect logs after a failure).
+ * A strategy to clean up the working directory after Cassandra has stopped or failed to
+ * start: delete everything ({@link #deleteAll()}, the default), delete only some paths
+ * ({@link #deleteOnly(String...)}), or keep everything ({@link #doNothing()}, useful to
+ * inspect logs after a failure).
  *
  * @author Dmytro Nosan
  * @see #deleteAll()
@@ -38,7 +39,6 @@ public interface WorkingDirectoryDestroyer {
 
 	/**
 	 * Completely deletes the working directory.
-	 *
 	 * @return A new working directory destroyer
 	 */
 	static WorkingDirectoryDestroyer deleteAll() {
@@ -47,9 +47,8 @@ public interface WorkingDirectoryDestroyer {
 
 	/**
 	 * Deletes the specified paths in the working directory.
-	 *
-	 * @param paths Paths within the working directory to delete (e.g., {@code lib}, {@code bin}, {@code tools},
-	 * {@code conf/cassandra.yaml})
+	 * @param paths Paths within the working directory to delete (e.g., {@code lib},
+	 * {@code bin}, {@code tools}, {@code conf/cassandra.yaml})
 	 * @return A new working directory destroyer
 	 * @throws NullPointerException If the paths or any of their elements are {@code null}
 	 * @throws IllegalArgumentException If any path points outside the working directory
@@ -75,7 +74,6 @@ public interface WorkingDirectoryDestroyer {
 
 	/**
 	 * Does nothing to the working directory. In other words, leaves it as it is.
-	 *
 	 * @return A new working directory destroyer
 	 */
 	static WorkingDirectoryDestroyer doNothing() {
@@ -85,7 +83,6 @@ public interface WorkingDirectoryDestroyer {
 
 	/**
 	 * Destroys the working directory based on the implemented strategy.
-	 *
 	 * @param workingDirectory The working directory
 	 * @param version The Cassandra version
 	 * @throws IOException If an I/O error occurs

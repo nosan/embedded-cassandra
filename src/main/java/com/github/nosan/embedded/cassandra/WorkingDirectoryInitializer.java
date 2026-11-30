@@ -20,9 +20,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /**
- * A strategy to initialize the working directory before Cassandra starts. After {@link #init(Path, Version)}
- * returns, the working directory must contain a complete Cassandra installation ({@code bin}, {@code conf},
- * {@code lib}, etc.).
+ * A strategy to initialize the working directory before Cassandra starts. After
+ * {@link #init(Path, Version)} returns, the working directory must contain a complete
+ * Cassandra installation ({@code bin}, {@code conf}, {@code lib}, etc.).
  *
  * @author Dmytro Nosan
  * @see DefaultWorkingDirectoryInitializer
@@ -33,7 +33,6 @@ public interface WorkingDirectoryInitializer {
 
 	/**
 	 * Initializes the working directory by copying or setting up all required files.
-	 *
 	 * @param workingDirectory The working directory to initialize
 	 * @param version The Cassandra version
 	 * @throws IOException If an I/O error occurs during the initialization process

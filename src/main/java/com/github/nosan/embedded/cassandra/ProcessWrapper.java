@@ -29,72 +29,63 @@ interface ProcessWrapper {
 
 	/**
 	 * Gets the name of the process.
-	 *
 	 * @return the process name
 	 */
 	String getName();
 
 	/**
 	 * Gets the process identifier (PID).
-	 *
 	 * @return the PID of the process
 	 */
 	long getPid();
 
 	/**
 	 * Attempts to gracefully terminate the process.
-	 *
 	 * @return this {@link ProcessWrapper} instance
 	 */
 	ProcessWrapper destroy();
 
 	/**
 	 * Forcibly terminates the process.
-	 *
 	 * @return this {@link ProcessWrapper} instance
 	 */
 	ProcessWrapper destroyForcibly();
 
 	/**
 	 * Checks if the process is currently running.
-	 *
 	 * @return {@code true} if the process is alive; otherwise {@code false}
 	 */
 	boolean isAlive();
 
 	/**
 	 * Waits for the process to complete.
-	 *
 	 * @return the exit value of the process
 	 */
 	int waitFor();
 
 	/**
 	 * Waits for the process to complete within the specified timeout.
-	 *
 	 * @param timeout the maximum time to wait
 	 * @param unit the time unit of the timeout argument
-	 * @return {@code true} if the process has exited; {@code false} if the timeout elapsed
+	 * @return {@code true} if the process has exited; {@code false} if the timeout
+	 * elapsed
 	 */
 	boolean waitFor(int timeout, TimeUnit unit);
 
 	/**
 	 * Returns a {@link CompletableFuture} that completes when the process exits.
-	 *
 	 * @return a {@code CompletableFuture} that is completed when the process terminates
 	 */
 	CompletableFuture<? extends ProcessWrapper> onExit();
 
 	/**
 	 * Gets the standard output stream of the process.
-	 *
 	 * @return the {@link Output} representing the process's standard output
 	 */
 	Output getStdOut();
 
 	/**
 	 * Gets the standard error stream of the process.
-	 *
 	 * @return the {@link Output} representing the process's standard error
 	 */
 	Output getStdErr();
@@ -107,15 +98,15 @@ interface ProcessWrapper {
 		/**
 		 * Attaches a consumer to the process's output stream.
 		 *
-		 * <p>The provided consumer is invoked whenever new data is available in the stream.</p>
-		 *
+		 * <p>
+		 * The provided consumer is invoked whenever new data is available in the stream.
+		 * </p>
 		 * @param consumer the consumer to attach (must not be {@code null})
 		 */
 		void attach(Consumer<? super String> consumer);
 
 		/**
 		 * Detaches a previously attached consumer from the process's output stream.
-		 *
 		 * @param consumer the consumer to detach (must not be {@code null})
 		 */
 		void detach(Consumer<? super String> consumer);

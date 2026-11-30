@@ -38,8 +38,7 @@ class ParserTests {
 	@Test
 	void shouldParseStatementsIgnoringSpecialSymbols() {
 		List<String> statements = parse(" USE KEYSPACE  test; DROP KEYSPACE \n\n\r\r\t\t     test  ");
-		assertThat(statements).containsExactly("USE KEYSPACE  test",
-				"DROP KEYSPACE \n\n\r\r\t\t     test");
+		assertThat(statements).containsExactly("USE KEYSPACE  test", "DROP KEYSPACE \n\n\r\r\t\t     test");
 	}
 
 	@Test

@@ -37,35 +37,30 @@ public interface Resource {
 
 	/**
 	 * Gets the file name of this resource.
-	 *
 	 * @return the name of this Resource.
 	 */
 	Optional<String> getFileName();
 
 	/**
 	 * Tests whether a resource exists.
-	 *
 	 * @return {@code true} if the resource exists
 	 */
 	boolean exists();
 
 	/**
 	 * Tests whether a resource is writable.
-	 *
 	 * @return {@code true} if the resource exists and is writable
 	 */
 	boolean isWritable();
 
 	/**
 	 * Tests whether a resource is readable.
-	 *
 	 * @return {@code true} if the resource exists and is readable
 	 */
 	boolean isReadable();
 
 	/**
 	 * Open an {@link InputStream} for the underlying resource.
-	 *
 	 * @return the input stream for the resource
 	 * @throws IOException if resource does not exist or an I/O error occurs
 	 */
@@ -73,7 +68,6 @@ public interface Resource {
 
 	/**
 	 * Open an {@link OutputStream} for the underlying resource.
-	 *
 	 * @return the output stream for the resource
 	 * @throws IOException if resource does not exist or an I/O error occurs
 	 */
@@ -81,7 +75,6 @@ public interface Resource {
 
 	/**
 	 * Gets a {@link URL} to the underlying resource.
-	 *
 	 * @return the URL to the resource
 	 * @throws IOException if resource does not exist, or {@code URL} cannot be built
 	 */
@@ -89,7 +82,6 @@ public interface Resource {
 
 	/**
 	 * Gets a {@link URI} to the underlying resource.
-	 *
 	 * @return the URI to the resource
 	 * @throws IOException if resource does not exist, or {@code URI} cannot be built
 	 */

@@ -35,7 +35,7 @@ class AbstractCqlScriptTests {
 	@Test
 	void getStatements() {
 		assertThat(new StatementsScript().getStatements())
-				.containsExactly("CREATE TABLE test.roles ( id text PRIMARY KEY )");
+			.containsExactly("CREATE TABLE test.roles ( id text PRIMARY KEY )");
 	}
 
 	private static final class EmptyScript extends AbstractCqlScript {

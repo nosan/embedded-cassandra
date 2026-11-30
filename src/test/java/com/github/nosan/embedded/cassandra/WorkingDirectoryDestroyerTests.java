@@ -56,7 +56,7 @@ class WorkingDirectoryDestroyerTests {
 		Files.createFile(directory.resolve("conf/cassandra.yaml"));
 		Files.createFile(directory.resolve("conf/cassandra-env.sh"));
 		WorkingDirectoryDestroyer.deleteOnly("bin", "tools", "conf/cassandra.yaml")
-				.destroy(directory, CassandraBuilder.DEFAULT_VERSION);
+			.destroy(directory, CassandraBuilder.DEFAULT_VERSION);
 		assertThat(directory).exists();
 		assertThat(directory.resolve("tools")).doesNotExist();
 		assertThat(directory.resolve("bin")).doesNotExist();
@@ -67,9 +67,9 @@ class WorkingDirectoryDestroyerTests {
 
 	@Test
 	void shouldNotDeleteOutOfDirectory(@TempDir Path directory) {
-		assertThatThrownBy(() -> WorkingDirectoryDestroyer.deleteOnly("/ttt")
-				.destroy(directory, CassandraBuilder.DEFAULT_VERSION)).hasMessageContaining(
-				"is outside the directory");
+		assertThatThrownBy(
+				() -> WorkingDirectoryDestroyer.deleteOnly("/ttt").destroy(directory, CassandraBuilder.DEFAULT_VERSION))
+			.hasMessageContaining("is outside the directory");
 
 	}
 

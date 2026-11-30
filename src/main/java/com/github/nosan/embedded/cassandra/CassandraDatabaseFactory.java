@@ -26,8 +26,8 @@ import java.nio.file.Path;
 interface CassandraDatabaseFactory {
 
 	/**
-	 * Creates an instance of {@link CassandraDatabase} using the specified working directory.
-	 *
+	 * Creates an instance of {@link CassandraDatabase} using the specified working
+	 * directory.
 	 * @param workingDirectory the directory where the Cassandra database will operate
 	 * @return a new {@link CassandraDatabase} instance
 	 * @throws Exception if an error occurs during the creation of the database instance

@@ -25,11 +25,16 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Replaces the {@code 0} port in {@code seed_provider} seeds with the actual storage port.
- * <p>Since Cassandra 4.0, seeds have the {@code host:port} format. A seed such as {@code localhost:0} means
- * "this node's storage port", which is resolved from the {@code cassandra.storage_port} system property, the
- * {@code storage_port} config property, or {@code 7000} (in that order). Older versions are left untouched.
- * <p>Must run after {@link RandomPortProcessor}, so that a random storage port is already known.
+ * Replaces the {@code 0} port in {@code seed_provider} seeds with the actual storage
+ * port.
+ * <p>
+ * Since Cassandra 4.0, seeds have the {@code host:port} format. A seed such as
+ * {@code localhost:0} means "this node's storage port", which is resolved from the
+ * {@code cassandra.storage_port} system property, the {@code storage_port} config
+ * property, or {@code 7000} (in that order). Older versions are left untouched.
+ * <p>
+ * Must run after {@link RandomPortProcessor}, so that a random storage port is already
+ * known.
  *
  * @author Dmytro Nosan
  */
@@ -41,7 +46,6 @@ final class SeedPortProcessor implements CassandraConfigurationProcessor {
 
 	/**
 	 * Creates a new {@link SeedPortProcessor}.
-	 *
 	 * @param version the Cassandra version
 	 */
 	SeedPortProcessor(Version version) {
@@ -91,9 +95,10 @@ final class SeedPortProcessor implements CassandraConfigurationProcessor {
 		}
 		String seeds = String.valueOf(((Map<?, ?>) parameter).get("seeds"));
 		Map<Object, Object> resolvedParameter = new LinkedHashMap<>((Map<?, ?>) parameter);
-		resolvedParameter.put("seeds", Arrays.stream(seeds.split(","))
-				.map(seed -> resolveSeed(seed, storagePort))
-				.collect(Collectors.joining(",")));
+		resolvedParameter.put("seeds",
+				Arrays.stream(seeds.split(","))
+					.map(seed -> resolveSeed(seed, storagePort))
+					.collect(Collectors.joining(",")));
 		return resolvedParameter;
 	}
 

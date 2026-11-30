@@ -45,13 +45,16 @@ public final class FileUtils {
 	}
 
 	/**
-	 * Deletes the specified {@link Path}. If the path refers to a directory, it will recursively delete its contents
-	 * before deleting the directory itself.
+	 * Deletes the specified {@link Path}. If the path refers to a directory, it will
+	 * recursively delete its contents before deleting the directory itself.
 	 *
-	 * <p>This method is safe to use even if the specified path does not exist.</p>
-	 *
-	 * @param path the path to delete; if {@code null}, this method will return {@code false}
-	 * @return {@code true} if the path existed and was deleted, or {@code false} if it did not exist
+	 * <p>
+	 * This method is safe to use even if the specified path does not exist.
+	 * </p>
+	 * @param path the path to delete; if {@code null}, this method will return
+	 * {@code false}
+	 * @return {@code true} if the path existed and was deleted, or {@code false} if it
+	 * did not exist
 	 * @throws IOException if an I/O error occurs while deleting the path
 	 */
 	public static boolean delete(Path path) throws IOException {
@@ -84,9 +87,8 @@ public final class FileUtils {
 	}
 
 	/**
-	 * Copies a file or directory to the target location. If the source path refers to a directory, it will be copied
-	 * recursively, including its contents.
-	 *
+	 * Copies a file or directory to the target location. If the source path refers to a
+	 * directory, it will be copied recursively, including its contents.
 	 * @param src the source path
 	 * @param dest the target path
 	 * @param options the options specifying how the copy should be performed
@@ -98,15 +100,17 @@ public final class FileUtils {
 	}
 
 	/**
-	 * Copies a file or directory to the target location with a filtering function. If the source path refers to a
-	 * directory, it will be copied recursively, but only files and directories that pass the filter will be included.
-	 *
+	 * Copies a file or directory to the target location with a filtering function. If the
+	 * source path refers to a directory, it will be copied recursively, but only files
+	 * and directories that pass the filter will be included.
 	 * @param src the source path
 	 * @param dest the destination path
-	 * @param filter a predicate used to determine whether a file or directory should be copied
+	 * @param filter a predicate used to determine whether a file or directory should be
+	 * copied
 	 * @param options the options specifying how the copy should be performed
 	 * @throws IOException if an I/O error occurs during the copy
-	 * @throws NullPointerException if the source path, destination path, or options array is {@code null}
+	 * @throws NullPointerException if the source path, destination path, or options array
+	 * is {@code null}
 	 */
 	public static void copy(Path src, Path dest, BiPredicate<? super Path, ? super BasicFileAttributes> filter,
 			CopyOption... options) throws IOException {
@@ -139,10 +143,11 @@ public final class FileUtils {
 	/**
 	 * Computes the checksum of the specified file using the given algorithm.
 	 *
-	 * <p>This method reads the file's content and computes the hash using the provided
-	 * algorithm (e.g., {@code MD5}, {@code SHA-1}, {@code SHA-256}). The result is returned as a lowercase hexadecimal
-	 * string.</p>
-	 *
+	 * <p>
+	 * This method reads the file's content and computes the hash using the provided
+	 * algorithm (e.g., {@code MD5}, {@code SHA-1}, {@code SHA-256}). The result is
+	 * returned as a lowercase hexadecimal string.
+	 * </p>
 	 * @param file the file for which the checksum is computed
 	 * @param algorithm the name of the algorithm to use for the hash computation
 	 * @return the computed checksum as a lowercase hexadecimal string

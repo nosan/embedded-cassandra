@@ -30,7 +30,6 @@ public class StringCqlScript extends AbstractCqlScript {
 
 	/**
 	 * Constructs a new {@link StringCqlScript} using the given CQL script.
-	 *
 	 * @param script the CQL script as a string (must not be {@code null})
 	 * @throws NullPointerException if {@code script} is {@code null}
 	 */
@@ -41,7 +40,6 @@ public class StringCqlScript extends AbstractCqlScript {
 
 	/**
 	 * Retrieves the raw CQL script as a string.
-	 *
 	 * @return the raw CQL script as a string
 	 */
 	@Override

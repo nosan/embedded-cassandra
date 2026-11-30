@@ -52,16 +52,15 @@ class HttpHeadersTests {
 
 	@Test
 	void values() {
-		assertThat(getHeaders().values())
-				.contains(Arrays.asList("application/xml", "application/yaml"),
-						Collections.singletonList("application/json"));
+		assertThat(getHeaders().values()).contains(Arrays.asList("application/xml", "application/yaml"),
+				Collections.singletonList("application/json"));
 	}
 
 	@Test
 	void entrySet() {
-		assertThat(getHeaders().entrySet())
-				.contains(entry("Content-Type", Arrays.asList("application/xml", "application/yaml")),
-						entry("Accept", Collections.singletonList("application/json")));
+		assertThat(getHeaders().entrySet()).contains(
+				entry("Content-Type", Arrays.asList("application/xml", "application/yaml")),
+				entry("Accept", Collections.singletonList("application/json")));
 	}
 
 	@Test
@@ -174,8 +173,8 @@ class HttpHeadersTests {
 
 	@Test
 	void testString() {
-		assertThat(getHeaders().toString()).contains("Content-Type",
-				"Accept", "application/xml", "application/yaml", "application/json");
+		assertThat(getHeaders().toString()).contains("Content-Type", "Accept", "application/xml", "application/yaml",
+				"application/json");
 	}
 
 	private HttpHeaders getHeaders() {

@@ -26,8 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests for {@link StartupMonitor}, {@link StartupCompleteListener}, {@link ErrorOutputCollector} and
- * {@link RecentOutputCollector}.
+ * Tests for {@link StartupMonitor}, {@link StartupCompleteListener},
+ * {@link ErrorOutputCollector} and {@link RecentOutputCollector}.
  *
  * @author Dmytro Nosan
  */

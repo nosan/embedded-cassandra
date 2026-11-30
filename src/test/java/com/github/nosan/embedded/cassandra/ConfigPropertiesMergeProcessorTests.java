@@ -42,10 +42,11 @@ class ConfigPropertiesMergeProcessorTests {
 		CassandraConfiguration configuration = new CassandraConfiguration(yaml, Collections.emptyMap());
 
 		CassandraConfiguration result = new ConfigPropertiesMergeProcessor(
-				Map.of("client_encryption_options.enabled", true), new ConfigValueConverter()).process(configuration);
+				Map.of("client_encryption_options.enabled", true), new ConfigValueConverter())
+			.process(configuration);
 
 		assertThat(result.getConfigProperties().get("client_encryption_options"))
-				.isEqualTo(Map.of("enabled", true, "optional", true));
+			.isEqualTo(Map.of("enabled", true, "optional", true));
 		assertThat(options).containsEntry("enabled", false);
 		assertThat(configuration.getConfigProperties().get("client_encryption_options")).isSameAs(options);
 	}
@@ -55,7 +56,8 @@ class ConfigPropertiesMergeProcessorTests {
 		CassandraConfiguration configuration = new CassandraConfiguration(Collections.emptyMap(),
 				Collections.emptyMap());
 		CassandraConfiguration result = new ConfigPropertiesMergeProcessor(Map.of("a.b.c", 1),
-				new ConfigValueConverter()).process(configuration);
+				new ConfigValueConverter())
+			.process(configuration);
 		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("b", Map.of("c", 1))));
 		assertThat(configuration.getConfigProperties()).isEmpty();
 	}
@@ -65,7 +67,8 @@ class ConfigPropertiesMergeProcessorTests {
 		CassandraConfiguration configuration = new CassandraConfiguration(Collections.emptyMap(),
 				Collections.emptyMap());
 		CassandraConfiguration result = new ConfigPropertiesMergeProcessor(Map.of("a.b\\.c", 1),
-				new ConfigValueConverter()).process(configuration);
+				new ConfigValueConverter())
+			.process(configuration);
 		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("b.c", 1)));
 	}
 

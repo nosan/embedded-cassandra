@@ -37,7 +37,6 @@ final class ErrorOutputCollector implements Consumer<String> {
 
 	/**
 	 * Gets the collected lines.
-	 *
 	 * @return a snapshot of the collected lines
 	 */
 	List<String> getLines() {

@@ -27,12 +27,14 @@ import java.util.Set;
 import com.github.nosan.embedded.cassandra.commons.StringUtils;
 
 /**
- * A {@link CassandraBuilderConfigurator} that configures the {@code seed_provider} property to use
- * {@code org.apache.cassandra.locator.SimpleSeedProvider} with the given seeds.
- * <p>Seeds are the nodes a Cassandra node contacts first to join the cluster. Since Cassandra 4.0, a seed may include
- * the storage port ({@code host:port}); a port of {@code 0} is replaced with the node's actual storage port, which
- * makes it work with random ports:
- * <pre>{@code
+ * A {@link CassandraBuilderConfigurator} that configures the {@code seed_provider}
+ * property to use {@code org.apache.cassandra.locator.SimpleSeedProvider} with the given
+ * seeds.
+ * <p>
+ * Seeds are the nodes a Cassandra node contacts first to join the cluster. Since
+ * Cassandra 4.0, a seed may include the storage port ({@code host:port}); a port of
+ * {@code 0} is replaced with the node's actual storage port, which makes it work with
+ * random ports: <pre>{@code
  * new CassandraBuilder()
  *         .addSystemProperty("cassandra.storage_port", 0)
  *         .configure(new SimpleSeedProviderConfigurator().addSeed("localhost", 0))
@@ -50,7 +52,6 @@ public final class SimpleSeedProviderConfigurator implements CassandraBuilderCon
 
 	/**
 	 * Creates a {@link SimpleSeedProviderConfigurator} with the provided seeds.
-	 *
 	 * @param addresses the seeds, e.g. {@code localhost} or {@code localhost:7000}
 	 */
 	public SimpleSeedProviderConfigurator(String... addresses) {
@@ -60,7 +61,6 @@ public final class SimpleSeedProviderConfigurator implements CassandraBuilderCon
 
 	/**
 	 * Sets the seeds, replacing any previously configured seeds.
-	 *
 	 * @param addresses the seeds, e.g. {@code localhost} or {@code localhost:7000}
 	 * @return this configurator
 	 */
@@ -73,7 +73,6 @@ public final class SimpleSeedProviderConfigurator implements CassandraBuilderCon
 
 	/**
 	 * Adds the seeds.
-	 *
 	 * @param addresses the seeds to add, e.g. {@code localhost} or {@code localhost:7000}
 	 * @return this configurator
 	 */
@@ -85,7 +84,6 @@ public final class SimpleSeedProviderConfigurator implements CassandraBuilderCon
 
 	/**
 	 * Adds a seed with a port. IPv6 addresses are enclosed in brackets automatically.
-	 *
 	 * @param address the host name or IP address
 	 * @param port the storage port, or {@code 0} to use the node's own storage port
 	 * @return this configurator

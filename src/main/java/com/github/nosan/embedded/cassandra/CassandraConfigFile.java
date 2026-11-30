@@ -36,8 +36,8 @@ import com.github.nosan.embedded.cassandra.commons.Resource;
 import com.github.nosan.embedded.cassandra.commons.UrlResource;
 
 /**
- * A Cassandra configuration file ({@code cassandra.yaml}) that can be read, and written out with different properties.
- * The source file itself is never modified.
+ * A Cassandra configuration file ({@code cassandra.yaml}) that can be read, and written
+ * out with different properties. The source file itself is never modified.
  *
  * @author Dmytro Nosan
  */
@@ -46,11 +46,12 @@ final class CassandraConfigFile {
 	private final Resource resource;
 
 	/**
-	 * Creates a new {@link CassandraConfigFile} from the value of the {@code cassandra.config} system property.
-	 * <p>The location can be a {@link Resource}, {@link Path}, {@link File}, {@link URL}, {@link URI} or any object
-	 * whose {@code toString()} is a valid URL. If it is {@code null}, {@code conf/cassandra.yaml} inside the working
-	 * directory is used.
-	 *
+	 * Creates a new {@link CassandraConfigFile} from the value of the
+	 * {@code cassandra.config} system property.
+	 * <p>
+	 * The location can be a {@link Resource}, {@link Path}, {@link File}, {@link URL},
+	 * {@link URI} or any object whose {@code toString()} is a valid URL. If it is
+	 * {@code null}, {@code conf/cassandra.yaml} inside the working directory is used.
 	 * @param workingDirectory the working directory
 	 * @param location the configuration file location, may be {@code null}
 	 * @throws MalformedURLException if the location cannot be converted to a URL
@@ -61,7 +62,6 @@ final class CassandraConfigFile {
 
 	/**
 	 * Reads the properties of this configuration file.
-	 *
 	 * @return the properties, never {@code null} (empty if the file is empty)
 	 * @throws IOException if the file cannot be read
 	 */
@@ -74,9 +74,9 @@ final class CassandraConfigFile {
 	}
 
 	/**
-	 * Writes the given properties as YAML to a new file in the given directory. The new file name ends with the name of
-	 * this configuration file, e.g. {@code 123456-cassandra.yaml}.
-	 *
+	 * Writes the given properties as YAML to a new file in the given directory. The new
+	 * file name ends with the name of this configuration file, e.g.
+	 * {@code 123456-cassandra.yaml}.
 	 * @param directory the directory to create the file in
 	 * @param properties the properties to write
 	 * @return the created file

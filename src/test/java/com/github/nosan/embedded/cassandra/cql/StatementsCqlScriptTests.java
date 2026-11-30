@@ -38,8 +38,9 @@ class StatementsCqlScriptTests {
 		assertThat(this.script.equals(this.script)).isTrue();
 		assertThat(this.script.equals(null)).isFalse();
 		assertThat(this.script.equals("CREATE TABLE test.roles ( id text PRIMARY KEY )")).isFalse();
-		assertThat(this.script.equals(
-				new StatementsCqlScript(List.of("CREATE TABLE test.users ( id text PRIMARY KEY )")))).isTrue();
+		assertThat(
+				this.script.equals(new StatementsCqlScript(List.of("CREATE TABLE test.users ( id text PRIMARY KEY )"))))
+			.isTrue();
 	}
 
 	@Test

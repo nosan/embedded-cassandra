@@ -57,8 +57,8 @@ class DefaultSettings implements Settings {
 
 	private final Map<String, Object> configProperties;
 
-	DefaultSettings(String name, Version version, InetAddress address, boolean nativeTransportEnabled,
-			Integer port, Integer sslPort, Path configurationFile, Path workingDirectory, Set<String> jvmOptions,
+	DefaultSettings(String name, Version version, InetAddress address, boolean nativeTransportEnabled, Integer port,
+			Integer sslPort, Path configurationFile, Path workingDirectory, Set<String> jvmOptions,
 			Map<String, String> systemProperties, Map<String, String> environmentVariables,
 			Map<String, Object> configProperties) {
 		this.name = name;

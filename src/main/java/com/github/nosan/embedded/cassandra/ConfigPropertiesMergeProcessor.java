@@ -22,16 +22,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Merges user config properties (as set via {@link CassandraBuilder#addConfigProperty(String, Object)}) into the
- * properties loaded from {@code cassandra.yaml}.
+ * Merges user config properties (as set via
+ * {@link CassandraBuilder#addConfigProperty(String, Object)}) into the properties loaded
+ * from {@code cassandra.yaml}.
  * <p>
- * A property name may use dot notation to address nested properties, e.g. {@code client_encryption_options.enabled}
- * updates the {@code enabled} key inside the {@code client_encryption_options} map. Missing intermediate maps are
- * created. A period that is part of a key can be escaped with a backslash ({@code a\.b}), and a literal backslash
- * preceding a period can be escaped with another backslash ({@code a\\.b}).
+ * A property name may use dot notation to address nested properties, e.g.
+ * {@code client_encryption_options.enabled} updates the {@code enabled} key inside the
+ * {@code client_encryption_options} map. Missing intermediate maps are created. A period
+ * that is part of a key can be escaped with a backslash ({@code a\.b}), and a literal
+ * backslash preceding a period can be escaped with another backslash ({@code a\\.b}).
  * <p>
- * When both the existing value and the new value are maps, they are merged recursively; otherwise, the existing value
- * is replaced. The original properties are never modified: maps along the property path are copied.
+ * When both the existing value and the new value are maps, they are merged recursively;
+ * otherwise, the existing value is replaced. The original properties are never modified:
+ * maps along the property path are copied.
  *
  * @author Dmytro Nosan
  */
@@ -43,7 +46,6 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 
 	/**
 	 * Creates a new {@link ConfigPropertiesMergeProcessor}.
-	 *
 	 * @param properties the properties to merge
 	 * @param converter the converter applied to property values
 	 */
@@ -64,7 +66,6 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 
 	/**
 	 * Returns a copy of {@code target} with the given property set.
-	 *
 	 * @param target the properties to start from (not modified)
 	 * @param fullName the full property name, used in error messages
 	 * @param parentName the name of the parent property, used in error messages
@@ -81,14 +82,14 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 		Map<String, Object> result = new LinkedHashMap<>(target);
 		if (propertyName.hasNested()) {
 			if (key.isEmpty()) {
-				throw new IllegalArgumentException(String.format("Config property: '%s' is invalid",
-						key + "." + propertyName.getNested()));
+				throw new IllegalArgumentException(
+						String.format("Config property: '%s' is invalid", key + "." + propertyName.getNested()));
 			}
 			if (existing != null && !(existing instanceof Map)) {
-				throw new IllegalArgumentException(String.format("Config property: '%s: %s'"
-								+ " cannot be set. Property: '%s.%s' has a type: '%s'"
-								+ " and it cannot have nested properties.", fullName, value, parentName, key,
-						existing.getClass().getCanonicalName()));
+				throw new IllegalArgumentException(String.format(
+						"Config property: '%s: %s'" + " cannot be set. Property: '%s.%s' has a type: '%s'"
+								+ " and it cannot have nested properties.",
+						fullName, value, parentName, key, existing.getClass().getCanonicalName()));
 			}
 			Map<String, Object> parent = (existing != null) ? (Map<String, Object>) existing : Collections.emptyMap();
 			result.put(key, withProperty(parent, fullName, key, propertyName.getNested(), value));
@@ -112,7 +113,8 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 	}
 
 	/**
-	 * A property name split at the first unescaped period into a key and an optional nested name.
+	 * A property name split at the first unescaped period into a key and an optional
+	 * nested name.
 	 */
 	private static final class PropertyName {
 
@@ -123,7 +125,8 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 		PropertyName(String name) {
 			String unescaped = name;
 			int index = -1;
-			// find the first unescaped '.', unescaping the backslashes in front of every '.' visited along the way
+			// find the first unescaped '.', unescaping the backslashes in front of every
+			// '.' visited along the way
 			while ((index = unescaped.indexOf('.', index + 1)) != -1) {
 				int backslashes = countPrecedingBackslashes(unescaped, index);
 				String prefix = unescaped.substring(index - backslashes, index).replace("\\\\", "\\");
@@ -132,7 +135,8 @@ final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProc
 				if (backslashes % 2 == 0) {
 					break;
 				}
-				// odd number of backslashes: the '.' is escaped; drop the escaping backslash and keep looking
+				// odd number of backslashes: the '.' is escaped; drop the escaping
+				// backslash and keep looking
 				unescaped = unescaped.substring(0, index - 1) + unescaped.substring(index);
 				index--;
 			}

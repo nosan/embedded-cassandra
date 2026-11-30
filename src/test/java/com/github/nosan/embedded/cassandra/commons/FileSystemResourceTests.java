@@ -96,8 +96,7 @@ class FileSystemResourceTests {
 			StreamUtils.copy(new ByteArrayInputStream(s.getBytes()), outputStream);
 		}
 		try (InputStream inputStream = this.resource.getInputStream()) {
-			assertThat(StreamUtils.toString(inputStream, Charset.defaultCharset()))
-					.isEqualTo(s);
+			assertThat(StreamUtils.toString(inputStream, Charset.defaultCharset())).isEqualTo(s);
 		}
 	}
 

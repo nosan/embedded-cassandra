@@ -39,7 +39,6 @@ final class StartupCompleteListener implements Consumer<String> {
 
 	/**
 	 * Whether Cassandra has reported that startup is complete.
-	 *
 	 * @return {@code true} if startup is complete
 	 */
 	boolean isComplete() {

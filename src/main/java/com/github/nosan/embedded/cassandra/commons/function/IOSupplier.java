@@ -23,8 +23,10 @@ import java.util.function.Supplier;
 /**
  * Represents a supplier that may throw an {@link IOException}.
  *
- * <p>This is a functional interface that can be used as a safety wrapper
- * for operations that supply values and may trigger I/O exceptions.</p>
+ * <p>
+ * This is a functional interface that can be used as a safety wrapper for operations that
+ * supply values and may trigger I/O exceptions.
+ * </p>
  *
  * @param <T> the type of the supplied value
  * @author Dmytro Nosan
@@ -37,9 +39,11 @@ public interface IOSupplier<T> {
 	/**
 	 * Wraps the given {@link Supplier} into an {@link IOSupplier}.
 	 *
-	 * <p>This method adapts a standard Java {@link Supplier} into an {@link IOSupplier}.
-	 * The original {@link Supplier}'s {@link Supplier#get()} method is used as the implementation.</p>
-	 *
+	 * <p>
+	 * This method adapts a standard Java {@link Supplier} into an {@link IOSupplier}. The
+	 * original {@link Supplier}'s {@link Supplier#get()} method is used as the
+	 * implementation.
+	 * </p>
 	 * @param supplier The original supplier to be wrapped
 	 * @param <T> The type of the supplied value
 	 * @return A new {@link IOSupplier} wrapping the provided supplier
@@ -52,7 +56,6 @@ public interface IOSupplier<T> {
 
 	/**
 	 * Supplies a value, potentially throwing an {@link IOException}.
-	 *
 	 * @return The supplied value
 	 * @throws IOException If an I/O error occurs
 	 */

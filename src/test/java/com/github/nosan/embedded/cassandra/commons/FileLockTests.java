@@ -196,9 +196,8 @@ class FileLockTests {
 	}
 
 	private static void writeToFile(Path file, Object value) throws IOException {
-		try (PrintWriter writer = new PrintWriter(
-				Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.WRITE,
-						StandardOpenOption.CREATE))) {
+		try (PrintWriter writer = new PrintWriter(Files.newBufferedWriter(file, StandardCharsets.UTF_8,
+				StandardOpenOption.WRITE, StandardOpenOption.CREATE))) {
 			writer.print(value);
 		}
 	}
@@ -206,8 +205,10 @@ class FileLockTests {
 	private static String readFromProcesses(List<Process> processes) {
 		StringBuilder builder = new StringBuilder();
 		for (Process process : processes) {
-			builder.append(process).append(String.format("%n")).append(readAll(process.getInputStream())).append(
-					String.format("%n%n%n"));
+			builder.append(process)
+				.append(String.format("%n"))
+				.append(readAll(process.getInputStream()))
+				.append(String.format("%n%n%n"));
 		}
 		return builder.toString();
 	}

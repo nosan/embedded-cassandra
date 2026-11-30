@@ -90,18 +90,16 @@ class ClassPathResourceTests {
 	void testEquals() throws MalformedURLException {
 		assertThat(this.resource.equals(this.resource)).isTrue();
 		assertThat(this.resource.equals(new ClassPathResource(this.resource.getPath()))).isTrue();
-		assertThat(this.resource.equals(new ClassPathResource(this.resource.getPath(),
-				new ClassLoader() {
+		assertThat(this.resource.equals(new ClassPathResource(this.resource.getPath(), new ClassLoader() {
 
-				}))).isFalse();
+		}))).isFalse();
 		assertThat(this.resource.equals(new UrlResource(new URL("http://localhost:8080")))).isFalse();
 		assertThat(this.resource.equals(null)).isFalse();
 	}
 
 	@Test
 	void nameContainsDirectoryFileName() {
-		assertThat(new ClassPathResource("/api/text.txt").getFileName())
-				.hasValue("text.txt");
+		assertThat(new ClassPathResource("/api/text.txt").getFileName()).hasValue("text.txt");
 	}
 
 	@Test

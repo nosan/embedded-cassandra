@@ -88,7 +88,8 @@ class DefaultCassandraTests {
 
 	@Test
 	void startupDetectedFromLinesReadBeforeLaterConsumersAttach(@TempDir Path workingDirectory) {
-		// FakeOutput delivers the startup lines only to the first consumer, as a running reader thread would
+		// FakeOutput delivers the startup lines only to the first consumer, as a running
+		// reader thread would
 		FakeDatabase database = new FakeDatabase(workingDirectory);
 		Cassandra cassandra = createCassandra(workingDirectory, database);
 		cassandra.start();
@@ -110,9 +111,8 @@ class DefaultCassandraTests {
 
 	private static Cassandra createCassandra(Path workingDirectory, CassandraDatabase... databases) {
 		Iterator<CassandraDatabase> iterator = Arrays.asList(databases).iterator();
-		return new DefaultCassandra("test", Version.parse("5.0.9"), workingDirectory, false,
-				(directory, version) -> {
-				}, WorkingDirectoryDestroyer.doNothing(), Duration.ofSeconds(10), Collections.emptySet(),
+		return new DefaultCassandra("test", Version.parse("5.0.9"), workingDirectory, false, (directory, version) -> {
+		}, WorkingDirectoryDestroyer.doNothing(), Duration.ofSeconds(10), Collections.emptySet(),
 				directory -> iterator.next(), LoggerFactory.getLogger(DefaultCassandraTests.class));
 	}
 
@@ -142,7 +142,8 @@ class DefaultCassandraTests {
 
 		@Override
 		public void stop() {
-			// the exit future is intentionally not completed here: in reality it completes asynchronously
+			// the exit future is intentionally not completed here: in reality it
+			// completes asynchronously
 			this.alive = false;
 			this.stopped = true;
 		}
@@ -210,8 +211,8 @@ class DefaultCassandraTests {
 	}
 
 	/**
-	 * Like a real process stream, lines are read once: they are delivered only to the consumer that is attached first,
-	 * and later consumers miss them.
+	 * Like a real process stream, lines are read once: they are delivered only to the
+	 * consumer that is attached first, and later consumers miss them.
 	 */
 	private static final class FakeOutput implements ProcessWrapper.Output {
 

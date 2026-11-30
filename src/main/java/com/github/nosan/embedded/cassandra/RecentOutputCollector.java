@@ -35,7 +35,6 @@ final class RecentOutputCollector implements Consumer<String> {
 
 	/**
 	 * Creates a new {@link RecentOutputCollector}.
-	 *
 	 * @param capacity the maximum number of lines to keep
 	 */
 	RecentOutputCollector(int capacity) {
@@ -52,7 +51,6 @@ final class RecentOutputCollector implements Consumer<String> {
 
 	/**
 	 * Gets the most recent lines, oldest first.
-	 *
 	 * @return a snapshot of the recent lines
 	 */
 	synchronized List<String> getLines() {

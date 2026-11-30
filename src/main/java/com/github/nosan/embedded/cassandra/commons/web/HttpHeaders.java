@@ -47,7 +47,6 @@ public class HttpHeaders implements Map<String, List<String>> {
 
 	/**
 	 * Creates an {@link HttpHeaders} instance with the specified header values.
-	 *
 	 * @param headers The initial header values
 	 */
 	protected HttpHeaders(HeaderValues headers) {
@@ -56,7 +55,6 @@ public class HttpHeaders implements Map<String, List<String>> {
 
 	/**
 	 * Creates a read-only view of the specified HTTP headers.
-	 *
 	 * @param headers The headers to create a read-only view for
 	 * @return A read-only {@link HttpHeaders} instance
 	 */
@@ -72,7 +70,6 @@ public class HttpHeaders implements Map<String, List<String>> {
 
 	/**
 	 * Creates an {@link HttpHeaders} instance by copying the provided headers.
-	 *
 	 * @param headers The headers to copy
 	 * @return A new {@link HttpHeaders} instance
 	 * @throws NullPointerException If {@code headers} is {@code null}
@@ -122,9 +119,9 @@ public class HttpHeaders implements Map<String, List<String>> {
 
 	/**
 	 * Retrieves the first value associated with the given header name.
-	 *
 	 * @param name The header name
-	 * @return An {@link Optional} containing the first header value, or {@link Optional#empty()} if no value exists
+	 * @return An {@link Optional} containing the first header value, or
+	 * {@link Optional#empty()} if no value exists
 	 */
 	public Optional<String> getFirst(String name) {
 		return getOrDefault(name, Collections.emptyList()).stream().findFirst();
@@ -136,9 +133,8 @@ public class HttpHeaders implements Map<String, List<String>> {
 	}
 
 	/**
-	 * Adds a value to the list of values for the specified header name. If the header does not already exist, it will
-	 * be created.
-	 *
+	 * Adds a value to the list of values for the specified header name. If the header
+	 * does not already exist, it will be created.
 	 * @param name The header name
 	 * @param value The header value to add
 	 */
@@ -147,8 +143,8 @@ public class HttpHeaders implements Map<String, List<String>> {
 	}
 
 	/**
-	 * Sets a single value for the specified header name. This replaces any existing values for the header.
-	 *
+	 * Sets a single value for the specified header name. This replaces any existing
+	 * values for the header.
 	 * @param name The header name
 	 * @param value The header value to set
 	 */
@@ -209,13 +205,15 @@ public class HttpHeaders implements Map<String, List<String>> {
 	/**
 	 * A case-insensitive map for storing HTTP header names and values.
 	 *
-	 * <p>This implementation ensures that header names are treated as case-insensitive,
-	 * following the HTTP specification.</p>
+	 * <p>
+	 * This implementation ensures that header names are treated as case-insensitive,
+	 * following the HTTP specification.
+	 * </p>
 	 */
 	protected static final class HeaderValues extends TreeMap<String, List<String>> {
 
 		private static final Comparator<String> CASE_INSENSITIVE_COMPARATOR = Comparator
-				.comparing(name -> name.toLowerCase(Locale.ENGLISH));
+			.comparing(name -> name.toLowerCase(Locale.ENGLISH));
 
 		/**
 		 * Creates a new instance with a case-insensitive comparator.

@@ -26,9 +26,12 @@ import com.github.nosan.embedded.cassandra.commons.Resource;
 import com.github.nosan.embedded.cassandra.commons.StreamUtils;
 
 /**
- * An implementation of {@link CqlScript} that reads CQL statements from a {@link Resource}.
+ * An implementation of {@link CqlScript} that reads CQL statements from a
+ * {@link Resource}.
  *
- * <p><b>Example Usage:</b></p>
+ * <p>
+ * <b>Example Usage:</b>
+ * </p>
  * <pre>{@code
  * ResourceCqlScript script = new ResourceCqlScript(new ClassPathResource("schema.cql"), Charset.defaultCharset());
  * List<String> statements = script.getStatements();
@@ -45,8 +48,8 @@ public class ResourceCqlScript extends AbstractCqlScript {
 	private final Charset charset;
 
 	/**
-	 * Creates a new {@link ResourceCqlScript} with the given {@link Resource} and the default platform charset.
-	 *
+	 * Creates a new {@link ResourceCqlScript} with the given {@link Resource} and the
+	 * default platform charset.
 	 * @param resource the resource containing CQL statements (must not be {@code null})
 	 * @throws NullPointerException if {@code resource} is {@code null}
 	 */
@@ -55,10 +58,11 @@ public class ResourceCqlScript extends AbstractCqlScript {
 	}
 
 	/**
-	 * Creates a new {@link ResourceCqlScript} with the given {@link Resource} and a specified {@link Charset}.
-	 *
+	 * Creates a new {@link ResourceCqlScript} with the given {@link Resource} and a
+	 * specified {@link Charset}.
 	 * @param resource the resource containing CQL statements (must not be {@code null})
-	 * @param charset the character encoding to use when reading the resource (must not be {@code null})
+	 * @param charset the character encoding to use when reading the resource (must not be
+	 * {@code null})
 	 * @throws NullPointerException if {@code resource} or {@code charset} is {@code null}
 	 */
 	public ResourceCqlScript(Resource resource, Charset charset) {
@@ -71,11 +75,14 @@ public class ResourceCqlScript extends AbstractCqlScript {
 	/**
 	 * Reads and returns the entire content of the resource as a single CQL script.
 	 *
-	 * <p>The resource's input stream is converted to a string using the specified character encoding,
-	 * and any {@link IOException} encountered will be wrapped in an {@link UncheckedIOException}.</p>
-	 *
+	 * <p>
+	 * The resource's input stream is converted to a string using the specified character
+	 * encoding, and any {@link IOException} encountered will be wrapped in an
+	 * {@link UncheckedIOException}.
+	 * </p>
 	 * @return the content of the resource as a string
-	 * @throws UncheckedIOException if the resource cannot be read or a stream cannot be opened
+	 * @throws UncheckedIOException if the resource cannot be read or a stream cannot be
+	 * opened
 	 */
 	@Override
 	protected String getScript() {

@@ -43,14 +43,14 @@ class ReadOnlyHttpHeadersTests {
 	void add() {
 		HttpHeaders httpHeaders = HttpHeaders.readOnly(new LinkedHashMap<>());
 		assertThatThrownBy(() -> httpHeaders.add("Content-Type", "application/xml"))
-				.isInstanceOf(UnsupportedOperationException.class);
+			.isInstanceOf(UnsupportedOperationException.class);
 	}
 
 	@Test
 	void set() {
 		HttpHeaders httpHeaders = HttpHeaders.readOnly(new LinkedHashMap<>());
 		assertThatThrownBy(() -> httpHeaders.set("Content-Type", "application/xml"))
-				.isInstanceOf(UnsupportedOperationException.class);
+			.isInstanceOf(UnsupportedOperationException.class);
 	}
 
 	@Test
@@ -71,9 +71,8 @@ class ReadOnlyHttpHeadersTests {
 
 	@Test
 	void entrySet() {
-		assertThat(getHeaders().entrySet())
-				.contains(entry("Accept", Collections.singletonList("application/json")),
-						entry("Content-Type", Arrays.asList("application/yaml", "application/xml")));
+		assertThat(getHeaders().entrySet()).contains(entry("Accept", Collections.singletonList("application/json")),
+				entry("Content-Type", Arrays.asList("application/yaml", "application/xml")));
 	}
 
 	@Test
@@ -115,7 +114,7 @@ class ReadOnlyHttpHeadersTests {
 	void put() {
 		HttpHeaders httpHeaders = getHeaders();
 		assertThatThrownBy(() -> httpHeaders.put("Content-Type", Collections.singletonList("q")))
-				.isInstanceOf(UnsupportedOperationException.class);
+			.isInstanceOf(UnsupportedOperationException.class);
 
 	}
 
@@ -130,20 +129,19 @@ class ReadOnlyHttpHeadersTests {
 	void putAll() {
 		HttpHeaders httpHeaders = getHeaders();
 		assertThatThrownBy(() -> httpHeaders.putAll(new LinkedHashMap<>()))
-				.isInstanceOf(UnsupportedOperationException.class);
+			.isInstanceOf(UnsupportedOperationException.class);
 	}
 
 	@Test
 	void clear() {
 		HttpHeaders httpHeaders = getHeaders();
-		assertThatThrownBy(httpHeaders::clear)
-				.isInstanceOf(UnsupportedOperationException.class);
+		assertThatThrownBy(httpHeaders::clear).isInstanceOf(UnsupportedOperationException.class);
 	}
 
 	@Test
 	void testString() {
-		assertThat(getHeaders().toString()).contains("Content-Type",
-				"Accept", "application/xml", "application/yaml", "application/json");
+		assertThat(getHeaders().toString()).contains("Content-Type", "Accept", "application/xml", "application/yaml",
+				"application/json");
 	}
 
 	private HttpHeaders getHeaders() {

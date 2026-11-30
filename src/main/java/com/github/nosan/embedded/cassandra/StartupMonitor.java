@@ -19,10 +19,13 @@ package com.github.nosan.embedded.cassandra;
 import java.util.List;
 
 /**
- * Watches Cassandra's output while it starts and tells when it is ready, failed, and what went wrong.
- * <p>{@code StartupMonitor} does not attach itself to the process: the caller passes every line via
- * {@link #onStdOut(String)} and {@link #onStdErr(String)}, ideally from a single consumer per stream that is attached
- * before the output is read, so that no line is missed. After {@link #close()}, further lines are ignored.
+ * Watches Cassandra's output while it starts and tells when it is ready, failed, and what
+ * went wrong.
+ * <p>
+ * {@code StartupMonitor} does not attach itself to the process: the caller passes every
+ * line via {@link #onStdOut(String)} and {@link #onStdErr(String)}, ideally from a single
+ * consumer per stream that is attached before the output is read, so that no line is
+ * missed. After {@link #close()}, further lines are ignored.
  *
  * @author Dmytro Nosan
  */
@@ -42,7 +45,6 @@ final class StartupMonitor implements AutoCloseable {
 
 	/**
 	 * Creates a new {@link StartupMonitor} for the given database.
-	 *
 	 * @param database the database being started
 	 */
 	StartupMonitor(CassandraDatabase database) {
@@ -53,7 +55,6 @@ final class StartupMonitor implements AutoCloseable {
 
 	/**
 	 * Handles a line of the standard output.
-	 *
 	 * @param line the line
 	 */
 	void onStdOut(String line) {
@@ -66,7 +67,6 @@ final class StartupMonitor implements AutoCloseable {
 
 	/**
 	 * Handles a line of the standard error.
-	 *
 	 * @param line the line
 	 */
 	void onStdErr(String line) {
@@ -77,8 +77,8 @@ final class StartupMonitor implements AutoCloseable {
 	}
 
 	/**
-	 * Whether Cassandra is ready: startup is complete and the native transport is started or disabled.
-	 *
+	 * Whether Cassandra is ready: startup is complete and the native transport is started
+	 * or disabled.
 	 * @return {@code true} if Cassandra is ready
 	 */
 	boolean isComplete() {
@@ -87,7 +87,6 @@ final class StartupMonitor implements AutoCloseable {
 
 	/**
 	 * Whether the startup has failed (e.g. the native transport could not bind its port).
-	 *
 	 * @return {@code true} if failed
 	 */
 	boolean isFailed() {
@@ -96,7 +95,6 @@ final class StartupMonitor implements AutoCloseable {
 
 	/**
 	 * Gets a snapshot of the native transport state.
-	 *
 	 * @return the native transport state
 	 */
 	NativeTransport getNativeTransport() {
@@ -107,7 +105,6 @@ final class StartupMonitor implements AutoCloseable {
 
 	/**
 	 * Gets the lines written to the standard error.
-	 *
 	 * @return the error lines
 	 */
 	List<String> getErrors() {
@@ -116,7 +113,6 @@ final class StartupMonitor implements AutoCloseable {
 
 	/**
 	 * Gets the most recent lines written to the standard output.
-	 *
 	 * @return the recent output lines
 	 */
 	List<String> getRecentOutput() {

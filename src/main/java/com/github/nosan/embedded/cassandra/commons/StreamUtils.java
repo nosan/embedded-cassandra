@@ -38,15 +38,20 @@ public final class StreamUtils {
 	}
 
 	/**
-	 * Converts the contents of an {@link InputStream} to a {@link String} using the specified {@link Charset}.
+	 * Converts the contents of an {@link InputStream} to a {@link String} using the
+	 * specified {@link Charset}.
 	 *
-	 * <p><b>Note:</b> The provided {@link InputStream} is closed by this method once it has been read.</p>
-	 *
+	 * <p>
+	 * <b>Note:</b> The provided {@link InputStream} is closed by this method once it has
+	 * been read.
+	 * </p>
 	 * @param inputStream the {@link InputStream} to read from
 	 * @param charset the character encoding to use
-	 * @return the decoded {@link String} representation of the {@link InputStream}'s contents
+	 * @return the decoded {@link String} representation of the {@link InputStream}'s
+	 * contents
 	 * @throws IOException if an I/O error occurs while reading the {@link InputStream}
-	 * @throws NullPointerException if {@code inputStream} or {@code charset} is {@code null}
+	 * @throws NullPointerException if {@code inputStream} or {@code charset} is
+	 * {@code null}
 	 */
 	public static String toString(InputStream inputStream, Charset charset) throws IOException {
 		Objects.requireNonNull(inputStream, "InputStream must not be null");
@@ -65,9 +70,11 @@ public final class StreamUtils {
 	/**
 	 * Reads the entire contents of an {@link InputStream} into a byte array.
 	 *
-	 * <p><b>Note:</b> The provided {@link InputStream} will <strong>not</strong> be closed by this method. It is the
-	 * caller's responsibility to close the stream once processing is complete.</p>
-	 *
+	 * <p>
+	 * <b>Note:</b> The provided {@link InputStream} will <strong>not</strong> be closed
+	 * by this method. It is the caller's responsibility to close the stream once
+	 * processing is complete.
+	 * </p>
 	 * @param inputStream the {@link InputStream} to read from
 	 * @return a byte array containing the data read from the {@link InputStream}
 	 * @throws IOException if an I/O error occurs while reading the {@link InputStream}
@@ -83,13 +90,16 @@ public final class StreamUtils {
 	/**
 	 * Copies the contents of an {@link InputStream} to an {@link OutputStream}.
 	 *
-	 * <p><b>Note:</b> Neither the {@link InputStream} nor the {@link OutputStream} will be closed by this method. It
-	 * is the caller's responsibility to close the streams once processing is complete.</p>
-	 *
+	 * <p>
+	 * <b>Note:</b> Neither the {@link InputStream} nor the {@link OutputStream} will be
+	 * closed by this method. It is the caller's responsibility to close the streams once
+	 * processing is complete.
+	 * </p>
 	 * @param inputStream the {@link InputStream} to read from
 	 * @param outputStream the {@link OutputStream} to write to
 	 * @throws IOException if an I/O error occurs while reading or writing
-	 * @throws NullPointerException if {@code inputStream} or {@code outputStream} is {@code null}
+	 * @throws NullPointerException if {@code inputStream} or {@code outputStream} is
+	 * {@code null}
 	 */
 	public static void copy(InputStream inputStream, OutputStream outputStream) throws IOException {
 		Objects.requireNonNull(inputStream, "InputStream must not be null");

@@ -64,7 +64,7 @@ class DefaultCassandraIntegrationTests {
 		Cassandra cassandra = this.builder.build();
 		assertThat(cassandra.isRunning()).isFalse();
 		assertThatThrownBy(cassandra::getSettings)
-				.hasMessage("The getSettings() method was called but start() had not been called");
+			.hasMessage("The getSettings() method was called but start() had not been called");
 		cassandra.start();
 		cassandra.start();
 		Settings settings = cassandra.getSettings();
@@ -94,9 +94,7 @@ class DefaultCassandraIntegrationTests {
 	@Test
 	void testSuccessWhenCustomCassandraYaml() throws Throwable {
 		ClassPathResource configFile = new ClassPathResource("cassandra-random.yaml");
-		this.builder
-				.addSystemProperty("cassandra.jmx.local.port", 0)
-				.configFile(configFile);
+		this.builder.addSystemProperty("cassandra.jmx.local.port", 0).configFile(configFile);
 		this.runner.run((cassandra, throwable) -> {
 			assertThat(throwable).doesNotThrowAnyException();
 			assertThat(cassandra.getName()).isNotBlank();
@@ -138,11 +136,10 @@ class DefaultCassandraIntegrationTests {
 		clientEncryptionOptions.put("keystore_password", "123456");
 		clientEncryptionOptions.put("truststore", "conf/server.truststore");
 		clientEncryptionOptions.put("truststore_password", "123456");
-		this.builder
-				.addWorkingDirectoryResource(new ClassPathResource("server.keystore"), "conf/server.keystore")
-				.addWorkingDirectoryResource(new ClassPathResource("server.truststore"), "conf/server.truststore")
-				.addConfigProperty("native_transport_port_ssl", 9142)
-				.addConfigProperty("client_encryption_options", clientEncryptionOptions);
+		this.builder.addWorkingDirectoryResource(new ClassPathResource("server.keystore"), "conf/server.keystore")
+			.addWorkingDirectoryResource(new ClassPathResource("server.truststore"), "conf/server.truststore")
+			.addConfigProperty("native_transport_port_ssl", 9142)
+			.addConfigProperty("client_encryption_options", clientEncryptionOptions);
 		this.runner.run((cassandra, throwable) -> {
 			assertThat(throwable).doesNotThrowAnyException();
 			assertThat(cassandra.getName()).isNotBlank();
@@ -155,7 +152,7 @@ class DefaultCassandraIntegrationTests {
 			sessionFactory.address = settings.getAddress();
 			sessionFactory.port = settings.getSslPort();
 			assertThatThrownBy(() -> runScripts(sessionFactory))
-					.hasStackTraceContaining("Could not reach any contact point");
+				.hasStackTraceContaining("Could not reach any contact point");
 			sessionFactory.sslEnabled = true;
 			sessionFactory.truststore = new ClassPathResource("client.truststore");
 			sessionFactory.truststorePassword = "123456";
@@ -175,8 +172,7 @@ class DefaultCassandraIntegrationTests {
 		clientEncryptionOptions.put("keystore_password", "123456");
 		clientEncryptionOptions.put("truststore", new ClassPathResource("server.truststore"));
 		clientEncryptionOptions.put("truststore_password", "123456");
-		this.builder
-				.addConfigProperty("client_encryption_options", clientEncryptionOptions);
+		this.builder.addConfigProperty("client_encryption_options", clientEncryptionOptions);
 		this.runner.run((cassandra, throwable) -> {
 			assertThat(throwable).doesNotThrowAnyException();
 			assertThat(cassandra.getName()).isNotBlank();
@@ -189,7 +185,7 @@ class DefaultCassandraIntegrationTests {
 			sessionFactory.address = settings.getAddress();
 			sessionFactory.port = settings.getPort();
 			assertThatThrownBy(() -> runScripts(sessionFactory))
-					.hasStackTraceContaining("Could not reach any contact point");
+				.hasStackTraceContaining("Could not reach any contact point");
 			sessionFactory.sslEnabled = true;
 			sessionFactory.truststore = new ClassPathResource("client.truststore");
 			sessionFactory.truststorePassword = "123456";
@@ -211,8 +207,7 @@ class DefaultCassandraIntegrationTests {
 		serverEncryptionOptions.put("keystore_password", "123456");
 		serverEncryptionOptions.put("truststore", new ClassPathResource("server.truststore"));
 		serverEncryptionOptions.put("truststore_password", "123456");
-		this.builder
-				.addConfigProperty("server_encryption_options", serverEncryptionOptions);
+		this.builder.addConfigProperty("server_encryption_options", serverEncryptionOptions);
 		this.runner.run((cassandra, throwable) -> {
 			assertThat(throwable).doesNotThrowAnyException();
 			assertThat(cassandra.getName()).isNotBlank();
@@ -230,10 +225,9 @@ class DefaultCassandraIntegrationTests {
 
 	@Test
 	void testSuccessWhenAuthenticatorEnabled() throws Throwable {
-		this.builder
-				.addConfigProperty("authenticator", "PasswordAuthenticator")
-				.addConfigProperty("authorizer", "CassandraAuthorizer")
-				.addSystemProperty("cassandra.superuser_setup_delay_ms", 0);
+		this.builder.addConfigProperty("authenticator", "PasswordAuthenticator")
+			.addConfigProperty("authorizer", "CassandraAuthorizer")
+			.addSystemProperty("cassandra.superuser_setup_delay_ms", 0);
 		this.runner.run((cassandra, throwable) -> {
 			assertThat(throwable).doesNotThrowAnyException();
 			assertThat(cassandra.getName()).isNotBlank();
@@ -244,8 +238,7 @@ class DefaultCassandraIntegrationTests {
 			SessionFactory sessionFactory = new SessionFactory();
 			sessionFactory.address = settings.getAddress();
 			sessionFactory.port = settings.getPort();
-			assertThatThrownBy(() -> runScripts(sessionFactory)).hasStackTraceContaining(
-					"requires authentication");
+			assertThatThrownBy(() -> runScripts(sessionFactory)).hasStackTraceContaining("requires authentication");
 			sessionFactory.username = "cassandra";
 			sessionFactory.password = "cassandra";
 			runScripts(sessionFactory);
@@ -254,18 +247,16 @@ class DefaultCassandraIntegrationTests {
 
 	@Test
 	void testFailStartupTimeout() throws Throwable {
-		this.builder
-				.startupTimeout(Duration.ofMillis(200));
+		this.builder.startupTimeout(Duration.ofMillis(200));
 		this.runner.run((cassandra, throwable) -> assertThat(throwable).isNotNull()
-				.hasStackTraceContaining("couldn't be started within 200ms"));
+			.hasStackTraceContaining("couldn't be started within 200ms"));
 	}
 
 	@Test
 	void testFailInvalidProperty() throws Throwable {
-		this.builder
-				.addConfigProperty("invalid_property", "");
+		this.builder.addConfigProperty("invalid_property", "");
 		this.runner.run((cassandra, throwable) -> assertThat(throwable).isNotNull()
-				.hasStackTraceContaining("[invalid_property] from your cassandra.yaml"));
+			.hasStackTraceContaining("[invalid_property] from your cassandra.yaml"));
 	}
 
 	@Test
@@ -273,7 +264,7 @@ class DefaultCassandraIntegrationTests {
 		this.runner.run((cassandra, throwable) -> {
 			assertThat(throwable).doesNotThrowAnyException();
 			this.runner.run((cassandra2, throwable2) -> assertThat(throwable2).isNotNull()
-					.hasStackTraceContaining("Address already in use"));
+				.hasStackTraceContaining("Address already in use"));
 		});
 
 	}
@@ -284,7 +275,7 @@ class DefaultCassandraIntegrationTests {
 			assertThat(throwable).doesNotThrowAnyException();
 			this.builder.addSystemProperty("cassandra.jmx.local.port", 0);
 			this.runner.run((cassandra2, throwable2) -> assertThat(throwable2).isNotNull()
-					.hasStackTraceContaining("listen_address:storage_port"));
+				.hasStackTraceContaining("listen_address:storage_port"));
 		});
 	}
 
@@ -293,10 +284,10 @@ class DefaultCassandraIntegrationTests {
 		this.runner.run((cassandra, throwable) -> {
 			assertThat(throwable).doesNotThrowAnyException();
 			this.builder.addSystemProperty("cassandra.jmx.local.port", 0)
-					.addSystemProperty("cassandra.storage_port", 0)
-					.configure(new SimpleSeedProviderConfigurator("localhost:0"));
+				.addSystemProperty("cassandra.storage_port", 0)
+				.configure(new SimpleSeedProviderConfigurator("localhost:0"));
 			this.runner.run((cassandra2, throwable2) -> assertThat(throwable2).isNotNull()
-					.hasStackTraceContaining("Failed to bind port "));
+				.hasStackTraceContaining("Failed to bind port "));
 		});
 	}
 
@@ -376,16 +367,16 @@ class DefaultCassandraIntegrationTests {
 
 		private CqlSession createSession() {
 			ProgrammaticDriverConfigLoaderBuilder driverBuilder = DriverConfigLoader.programmaticBuilder()
-					.withDuration(DefaultDriverOption.REQUEST_TIMEOUT, Duration.ofSeconds(10))
-					.withDuration(DefaultDriverOption.CONNECTION_INIT_QUERY_TIMEOUT, Duration.ofSeconds(3));
+				.withDuration(DefaultDriverOption.REQUEST_TIMEOUT, Duration.ofSeconds(10))
+				.withDuration(DefaultDriverOption.CONNECTION_INIT_QUERY_TIMEOUT, Duration.ofSeconds(3));
 			if (this.username != null && this.password != null) {
 				driverBuilder.withString(DefaultDriverOption.AUTH_PROVIDER_USER_NAME, this.username)
-						.withString(DefaultDriverOption.AUTH_PROVIDER_PASSWORD, this.password)
-						.withClass(DefaultDriverOption.AUTH_PROVIDER_CLASS, PlainTextAuthProvider.class);
+					.withString(DefaultDriverOption.AUTH_PROVIDER_PASSWORD, this.password)
+					.withClass(DefaultDriverOption.AUTH_PROVIDER_CLASS, PlainTextAuthProvider.class);
 			}
 			if (this.sslEnabled) {
 				driverBuilder.withBoolean(DefaultDriverOption.SSL_HOSTNAME_VALIDATION, false)
-						.withClass(DefaultDriverOption.SSL_ENGINE_FACTORY_CLASS, DefaultSslEngineFactory.class);
+					.withClass(DefaultDriverOption.SSL_ENGINE_FACTORY_CLASS, DefaultSslEngineFactory.class);
 				if (this.truststore != null) {
 					driverBuilder.withString(DefaultDriverOption.SSL_TRUSTSTORE_PATH, getPath(this.truststore));
 				}
@@ -400,10 +391,11 @@ class DefaultCassandraIntegrationTests {
 				}
 			}
 
-			return CqlSession.builder().addContactPoint(new InetSocketAddress(this.address, this.port))
-					.withConfigLoader(driverBuilder.build())
-					.withLocalDatacenter("datacenter1")
-					.build();
+			return CqlSession.builder()
+				.addContactPoint(new InetSocketAddress(this.address, this.port))
+				.withConfigLoader(driverBuilder.build())
+				.withLocalDatacenter("datacenter1")
+				.build();
 		}
 
 		private String getPath(Resource resource) {
