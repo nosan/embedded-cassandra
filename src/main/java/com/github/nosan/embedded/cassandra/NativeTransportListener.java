@@ -16,7 +16,6 @@
 
 package com.github.nosan.embedded.cassandra;
 
-import java.io.Closeable;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.function.Consumer;
@@ -24,21 +23,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The NativeTransportParser class monitors and parses output from a Cassandra database instance to detect the state of
- * the native transport service, handle address and port binding, and determine if the service has started, failed, or
- * been disabled.
+ * Detects the state of the native transport (the CQL port clients connect to) from Cassandra's output: the address
+ * and ports it listens on, whether it is disabled, and whether it failed to bind.
  *
  * @author Dmytro Nosan
  */
-class NativeTransportParser implements Consumer<String>, Closeable {
+final class NativeTransportListener implements Consumer<String> {
 
-	private static final Pattern TRANSPORT_START_PATTERN = Pattern
+	private static final Pattern STARTED = Pattern
 			.compile("Starting listening for CQL clients on .*/(.+):(\\d+)", Pattern.CASE_INSENSITIVE);
 
-	private static final Pattern TRANSPORT_NOT_START = Pattern
+	private static final Pattern NATIVE_TRANSPORT_DISABLED = Pattern
 			.compile("Not starting native transport as requested", Pattern.CASE_INSENSITIVE);
 
-	private static final Pattern TRANSPORTS_NOT_START = Pattern
+	private static final Pattern CLIENT_TRANSPORTS_DISABLED = Pattern
 			.compile("Not starting client transports", Pattern.CASE_INSENSITIVE);
 
 	private static final Pattern FAILED_TO_BIND = Pattern
@@ -46,41 +44,43 @@ class NativeTransportParser implements Consumer<String>, Closeable {
 
 	private static final String ENCRYPTED = "(encrypted)";
 
-	private final CassandraDatabase database;
+	private final Integer expectedSslPort;
 
 	private volatile InetAddress address;
 
-	private volatile Integer sslPort;
-
 	private volatile Integer port;
+
+	private volatile Integer sslPort;
 
 	private volatile boolean disabled;
 
 	private volatile boolean failed;
 
-	NativeTransportParser(CassandraDatabase database) {
-		this.database = database;
-		this.disabled = database.getVersion().getMajor() < 2;
-		database.getStdOut().attach(this);
-		database.getStdErr().attach(this);
+	/**
+	 * Creates a new {@link NativeTransportListener}.
+	 *
+	 * @param version the Cassandra version
+	 * @param expectedSslPort the configured dedicated SSL port ({@code native_transport_port_ssl}), or {@code null}
+	 */
+	NativeTransportListener(Version version, Integer expectedSslPort) {
+		this.expectedSslPort = expectedSslPort;
+		this.disabled = version.getMajor() < 2;
 	}
 
 	@Override
 	public void accept(String line) {
-		Matcher matcher;
-		if ((matcher = TRANSPORT_START_PATTERN.matcher(line)).find()) {
-			this.address = getAddress(matcher.group(1));
-			if (line.contains(ENCRYPTED) && getSslPort(this.database) != null) {
-				this.sslPort = Integer.parseInt(matcher.group(2));
+		Matcher matcher = STARTED.matcher(line);
+		if (matcher.find()) {
+			this.address = parseAddress(matcher.group(1));
+			int port = Integer.parseInt(matcher.group(2));
+			if (line.contains(ENCRYPTED) && this.expectedSslPort != null) {
+				this.sslPort = port;
 			}
 			else {
-				this.port = Integer.parseInt(matcher.group(2));
+				this.port = port;
 			}
 		}
-		else if (TRANSPORT_NOT_START.matcher(line).find()) {
-			this.disabled = true;
-		}
-		else if (TRANSPORTS_NOT_START.matcher(line).find()) {
+		else if (NATIVE_TRANSPORT_DISABLED.matcher(line).find() || CLIENT_TRANSPORTS_DISABLED.matcher(line).find()) {
 			this.disabled = true;
 		}
 		else if (this.address != null && FAILED_TO_BIND.matcher(line).find()) {
@@ -88,28 +88,34 @@ class NativeTransportParser implements Consumer<String>, Closeable {
 		}
 	}
 
-	@Override
-	public void close() {
-		this.database.getStdOut().detach(this);
-		this.database.getStdErr().detach(this);
-	}
-
-	boolean isFailed() {
-		return this.failed;
-	}
-
+	/**
+	 * Whether the native transport is either started (including the dedicated SSL port, if configured) or disabled.
+	 *
+	 * @return {@code true} if there is nothing more to wait for
+	 */
 	boolean isComplete() {
-		if (this.disabled) {
-			return true;
-		}
-		return isStarted();
+		return this.disabled || isStarted();
 	}
 
+	/**
+	 * Whether the native transport is listening (including the dedicated SSL port, if configured).
+	 *
+	 * @return {@code true} if started
+	 */
 	boolean isStarted() {
-		if (getSslPort(this.database) != null && this.sslPort == null) {
+		if (this.expectedSslPort != null && this.sslPort == null) {
 			return false;
 		}
 		return this.address != null;
+	}
+
+	/**
+	 * Whether the native transport failed to bind its port.
+	 *
+	 * @return {@code true} if failed
+	 */
+	boolean isFailed() {
+		return this.failed;
 	}
 
 	InetAddress getAddress() {
@@ -124,18 +130,13 @@ class NativeTransportParser implements Consumer<String>, Closeable {
 		return this.sslPort;
 	}
 
-	private static InetAddress getAddress(String address) {
+	private InetAddress parseAddress(String address) {
 		try {
 			return InetAddress.getByName(address);
 		}
 		catch (UnknownHostException ex) {
 			throw new IllegalStateException(String.format("Could not parse an address: '%s'", address), ex);
 		}
-	}
-
-	private static Integer getSslPort(CassandraDatabase database) {
-		Object value = database.getConfigProperties().get("native_transport_port_ssl");
-		return (value != null) ? Integer.parseInt(value.toString()) : null;
 	}
 
 }

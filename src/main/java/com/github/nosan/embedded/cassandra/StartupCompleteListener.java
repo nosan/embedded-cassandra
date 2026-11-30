@@ -16,40 +16,34 @@
 
 package com.github.nosan.embedded.cassandra;
 
-import java.io.Closeable;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /**
- * The ErrorCollector listener to collect error messages from the standard error stream of a CassandraDatabase
- * instance.
+ * Detects the {@code Startup complete} message in Cassandra's output.
  *
  * @author Dmytro Nosan
  */
-class ErrorCollector implements Consumer<String>, Closeable {
+final class StartupCompleteListener implements Consumer<String> {
 
-	private final List<String> errors = new CopyOnWriteArrayList<>();
+	private static final Pattern STARTUP_COMPLETE = Pattern.compile("Startup complete$", Pattern.CASE_INSENSITIVE);
 
-	private final CassandraDatabase database;
-
-	ErrorCollector(CassandraDatabase database) {
-		this.database = database;
-		database.getStdErr().attach(this);
-	}
+	private volatile boolean complete;
 
 	@Override
 	public void accept(String line) {
-		this.errors.add(line);
+		if (STARTUP_COMPLETE.matcher(line).find()) {
+			this.complete = true;
+		}
 	}
 
-	@Override
-	public void close() {
-		this.database.getStdErr().detach(this);
-	}
-
-	List<String> getErrors() {
-		return this.errors;
+	/**
+	 * Whether Cassandra has reported that startup is complete.
+	 *
+	 * @return {@code true} if startup is complete
+	 */
+	boolean isComplete() {
+		return this.complete;
 	}
 
 }

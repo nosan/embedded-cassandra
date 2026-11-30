@@ -87,6 +87,17 @@ class DefaultCassandraTests {
 	}
 
 	@Test
+	void startupDetectedFromLinesReadBeforeLaterConsumersAttach(@TempDir Path workingDirectory) {
+		// FakeOutput delivers the startup lines only to the first consumer, as a running reader thread would
+		FakeDatabase database = new FakeDatabase(workingDirectory);
+		Cassandra cassandra = createCassandra(workingDirectory, database);
+		cassandra.start();
+		assertThat(cassandra.isRunning()).isTrue();
+		assertThat(cassandra.getSettings().getPort()).isEqualTo(9042);
+		cassandra.stop();
+	}
+
+	@Test
 	void exitOfCurrentProcessStopsCassandra(@TempDir Path workingDirectory) {
 		FakeDatabase database = new FakeDatabase(workingDirectory);
 		Cassandra cassandra = createCassandra(workingDirectory, database);
@@ -198,17 +209,26 @@ class DefaultCassandraTests {
 
 	}
 
+	/**
+	 * Like a real process stream, lines are read once: they are delivered only to the consumer that is attached first,
+	 * and later consumers miss them.
+	 */
 	private static final class FakeOutput implements ProcessWrapper.Output {
 
 		private final List<String> lines;
+
+		private boolean read;
 
 		FakeOutput(String... lines) {
 			this.lines = Arrays.asList(lines);
 		}
 
 		@Override
-		public void attach(Consumer<? super String> consumer) {
-			this.lines.forEach(consumer);
+		public synchronized void attach(Consumer<? super String> consumer) {
+			if (!this.read) {
+				this.read = true;
+				this.lines.forEach(consumer);
+			}
 		}
 
 		@Override

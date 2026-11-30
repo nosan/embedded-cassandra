@@ -217,33 +217,38 @@ class DefaultCassandra implements Cassandra {
 	private void await() {
 		CassandraDatabase database = this.database;
 		Duration timeout = this.startupTimeout;
-		database.getStdOut().attach(this.logger::info);
-		database.getStdErr().attach(this.logger::error);
-		try (OutputCollector outputCollector = new OutputCollector(database);
-				NativeTransportParser nativeTransport = new NativeTransportParser(database);
-				ErrorCollector errorCollector = new ErrorCollector(database);
-				StartupParser startup = new StartupParser(database)) {
+		try (StartupMonitor monitor = new StartupMonitor(database)) {
+			// a single consumer per stream: every line reaches both the logger and the monitor, none is lost
+			database.getStdOut().attach(line -> {
+				this.logger.info(line);
+				monitor.onStdOut(line);
+			});
+			database.getStdErr().attach(line -> {
+				this.logger.error(line);
+				monitor.onStdErr(line);
+			});
 			long start = System.nanoTime();
 			long rem = timeout.toNanos();
-			while (rem > 0 && database.isAlive() && !(nativeTransport.isComplete() && startup.isComplete())) {
+			while (rem > 0 && database.isAlive() && !monitor.isComplete()) {
 				Thread.sleep(Math.min(TimeUnit.NANOSECONDS.toMillis(rem) + 1, 100));
 				rem = timeout.toNanos() - (System.nanoTime() - start);
 			}
-			if (!database.isAlive() || nativeTransport.isFailed()) {
+			if (!database.isAlive() || monitor.isFailed()) {
 				StringBuilder message = new StringBuilder(String.format("'%s' is not alive.", database))
 						.append(" Please see logs for more details.");
-				List<String> errors = errorCollector.getErrors();
+				List<String> errors = monitor.getErrors();
 				if (!errors.isEmpty()) {
 					message.append(String.format("%nErrors:%n%s", String.join(System.lineSeparator(), errors)));
 				}
 				message.append(String.format("%nOutput:%n%s",
-						String.join(System.lineSeparator(), outputCollector.getOutput())));
+						String.join(System.lineSeparator(), monitor.getRecentOutput())));
 				throw new IOException(message.toString());
 			}
 			if (rem <= 0) {
 				throw new IllegalStateException(String.format("%s couldn't be started within %sms",
 						database, this.startupTimeout.toMillis()));
 			}
+			NativeTransport nativeTransport = monitor.getNativeTransport();
 			this.settings = new DefaultSettings(database.getName(), database.getVersion(), nativeTransport.getAddress(),
 					nativeTransport.isStarted(), nativeTransport.getPort(), nativeTransport.getSslPort(),
 					database.getConfigurationFile(), database.getWorkingDirectory(), database.getJvmOptions(),
