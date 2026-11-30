@@ -40,8 +40,7 @@ public final class StreamUtils {
 	/**
 	 * Converts the contents of an {@link InputStream} to a {@link String} using the specified {@link Charset}.
 	 *
-	 * <p><b>Note:</b> The provided {@link InputStream} will <strong>not</strong> be closed by this method. It is the
-	 * caller's responsibility to close the stream once processing is complete.</p>
+	 * <p><b>Note:</b> The provided {@link InputStream} is closed by this method once it has been read.</p>
 	 *
 	 * @param inputStream the {@link InputStream} to read from
 	 * @param charset the character encoding to use

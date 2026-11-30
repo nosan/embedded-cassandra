@@ -20,6 +20,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
@@ -55,6 +56,21 @@ class StreamUtilsTests {
 		StreamUtils.copy(is, os);
 		assertThat(os.toByteArray()).isEqualTo(bytes);
 
+	}
+
+	@Test
+	void copyToStringClosesStream() throws IOException {
+		AtomicBoolean closed = new AtomicBoolean();
+		ByteArrayInputStream is = new ByteArrayInputStream("text".getBytes()) {
+
+			@Override
+			public void close() {
+				closed.set(true);
+			}
+
+		};
+		assertThat(StreamUtils.toString(is, Charset.defaultCharset())).isEqualTo("text");
+		assertThat(closed).isTrue();
 	}
 
 }
