@@ -548,6 +548,25 @@ class DefaultCassandraDatabaseFactoryTests {
 	}
 
 	@Test
+	void systemPropertyWithWhitespaceIsRejected(@TempDir Path workingDirectory) throws IOException {
+		initWorkingDir(workingDirectory);
+		this.systemProperties.put("my.property", "a b");
+		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessageContaining("-Dmy.property=a b")
+				.hasMessageContaining("must not contain whitespace");
+	}
+
+	@Test
+	void jvmOptionWithWhitespaceIsRejected(@TempDir Path workingDirectory) throws IOException {
+		initWorkingDir(workingDirectory);
+		this.jvmOptions.add("-XX:OnOutOfMemoryError=kill -9 %p");
+		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
+				.isInstanceOf(IllegalArgumentException.class)
+				.hasMessageContaining("must not contain whitespace");
+	}
+
+	@Test
 	void randomPortsAreDistinct(@TempDir Path workingDirectory) throws Exception {
 		initWorkingDir(workingDirectory);
 		this.systemProperties.put("cassandra.native_transport_port", 0);

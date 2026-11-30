@@ -128,6 +128,14 @@ class DefaultCassandraDatabaseFactory implements CassandraDatabaseFactory {
 		List<String> jvmExtraOpts = new ArrayList<>(this.jvmOptions);
 		systemProperties.forEach((name, value) -> jvmExtraOpts.add(
 				value.isEmpty() ? "-D" + name : "-D" + name + "=" + value));
+		for (String option : jvmExtraOpts) {
+			// Cassandra's start script expands JVM_EXTRA_OPTS unquoted, so whitespace would split the option
+			if (option.chars().anyMatch(Character::isWhitespace)) {
+				throw new IllegalArgumentException(String.format("JVM option or system property '%s' must not"
+						+ " contain whitespace, because Cassandra's start script splits options on whitespace",
+						option));
+			}
+		}
 		return jvmExtraOpts;
 	}
 
