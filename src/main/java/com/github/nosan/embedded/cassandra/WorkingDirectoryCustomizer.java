@@ -26,7 +26,8 @@ import java.util.Objects;
 import com.github.nosan.embedded.cassandra.commons.Resource;
 
 /**
- * A callback interface to customize a working directory.
+ * A callback to customize the working directory after it has been initialized and before Cassandra starts, for
+ * example, to add certificates, extra jars in {@code lib}, or configuration files in {@code conf}.
  *
  * @author Dmytro Nosan
  * @see #addResource(Resource, String)

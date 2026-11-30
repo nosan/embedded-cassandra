@@ -22,7 +22,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Cassandra settings.
+ * The effective runtime settings of a started {@link Cassandra} node: where clients can connect, and the final
+ * configuration that was passed to Cassandra (after random ports were resolved).
  *
  * @author Dmytro Nosan
  * @since 4.0.0
@@ -93,7 +94,7 @@ public interface Settings {
 	Set<String> getJvmOptions();
 
 	/**
-	 * Gets the Cassandra JVM parameters used at startup.
+	 * Gets the Cassandra JVM system properties used at startup.
 	 *
 	 * @return the JVM parameters, never {@code null}
 	 */

@@ -17,7 +17,8 @@
 package com.github.nosan.embedded.cassandra;
 
 /**
- * A callback interface to configure a {@link CassandraBuilder}.
+ * A reusable piece of {@link CassandraBuilder} configuration, applied with
+ * {@link CassandraBuilder#configure(CassandraBuilderConfigurator)}.
  *
  * @author Dmytro Nosan
  * @see SimpleSeedProviderConfigurator

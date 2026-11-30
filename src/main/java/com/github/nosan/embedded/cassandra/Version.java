@@ -22,7 +22,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A representation of a Cassandra version.
+ * A Cassandra version in the {@code major.minor[.patch][-label]} format, e.g. {@code 5.0.9} or {@code 4.0-beta1}.
+ * <p>Versions are ordered by major, minor and patch (a missing patch is treated as {@code 0}); a version with a label
+ * is ordered before the same version without a label. Note that {@link #equals(Object)} compares the original text, so
+ * {@code 4.0} and {@code 4.0.0} are ordered equally but are not equal.
  *
  * @author Dmytro Nosan
  * @see #parse(String)

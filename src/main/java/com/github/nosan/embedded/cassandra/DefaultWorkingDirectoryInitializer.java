@@ -29,10 +29,10 @@ import java.util.Set;
 import com.github.nosan.embedded.cassandra.commons.FileUtils;
 
 /**
- * The default implementation of {@link WorkingDirectoryInitializer} retrieves the Cassandra directory from the
- * {@link CassandraDirectoryProvider} and copies all files from the retrieved directory into the working directory,
- * except for the <b>javadoc</b>, <b>doc</b>, and <b>licenses</b> directories. By default, it replaces any existing
- * files in the working directory.
+ * The default {@link WorkingDirectoryInitializer}: gets a Cassandra distribution from a
+ * {@link CassandraDirectoryProvider} and copies it into the working directory, skipping the {@code javadoc},
+ * {@code doc} and {@code licenses} directories. Existing files are handled according to the {@link CopyStrategy}
+ * ({@link CopyStrategy#REPLACE_EXISTING} by default).
  *
  * @author Dmytro Nosan
  * @since 4.0.0

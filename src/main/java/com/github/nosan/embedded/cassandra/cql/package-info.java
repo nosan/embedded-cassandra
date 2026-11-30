@@ -15,8 +15,10 @@
  */
 
 /**
- * CQL classes.
+ * Loading CQL statements: {@link com.github.nosan.embedded.cassandra.cql.CqlScript} represents a single source of
+ * statements (a class path file, a {@link com.github.nosan.embedded.cassandra.commons.Resource} or plain strings), and
+ * {@link com.github.nosan.embedded.cassandra.cql.CqlDataSet} combines several scripts into one. Scripts are split into
+ * individual statements on {@code ;}, and comments are removed.
  */
 
 package com.github.nosan.embedded.cassandra.cql;
-

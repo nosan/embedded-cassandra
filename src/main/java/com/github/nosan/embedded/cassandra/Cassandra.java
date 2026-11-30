@@ -19,10 +19,13 @@ package com.github.nosan.embedded.cassandra;
 import java.nio.file.Path;
 
 /**
- * A simple interface that allows {@code Cassandra} to be {@link #start() started} and {@link #stop() stopped}.
- * <p>
- * Refer to the <a href="package-summary.html#package_description">package overview</a> for more information.
- * </p>
+ * A single Apache Cassandra node that can be {@link #start() started} and {@link #stop() stopped}.
+ * <p>Cassandra runs in a separate process from a private working directory. On {@link #start()}, the working
+ * directory is initialized and customized, {@code cassandra.yaml} is generated, the process is launched, and the
+ * calling thread waits until Cassandra accepts client connections. On {@link #stop()}, the process is terminated and
+ * the working directory is cleaned up. An instance can be started and stopped multiple times.
+ * <p>Instances are created by {@link CassandraBuilder}. See the
+ * <a href="package-summary.html#package_description">package overview</a> for an example.
  *
  * @author Dmytro Nosan
  * @see CassandraBuilder

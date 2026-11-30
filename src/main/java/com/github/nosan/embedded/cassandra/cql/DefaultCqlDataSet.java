@@ -91,7 +91,7 @@ public class DefaultCqlDataSet implements CqlDataSet {
 	 *
 	 * <p><b>Example Usage:</b></p>
 	 * <pre>{@code
-	 * CqlDataSet dataSet = new DefaultCqlDataSet.Builder()
+	 * CqlDataSet dataSet = CqlDataSet.builder()
 	 *     .addScript("CREATE TABLE test (...);")
 	 *     .addStatements("INSERT INTO test VALUES (...);")
 	 *     .addResource(new ClassPathResource("data.cql"))

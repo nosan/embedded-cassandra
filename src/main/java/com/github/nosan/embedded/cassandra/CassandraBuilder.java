@@ -43,10 +43,19 @@ import com.github.nosan.embedded.cassandra.commons.function.IOSupplier;
 import com.github.nosan.embedded.cassandra.commons.web.JdkHttpClient;
 
 /**
- * A builder that can be used to configure and create {@link Cassandra}.
- * <p>
- * <b>This class is not thread-safe and should not be shared across different threads!</b>
- * </p>
+ * Configures and creates {@link Cassandra} instances.
+ * <p>All options are optional; {@code new CassandraBuilder().build()} creates a node with sensible defaults. Each call
+ * to {@link #build()} creates a new, independent instance with its own working directory.
+ * <p>Cassandra can be configured on several levels:
+ * <ul>
+ *     <li>{@link #addConfigProperty(String, Object) config properties} - merged into {@code cassandra.yaml};</li>
+ *     <li>{@link #addSystemProperty(String, Object) system properties} - passed to the Cassandra JVM as
+ *     {@code -Dname=value};</li>
+ *     <li>{@link #addEnvironmentVariable(String, Object) environment variables} - set for the Cassandra process;</li>
+ *     <li>{@link #addJvmOptions(String...) JVM options} - passed to the Cassandra JVM as is.</li>
+ * </ul>
+ * <p>Methods named {@code addXxx} add to the existing values, while methods named {@code xxx} replace them.
+ * <p><b>This class is not thread-safe.</b>
  *
  * @author Dmytro Nosan
  * @see #build()
@@ -536,7 +545,7 @@ public class CassandraBuilder {
 	 *
 	 * <p>Example usage:</p>
 	 * <pre>{@code
-	 * builder.setJvmOptions(Arrays.asList("-Xmx1024m", "-Xms512m"));
+	 * builder.jvmOptions(Arrays.asList("-Xmx1024m", "-Xms512m"));
 	 * }</pre>
 	 *
 	 * @param jvmOptions a collection of JVM options to set, must not be {@code null} or contain {@code null} elements
@@ -594,8 +603,11 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets the Cassandra configuration properties to be merged with the properties defined in the `cassandra.yaml`
-	 * file. Setting this value replaces any previously configured properties.
+	 * Sets the Cassandra configuration properties to be merged with the properties defined in the
+	 * {@code cassandra.yaml} file. Setting this value replaces any previously configured properties.
+	 * <p>A property name may use dot notation for nested properties (e.g. {@code client_encryption_options.enabled});
+	 * a literal dot in a key can be escaped with a backslash. A port property set to {@code 0} is replaced with a free
+	 * port.
 	 *
 	 * <p>For example:</p>
 	 * <pre>{@code
@@ -605,7 +617,7 @@ public class CassandraBuilder {
 	 * builder.configProperties(properties);
 	 * }</pre>
 	 *
-	 * This will produce the following YAML output:
+	 * <p>This will produce the following YAML output:</p>
 	 * <pre>
 	 * ...
 	 * cluster_name: "MyCluster"
@@ -614,10 +626,6 @@ public class CassandraBuilder {
 	 *    ...
 	 * ...
 	 * </pre>
-	 *
-	 * <p>Note that this method fully replaces any previously set configuration
-	 * properties. To add or modify specific properties incrementally, use {@link #addConfigProperty(String, Object)} or
-	 * {@link #addConfigProperties(Map)}.</p>
 	 *
 	 * @param configProperties the Cassandra configuration properties to set; must not be {@code null}
 	 * @return this builder instance for method chaining
@@ -632,13 +640,13 @@ public class CassandraBuilder {
 	}
 
 	/**
-	 * Sets a single Cassandra configuration property, which will be merged with properties defined in the
-	 * `cassandra.yaml` file.
+	 * Adds a single Cassandra configuration property, which will be merged with properties defined in the
+	 * {@code cassandra.yaml} file.
 	 *
 	 * <p>For example:</p>
 	 * <pre>{@code
-	 * builder.configProperty("client_encryption_options.enabled", true)
-	 *        .configProperty("cluster_name", "MyCluster");
+	 * builder.addConfigProperty("client_encryption_options.enabled", true)
+	 *        .addConfigProperty("cluster_name", "MyCluster");
 	 * }</pre>
 	 *
 	 * <p>This will produce the following YAML output:</p>
@@ -650,9 +658,6 @@ public class CassandraBuilder {
 	 *    ...
 	 * ...
 	 * </pre>
-	 *
-	 * <p>This method allows for fine-grained updates of individual configuration
-	 * properties. If multiple updates are needed, consider using {@link #addConfigProperties(Map)} for efficiency.</p>
 	 *
 	 * @param name the name of the configuration property (e.g., {@code native_transport_port},
 	 * {@code client_encryption_options.enabled}); must not be {@code null} or empty
@@ -667,14 +672,14 @@ public class CassandraBuilder {
 
 	/**
 	 * Adds multiple Cassandra configuration properties to the current configuration, merging them with the properties
-	 * defined in the `cassandra.yaml` file. This method allows for bulk updates of configuration settings.
+	 * defined in the {@code cassandra.yaml} file. Previously added properties with the same name are overridden.
 	 *
 	 * <p>For example:</p>
 	 * <pre>{@code
 	 * Map<String, Object> properties = new LinkedHashMap<>();
 	 * properties.put("client_encryption_options.enabled", true);
 	 * properties.put("cluster_name", "MyCluster");
-	 * builder.configProperties(properties);
+	 * builder.addConfigProperties(properties);
 	 * }</pre>
 	 *
 	 * <p>This will result in the following YAML structure:</p>
@@ -686,10 +691,6 @@ public class CassandraBuilder {
 	 *    ...
 	 * ...
 	 * </pre>
-	 *
-	 * <p>Note that this method replaces any previously configured properties with
-	 * the provided ones. If granular updates are needed, consider using
-	 * {@link #addConfigProperty(String, Object)}.</p>
 	 *
 	 * @param configProperties a map of Cassandra configuration properties to add
 	 * @return this builder instance for method chaining
@@ -713,9 +714,9 @@ public class CassandraBuilder {
 	 * <p>Use this method to place files like configuration files, such as
 	 * {@code conf/cassandra.yaml}, into the appropriate location within the working directory.</p>
 	 *
+	 * @param resource the resource to copy; must not be {@code null}
 	 * @param path the target path (file only) within the working directory (e.g., {@code conf/cassandra.yaml}); must
 	 * not be {@code null} or empty
-	 * @param resource the resource to copy; must not be {@code null}
 	 * @return this builder instance for method chaining
 	 * @see WorkingDirectoryCustomizer#addResource(Resource, String)
 	 */
@@ -732,7 +733,7 @@ public class CassandraBuilder {
 	 *
 	 * @param configurator the configurator to apply to this builder; must not be {@code null}
 	 * @return this builder instance for method chaining
-	 * @see SimpleSeedProviderConfigurator for an example configurator
+	 * @see SimpleSeedProviderConfigurator
 	 */
 	public CassandraBuilder configure(CassandraBuilderConfigurator configurator) {
 		Objects.requireNonNull(configurator, "Cassandra Builder Configurator must not be null");

@@ -20,7 +20,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /**
- * Provides the path to the Cassandra directory based on a specified version.
+ * Provides the directory of an Apache Cassandra distribution (containing {@code bin}, {@code conf}, {@code lib},
+ * etc.) for a given version. The directory is used as a read-only source and is copied into the working directory by
+ * {@link DefaultWorkingDirectoryInitializer}.
  *
  * @author Dmytro Nosan
  * @see WebCassandraDirectoryProvider

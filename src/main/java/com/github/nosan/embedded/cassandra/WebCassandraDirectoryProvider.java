@@ -59,11 +59,14 @@ import com.github.nosan.embedded.cassandra.commons.web.HttpResponse;
 import com.github.nosan.embedded.cassandra.commons.web.JdkHttpClient;
 
 /**
- * An implementation of {@link CassandraDirectoryProvider} that downloads and extracts a Cassandra archive from
- * well-known URLs into the specified download directory.
- * <p>
- * If the Cassandra archive has already been extracted into the directory, it will be used directly, skipping the
- * downloading and extraction steps.
+ * A {@link CassandraDirectoryProvider} that downloads Apache Cassandra from the official Apache servers.
+ * <p>The archive {@code apache-cassandra-<version>-bin.tar.gz} is downloaded from {@code downloads.apache.org}
+ * (falling back to {@code archive.apache.org}), its checksum is verified, and it is extracted into
+ * {@code <download directory>/.embedded-cassandra/<version>/apache-cassandra-<version>}. The download directory
+ * defaults to {@code user.home}. Once extracted, the directory is reused without network access. A file lock makes
+ * concurrent downloads from several JVMs safe.
+ * <p>Subclasses can change the download locations ({@link #getCassandraPackages(Version)}), the download itself, or
+ * the extraction.
  *
  * @author Dmytro Nosan
  * @since 4.0.0

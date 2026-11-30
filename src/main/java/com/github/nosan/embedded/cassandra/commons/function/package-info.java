@@ -15,8 +15,7 @@
  */
 
 /**
- * I/O function classes.
+ * Functional interfaces that may throw {@link java.io.IOException}.
  */
 
 package com.github.nosan.embedded.cassandra.commons.function;
-

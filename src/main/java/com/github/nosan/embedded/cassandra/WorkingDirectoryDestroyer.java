@@ -23,10 +23,9 @@ import java.util.Objects;
 import com.github.nosan.embedded.cassandra.commons.FileUtils;
 
 /**
- * A strategy interface to destroy the working directory.
- *
- * <p>This interface allows implementing different strategies for cleaning up
- * the working directory, such as deleting all files, specific files, or doing nothing.</p>
+ * A strategy to clean up the working directory after Cassandra has stopped or failed to start: delete everything
+ * ({@link #deleteAll()}, the default), delete only some paths ({@link #deleteOnly(String...)}), or keep everything
+ * ({@link #doNothing()}, useful to inspect logs after a failure).
  *
  * @author Dmytro Nosan
  * @see #deleteAll()

@@ -15,8 +15,9 @@
  */
 
 /**
- * Common classes.
+ * General-purpose utilities used by Embedded Cassandra, most notably the
+ * {@link com.github.nosan.embedded.cassandra.commons.Resource} abstraction (class path, file system and URL
+ * resources) and file helpers.
  */
 
 package com.github.nosan.embedded.cassandra.commons;
-
