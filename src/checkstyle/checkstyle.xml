@@ -81,7 +81,7 @@
         <module name="com.puppycrawl.tools.checkstyle.checks.imports.AvoidStaticImportCheck">
             <property name="excludes"
                       value="org.assertj.core.api.Assertions.*, org.junit.jupiter.params.provider.Arguments.*,
-                       org.junit.jupiter.api.Assumptions.*, org.mockito.Mockito.*, org.mockito.Matchers.*"/>
+                       org.junit.jupiter.api.Assumptions.*, org.mockito.Mockito.*, org.mockito.ArgumentMatchers.*"/>
         </module>
         <module name="com.puppycrawl.tools.checkstyle.checks.imports.IllegalImportCheck"/>
         <module name="com.puppycrawl.tools.checkstyle.checks.imports.RedundantImportCheck"/>
