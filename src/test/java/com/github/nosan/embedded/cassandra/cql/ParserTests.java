@@ -160,4 +160,24 @@ class ParserTests {
 		return new Parser(script).getStatements();
 	}
 
+	@Test
+	void dashCommentSeparatesTokens() {
+		assertThat(parse("SELECT a-- comment\nFROM t;")).containsExactly("SELECT a FROM t");
+	}
+
+	@Test
+	void slashCommentSeparatesTokens() {
+		assertThat(parse("SELECT a// comment\nFROM t;")).containsExactly("SELECT a FROM t");
+	}
+
+	@Test
+	void blockCommentSeparatesTokens() {
+		assertThat(parse("SELECT a/* comment */FROM t;")).containsExactly("SELECT a FROM t");
+	}
+
+	@Test
+	void statementIsTrimmedBeforeDelimiter() {
+		assertThat(parse("SELECT a FROM t -- comment\n ;")).containsExactly("SELECT a FROM t");
+	}
+
 }

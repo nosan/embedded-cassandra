@@ -102,7 +102,7 @@ final class Parser {
 						context = Context.DOUBLE_DOLLAR;
 					}
 					else if (c == ';') {
-						statements.add(statement.toString());
+						statements.add(statement.toString().trim());
 						statement.delete(0, statement.length());
 					}
 					else {
@@ -113,9 +113,11 @@ final class Parser {
 			else if (context == Context.MULTI_COMMENT && c == '*' && next(i, '/')) {
 				context = Context.NONE;
 				i++;
+				separate(statement);
 			}
 			else if (context == Context.COMMENT && c == '\n') {
 				context = Context.NONE;
+				separate(statement);
 			}
 			else if (context == Context.QUOTE) {
 				statement.append(c);
@@ -143,9 +145,21 @@ final class Parser {
 			}
 		}
 		if (StringUtils.hasText(statement)) {
-			statements.add(statement.toString());
+			statements.add(statement.toString().trim());
 		}
 		return statements;
+	}
+
+	/**
+	 * A removed comment acts as a token separator (e.g. {@code SELECT a--comment\nFROM t}), so a space is appended
+	 * unless the statement is empty or already ends with whitespace.
+	 *
+	 * @param statement the current statement
+	 */
+	private void separate(StringBuilder statement) {
+		if (statement.length() > 0 && !Character.isWhitespace(statement.charAt(statement.length() - 1))) {
+			statement.append(' ');
+		}
 	}
 
 	/**
