@@ -42,6 +42,7 @@ class ScopeIsolationIntegrationTests {
 	@Order(1)
 	void sessionCassandra(Cassandra cassandra) {
 		sessionCassandra = cassandra;
+		assertThat(cassandra.isRunning()).isTrue();
 	}
 
 	@Test
@@ -59,6 +60,8 @@ class ScopeIsolationIntegrationTests {
 		@Test
 		void classAnnotationStartsFreshCassandra(Cassandra cassandra) {
 			assertThat(cassandra).isNotSameAs(sessionCassandra);
+			assertThat(cassandra.isRunning()).isTrue();
+			assertThat(sessionCassandra.isRunning()).isTrue();
 		}
 
 	}
