@@ -425,10 +425,25 @@ The following implementations are available out of the box:
 
 | `WorkingDirectoryDestroyer.doNothing()`
 | Keeps the working directory as it is.
+
+| `WorkingDirectoryDestroyer.keepOnFailure()`
+| Keeps the working directory if Cassandra failed (it could not be initialized or started, or it exited
+unexpectedly); otherwise, deletes it like `deleteAll()`.
+
+| `WorkingDirectoryDestroyer.keepOnFailure(destroyer)`
+| Like `keepOnFailure()`, but uses the given destroyer (for example, `deleteOnly(...)`) when Cassandra did not fail.
 |===
 
 Keeping the working directory is useful to inspect the logs (`logs/system.log`) or the generated configuration after
-a failure:
+a failure.
+To keep it only when something goes wrong, and still clean up after a normal stop:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=working-directory-destroyer-keep-on-failure]
+----
+
+To keep the working directory in any case:
 
 [source,java,indent=0]
 ----

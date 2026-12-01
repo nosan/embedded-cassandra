@@ -84,13 +84,19 @@ Cassandra's output is forwarded to the configured logger and parsed.
 `start()` returns once Cassandra reports that startup is complete and the native transport (CQL port) is listening.
 If the process dies, or the <<configuration-startup-timeout,startup timeout>> expires, Cassandra is stopped and a
 `CassandraException` is thrown.
+The working directory is cleaned up as on a normal stop, unless you use
+<<configuration-working-directory-destroyer,`WorkingDirectoryDestroyer.keepOnFailure()`>>, which keeps it for
+troubleshooting.
 
 === Stop
 
 . The Cassandra process is asked to shut down gracefully (`SIGINT`).
 If it does not exit within 10 seconds, it is killed (`SIGKILL`).
 . The working directory is cleaned up by the `WorkingDirectoryDestroyer` (deleted completely by default).
+The destroyer is told whether Cassandra failed, so it can keep the directory after a failure.
 See <<configuration-working-directory-destroyer>>.
+If the process exits on its own (for example, it crashes), the same cleanup happens automatically, and the exit is
+treated as a failure.
 . The shutdown hook (if any) is removed.
 
 If the Cassandra process exits on its own (for example, it crashes), the same cleanup is performed automatically.

@@ -295,6 +295,10 @@ public class CassandraExamples {
 			.workingDirectoryDestroyer(WorkingDirectoryDestroyer.deleteOnly("data", "commitlog", "logs"))
 			.build();
 		// end::working-directory-destroyer-delete-only[]
+
+		// tag::working-directory-destroyer-keep-on-failure[]
+		new CassandraBuilder().workingDirectoryDestroyer(WorkingDirectoryDestroyer.keepOnFailure()).build();
+		// end::working-directory-destroyer-keep-on-failure[]
 	}
 
 	private void addWorkingDirectoryResource() {

@@ -24,7 +24,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 /**
  * Tests for {@link WorkingDirectoryDestroyer}.
@@ -77,6 +81,64 @@ class WorkingDirectoryDestroyerTests {
 	void doNothing(@TempDir Path workingDirectory) throws IOException {
 		WorkingDirectoryDestroyer.doNothing().destroy(workingDirectory, CassandraBuilder.DEFAULT_VERSION);
 		assertThat(workingDirectory).exists();
+	}
+
+	@Test
+	void keepOnFailureKeepsDirectoryWhenFailed(@TempDir Path directory) throws IOException {
+		Files.createFile(directory.resolve("system.log"));
+		WorkingDirectoryDestroyer.keepOnFailure(WorkingDirectoryDestroyer.deleteAll())
+			.destroy(directory, CassandraBuilder.DEFAULT_VERSION, new IOException("Boom"));
+		assertThat(directory.resolve("system.log")).exists();
+	}
+
+	@Test
+	void keepOnFailureDelegatesWhenNotFailed(@TempDir Path directory) throws IOException {
+		WorkingDirectoryDestroyer.keepOnFailure(WorkingDirectoryDestroyer.deleteAll())
+			.destroy(directory, CassandraBuilder.DEFAULT_VERSION, null);
+		assertThat(directory).doesNotExist();
+	}
+
+	@Test
+	void keepOnFailureDelegatesWhenFailureIsUnknown(@TempDir Path directory) throws IOException {
+		WorkingDirectoryDestroyer.keepOnFailure(WorkingDirectoryDestroyer.deleteAll())
+			.destroy(directory, CassandraBuilder.DEFAULT_VERSION);
+		assertThat(directory).doesNotExist();
+	}
+
+	@Test
+	void keepOnFailureDelegatesNormalStop(@TempDir Path directory) throws IOException {
+		WorkingDirectoryDestroyer delegate = mock(WorkingDirectoryDestroyer.class);
+		WorkingDirectoryDestroyer.keepOnFailure(delegate).destroy(directory, CassandraBuilder.DEFAULT_VERSION, null);
+		verify(delegate).destroy(directory, CassandraBuilder.DEFAULT_VERSION);
+		verifyNoMoreInteractions(delegate);
+	}
+
+	@Test
+	void keepOnFailureWithoutDestroyerKeepsDirectoryWhenFailed(@TempDir Path directory) throws IOException {
+		Files.createFile(directory.resolve("system.log"));
+		WorkingDirectoryDestroyer.keepOnFailure()
+			.destroy(directory, CassandraBuilder.DEFAULT_VERSION, new IOException("Boom"));
+		assertThat(directory.resolve("system.log")).exists();
+	}
+
+	@Test
+	void keepOnFailureWithoutDestroyerDeletesAllWhenNotFailed(@TempDir Path directory) throws IOException {
+		Files.createFile(directory.resolve("system.log"));
+		WorkingDirectoryDestroyer.keepOnFailure().destroy(directory, CassandraBuilder.DEFAULT_VERSION, null);
+		assertThat(directory).doesNotExist();
+	}
+
+	@Test
+	void keepOnFailureRejectsNullDestroyer() {
+		assertThatNullPointerException().isThrownBy(() -> WorkingDirectoryDestroyer.keepOnFailure(null))
+			.withMessage("Destroyer must not be null");
+	}
+
+	@Test
+	void destroyIgnoresFailureByDefault(@TempDir Path directory) throws IOException {
+		WorkingDirectoryDestroyer.deleteAll()
+			.destroy(directory, CassandraBuilder.DEFAULT_VERSION, new IOException("Boom"));
+		assertThat(directory).doesNotExist();
 	}
 
 }

@@ -182,9 +182,9 @@ If Cassandra fails to start, `start()` throws a `CassandraException`.
 Its message contains the errors and the output that Cassandra printed.
 For more details:
 
-. Keep the working directory by using `WorkingDirectoryDestroyer.doNothing()` (see
-<<configuration-working-directory-destroyer>>), and use `workingDirectory(...)` to choose a location that is easy to
-find.
+. Keep the working directory after a failure by using `WorkingDirectoryDestroyer.keepOnFailure()` (see
+<<configuration-working-directory-destroyer>>); after a normal stop, it is still deleted.
+Use `workingDirectory(...)` to choose a location that is easy to find.
 . Inspect `logs/system.log` and the generated configuration file in `conf/`.
 . Make sure that the JDK used to run Cassandra is supported by that Cassandra version (see <<faq-java-version>>).
 . If the startup is slow (for example, on a busy CI server), increase the

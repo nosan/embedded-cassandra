@@ -335,6 +335,7 @@ public class CassandraBuilder {
 	 * of the working directory, must not be {@code null}
 	 * @return this builder instance
 	 * @see WorkingDirectoryDestroyer#doNothing()
+	 * @see WorkingDirectoryDestroyer#keepOnFailure()
 	 * @see WorkingDirectoryDestroyer#deleteOnly(String...)
 	 * @see WorkingDirectoryDestroyer#deleteAll()
 	 */
