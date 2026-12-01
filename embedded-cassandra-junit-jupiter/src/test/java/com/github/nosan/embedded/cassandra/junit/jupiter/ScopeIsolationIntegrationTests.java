@@ -32,11 +32,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EmbeddedCassandra(configurator = TestCassandraConfigurator.class, scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
 class ScopeIsolationIntegrationTests {
 
-	private static Cassandra sessionCassandra;
+	private final Cassandra sessionCassandra;
+
+	ScopeIsolationIntegrationTests(Cassandra cassandra) {
+		this.sessionCassandra = cassandra;
+	}
 
 	@Test
 	void sessionCassandra(Cassandra cassandra) {
-		sessionCassandra = cassandra;
+		assertThat(cassandra).isSameAs(this.sessionCassandra);
 		assertThat(cassandra.isRunning()).isTrue();
 	}
 
@@ -46,6 +50,7 @@ class ScopeIsolationIntegrationTests {
 
 		@Test
 		void classAnnotationStartsFreshCassandra(Cassandra cassandra) {
+			Cassandra sessionCassandra = ScopeIsolationIntegrationTests.this.sessionCassandra;
 			assertThat(cassandra).isNotSameAs(sessionCassandra);
 			assertThat(cassandra.isRunning()).isTrue();
 			assertThat(sessionCassandra.isRunning()).isTrue();

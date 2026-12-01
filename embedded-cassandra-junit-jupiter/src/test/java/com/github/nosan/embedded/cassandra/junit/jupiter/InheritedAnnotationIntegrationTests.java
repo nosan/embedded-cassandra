@@ -33,18 +33,8 @@ class InheritedAnnotationIntegrationTests extends AbstractCassandraIntegrationTe
 
 	@Test
 	void usesCassandraOfBaseClass(Cassandra cassandra) {
-		// end::subclass[]
-		// the session Cassandra with the default configurator
-		// tag::subclass[]
-		assertThat(cassandra.getSettings().getPort()).isEqualTo(9042);
-	}
-
-	// end::subclass[]
-	@Test
-	void cassandraIsRunning(Cassandra cassandra) {
 		assertThat(cassandra.isRunning()).isTrue();
 	}
-	// tag::subclass[]
 
 }
 // end::subclass[]

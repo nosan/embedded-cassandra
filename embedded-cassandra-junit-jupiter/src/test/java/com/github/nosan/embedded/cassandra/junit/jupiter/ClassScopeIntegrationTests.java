@@ -16,11 +16,8 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
-import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
 
@@ -35,30 +32,26 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 // tag::class-scope[]
 @EmbeddedCassandra(configurator = TestCassandraConfigurator.class)
-// end::class-scope[]
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-// tag::class-scope[]
 class ClassScopeIntegrationTests {
 
 	// end::class-scope[]
-	private static Cassandra classCassandra;
+	private final Cassandra classCassandra;
+
+	ClassScopeIntegrationTests(Cassandra cassandra) {
+		this.classCassandra = cassandra;
+	}
 
 	// tag::class-scope[]
 	@Test
-	// end::class-scope[]
-	@Order(1)
-	// tag::class-scope[]
 	void usesRandomPorts(Cassandra cassandra) {
 		assertThat(cassandra.getSettings().getPort()).isNotEqualTo(9042);
 	}
 
 	// end::class-scope[]
 	@Test
-	@Order(2)
 	void sameCassandraForEveryTest(Cassandra first, Cassandra second) {
-		assertThat(first).isSameAs(second);
+		assertThat(first).isSameAs(second).isSameAs(this.classCassandra);
 		assertThat(first.isRunning()).isTrue();
-		classCassandra = first;
 	}
 
 	// tag::class-scope[]
@@ -70,6 +63,7 @@ class ClassScopeIntegrationTests {
 		void startsAnotherCassandra(Cassandra cassandra) {
 			// end::class-scope[]
 			// the Cassandra of the enclosing class keeps running next to this one
+			Cassandra classCassandra = ClassScopeIntegrationTests.this.classCassandra;
 			assertThat(cassandra).isNotSameAs(classCassandra);
 			assertThat(cassandra.isRunning()).isTrue();
 			assertThat(classCassandra.isRunning()).isTrue();

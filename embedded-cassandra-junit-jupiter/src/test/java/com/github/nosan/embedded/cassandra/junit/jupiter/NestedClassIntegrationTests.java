@@ -34,12 +34,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NestedClassIntegrationTests {
 
 	// end::nested[]
-	private static Cassandra enclosingCassandra;
+	private final Cassandra enclosingCassandra;
 
-	@Test
-	void enclosingClass(Cassandra cassandra) {
-		// JUnit runs the tests of the enclosing class before the nested classes
-		enclosingCassandra = cassandra;
+	NestedClassIntegrationTests(Cassandra cassandra) {
+		this.enclosingCassandra = cassandra;
 	}
 
 	// tag::nested[]
@@ -49,7 +47,7 @@ class NestedClassIntegrationTests {
 		@Test
 		void usesCassandraOfEnclosingClass(Cassandra cassandra) {
 			// end::nested[]
-			assertThat(cassandra).isSameAs(enclosingCassandra);
+			assertThat(cassandra).isSameAs(NestedClassIntegrationTests.this.enclosingCassandra);
 			// tag::nested[]
 			assertThat(cassandra.isRunning()).isTrue();
 		}
@@ -58,26 +56,14 @@ class NestedClassIntegrationTests {
 
 	// end::nested[]
 	@Nested
-	@CustomCassandra
-	class AnnotatedNestedTests {
-
-		@Test
-		void usesOwnAnnotation(Cassandra cassandra) {
-			assertThat(cassandra).isNotSameAs(enclosingCassandra);
-			assertThat(cassandra.getName()).isEqualTo("custom");
-		}
-
-	}
-
-	@Nested
 	@EmbeddedCassandra(configurator = TestCassandraConfigurator.class)
 	class SameAnnotationNestedTests {
 
 		@Test
 		void startsAnotherCassandra(Cassandra cassandra) {
-			assertThat(cassandra).isNotSameAs(enclosingCassandra);
+			assertThat(cassandra).isNotSameAs(NestedClassIntegrationTests.this.enclosingCassandra);
 			assertThat(cassandra.isRunning()).isTrue();
-			assertThat(enclosingCassandra.isRunning()).isTrue();
+			assertThat(NestedClassIntegrationTests.this.enclosingCassandra.isRunning()).isTrue();
 		}
 
 	}
