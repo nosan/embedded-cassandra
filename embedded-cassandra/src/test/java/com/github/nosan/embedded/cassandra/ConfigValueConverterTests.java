@@ -66,9 +66,9 @@ class ConfigValueConverterTests {
 	}
 
 	@Test
-	void convertInetAddressToHostName() throws IOException {
+	void convertInetAddressToIpAddress() throws IOException {
 		InetAddress address = InetAddress.getByAddress("localhost", new byte[] { 127, 0, 0, 1 });
-		assertThat(this.converter.convert(address)).isEqualTo("localhost");
+		assertThat(this.converter.convert(address)).isEqualTo("127.0.0.1");
 	}
 
 	@Test

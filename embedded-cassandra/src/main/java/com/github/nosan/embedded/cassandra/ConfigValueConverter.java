@@ -40,7 +40,7 @@ import com.github.nosan.embedded.cassandra.commons.Resource;
  * <li>{@link URI} and {@link URL} become their string form.</li>
  * <li>{@link Resource} becomes an absolute path if it is backed by a file, otherwise its
  * URI/URL.</li>
- * <li>{@link InetAddress} becomes its host name.</li>
+ * <li>{@link InetAddress} becomes its IP address, without a reverse DNS lookup.</li>
  * <li>{@link Map}, {@link Collection} and arrays are converted recursively.</li>
  * <li>Any other value is returned as is.</li>
  * </ul>
@@ -69,7 +69,7 @@ final class ConfigValueConverter {
 			return convertResource((Resource) value);
 		}
 		if (value instanceof InetAddress) {
-			return ((InetAddress) value).getHostName();
+			return ((InetAddress) value).getHostAddress();
 		}
 		if (value instanceof Map<?, ?>) {
 			Map<Object, Object> result = new LinkedHashMap<>();

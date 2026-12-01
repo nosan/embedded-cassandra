@@ -508,7 +508,7 @@ class DefaultCassandraDatabaseFactoryTests {
 		this.configProperties.put("test", InetAddress.getLoopbackAddress());
 		CassandraDatabase database = create(Version.parse("4.0"), workingDirectory);
 		Map<String, Object> configProperties = database.getConfigProperties();
-		assertThat(configProperties.get("test")).isEqualTo(InetAddress.getLoopbackAddress().getHostName());
+		assertThat(configProperties.get("test")).isEqualTo(InetAddress.getLoopbackAddress().getHostAddress());
 	}
 
 	private CassandraDatabase create(Version version, Path workingDirectory) throws Exception {
