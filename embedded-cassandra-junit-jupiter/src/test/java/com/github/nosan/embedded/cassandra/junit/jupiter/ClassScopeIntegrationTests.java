@@ -27,8 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for {@link EmbeddedCassandra} with the
- * {@link EmbeddedCassandra.Scope#CLASS class} scope, and a composed annotation on a test
- * method.
+ * {@link EmbeddedCassandra.Scope#CLASS class} scope, and an annotation on a test method.
  *
  * @author Dmytro Nosan
  */
@@ -60,25 +59,22 @@ class ClassScopeIntegrationTests {
 		classCassandra = first;
 	}
 
-	// tag::method[]
+	// tag::class-scope[]
 	@Test
-	// end::method[]
+	// end::class-scope[]
 	@Order(3)
-	// tag::method[]
-	@CustomCassandra
-	void methodAnnotationStartsAnotherCassandra(Cassandra cassandra) {
-		// end::method[]
+	// tag::class-scope[]
+	@EmbeddedCassandra(configurator = CustomConfigurator.class)
+	void startsAnotherCassandraForThisMethod(Cassandra cassandra) {
+		// end::class-scope[]
 		// the Cassandra of the class keeps running next to the one of this method
 		assertThat(cassandra).isNotSameAs(classCassandra);
 		assertThat(cassandra.isRunning()).isTrue();
 		assertThat(classCassandra.isRunning()).isTrue();
 		assertThat(cassandra.getSettings().getPort()).isNotEqualTo(classCassandra.getSettings().getPort());
-		// tag::method[]
+		// tag::class-scope[]
 		assertThat(cassandra.getName()).isEqualTo("custom");
 	}
-
-	// end::method[]
-	// tag::class-scope[]
 
 }
 // end::class-scope[]
