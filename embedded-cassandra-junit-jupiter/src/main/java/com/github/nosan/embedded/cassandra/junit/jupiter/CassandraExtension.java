@@ -17,6 +17,7 @@
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
 import java.lang.reflect.AnnotatedElement;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -92,9 +93,11 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 
 	private static Cassandra getCassandra(ExtensionContext context,
 			Class<? extends CassandraBuilderConfigurator> configurator, EmbeddedCassandra.Scope scope) {
-		// one Cassandra per configurator and store
-		return getStore(context, scope).getOrComputeIfAbsent(configurator, CassandraExtension::start,
-				RunningCassandra.class).cassandra;
+		// a store also sees the values of its parent stores, up to the session store,
+		// so the key includes the scope: otherwise a method or class Cassandra would
+		// reuse a session one
+		return getStore(context, scope).getOrComputeIfAbsent(new Key(scope, configurator),
+				(key) -> start(key.configurator), RunningCassandra.class).cassandra;
 	}
 
 	/**
@@ -133,6 +136,39 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 		Cassandra cassandra = new CassandraBuilder().configure(ReflectionSupport.newInstance(configurator)).build();
 		cassandra.start();
 		return new RunningCassandra(cassandra);
+	}
+
+	/**
+	 * Identifies a Cassandra in a store by its scope and configurator.
+	 */
+	private static final class Key {
+
+		private final EmbeddedCassandra.Scope scope;
+
+		private final Class<? extends CassandraBuilderConfigurator> configurator;
+
+		private Key(EmbeddedCassandra.Scope scope, Class<? extends CassandraBuilderConfigurator> configurator) {
+			this.scope = scope;
+			this.configurator = configurator;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (this == other) {
+				return true;
+			}
+			if (other == null || getClass() != other.getClass()) {
+				return false;
+			}
+			Key key = (Key) other;
+			return this.scope == key.scope && this.configurator.equals(key.configurator);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(this.scope, this.configurator);
+		}
+
 	}
 
 	/**
