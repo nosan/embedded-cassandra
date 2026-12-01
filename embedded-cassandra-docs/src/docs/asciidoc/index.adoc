@@ -21,23 +21,18 @@
 
 = Embedded Cassandra Reference Documentation
 
-Embedded Cassandra starts a real {apache-cassandra-ref}[Apache Cassandra] from your Java code and stops it when you
-are done.
-It is mostly used in integration tests, so your tests talk to the same database you run in production.
+Embedded Cassandra starts a real {apache-cassandra-ref}[Apache Cassandra] from your Java code, usually for
+integration tests.
 
-* <<getting-started>> -- add the dependency and start your first Cassandra.
-* <<core-concepts>> -- what happens when Cassandra starts and stops.
-* <<configuration>> -- how to change the version, ports, `cassandra.yaml` and everything else.
-* <<junit-jupiter>> -- start Cassandra for your JUnit tests with one annotation.
-* <<how-to-guides>> -- recipes: random ports, SSL, authentication, CQL scripts, and more.
-* <<frequently-asked-questions>> -- short answers to common questions.
+New here? Read <<getting-started>>, then <<junit-jupiter>> and <<testing>>. The other chapters are for reference.
 
 include::getting-started.adoc[leveloffset=+1]
-include::concepts.adoc[leveloffset=+1]
-include::configuration.adoc[leveloffset=+1]
 include::junit-jupiter.adoc[leveloffset=+1]
+include::testing.adoc[leveloffset=+1]
+include::configuration.adoc[leveloffset=+1]
 include::howto.adoc[leveloffset=+1]
 include::faq.adoc[leveloffset=+1]
+include::concepts.adoc[leveloffset=+1]
 
 [.text-right]
 Copyright &#169; 2020-{docyear}

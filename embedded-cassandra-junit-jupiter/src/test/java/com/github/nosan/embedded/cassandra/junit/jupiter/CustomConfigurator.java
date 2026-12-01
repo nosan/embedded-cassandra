@@ -24,7 +24,6 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  *
  * @author Dmytro Nosan
  */
-// tag::configurator[]
 public class CustomConfigurator implements CassandraBuilderConfigurator {
 
 	@Override
@@ -33,4 +32,3 @@ public class CustomConfigurator implements CassandraBuilderConfigurator {
 	}
 
 }
-// end::configurator[]

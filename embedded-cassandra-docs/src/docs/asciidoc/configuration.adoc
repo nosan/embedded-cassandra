@@ -6,31 +6,25 @@
 [[configuration]]
 = Configuration
 
-Everything is optional: `new CassandraBuilder().build()` already gives you a working Cassandra.
-This chapter goes through what you can change, and why you might want to.
-
-A small rule that applies everywhere: `addXxx(...)` methods add to what's already configured, and the methods
-without `add` replace it.
+Everything is optional: `new CassandraBuilder().build()` already works.
+Methods starting with `add` add to what's configured; the others replace it.
 
 [[configuration-version]]
 == Version
 
-Which Cassandra to run. The default is *5.0.9*, and any version from 4.0 on works.
+The default is *5.0.9*; any version from 4.0 on works.
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=version]
 ----
 
-IMPORTANT: Cassandra runs on the same JDK as your code, and not every Cassandra version supports every JDK.
-See <<faq-java-version>>.
+IMPORTANT: Your JDK must be supported by that Cassandra version; see <<faq-java-version>>.
 
 [[configuration-name]]
 == Name
 
-A name for the node, used in log messages.
-It helps to tell nodes apart in the logs when several of them run at the same time.
-By default, nodes are called `cassandra-0`, `cassandra-1`, and so on.
+Used in log messages, to tell nodes apart. The default is `cassandra-0`, `cassandra-1`, and so on.
 
 [source,java,indent=0]
 ----
@@ -40,64 +34,43 @@ include::{sources}/CassandraExamples.java[tag=name]
 [[configuration-config-properties]]
 == Config Properties
 
-Config properties are the settings from `cassandra.yaml`.
-You set only the ones you care about, and they are merged into the file; everything else stays as it is.
-This is the main way to configure Cassandra.
+The main way to configure Cassandra: settings from `cassandra.yaml`, merged into the default file.
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=config-property]
 ----
 
-A period reaches into nested settings.
-Above, `client_encryption_options.enabled` changes only `enabled` and keeps the other encryption options, so
+A period reaches into a nested setting and keeps the others next to it:
 
 [source,yaml,indent=0]
 ----
-native_transport_port: 9042
-client_encryption_options:
-  enabled: false
-  optional: true
+native_transport_port: 9000     # was 9042
+audit_logging_options:
+  enabled: true                 # was false
+  logger:                       # unchanged
+    - class_name: BinAuditLogger
 ----
 
-becomes
-
-[source,yaml,indent=0]
-----
-native_transport_port: 9000
-client_encryption_options:
-  enabled: true
-  optional: true
-----
-
-A few more things worth knowing:
-
-* If a key itself contains a period, escape it: `addConfigProperty("parent.child\\.with\\.dots", "value")`.
-* A `Map` value is merged into the existing map, while any other value, including a list, replaces the old one.
-* `null` removes a setting, e.g. `addConfigProperty("client_encryption_options.keystore", null)`.
-* Paths, files, URLs and resources are written as plain strings, and a port set to `0` becomes a free port (see
-<<howto-random-ports>>).
+* Escape a period that is part of a key: `addConfigProperty("parent.child\\.with\\.dots", "value")`.
+* A `Map` is merged into the existing map; any other value, including a list, replaces it.
+* `null` removes a setting.
+* A port set to `0` becomes a free port (see <<howto-random-ports>>).
 
 [[configuration-config-file]]
 == Configuration File
 
-By default, Cassandra starts from the `cassandra.yaml` that comes with it.
-If you already have your own file, use it as the base instead:
+Use your own `cassandra.yaml` instead of the default one. Config properties are still merged on top of it.
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=config-file]
 ----
 
-Your config properties are still merged on top of it, and the file itself is never changed.
-
 [[configuration-system-properties]]
 == System Properties
 
-These are passed to Cassandra's JVM as `-Dname=value`.
-Cassandra reads many startup flags this way, for example to change ports or JMX, or to start faster (see
-<<howto-faster-startup>>).
-Don't add the `-D` yourself.
+Passed to Cassandra's JVM as `-Dname=value`, e.g., for ports or a faster start (see <<howto-faster-startup>>).
 
 [source,java,indent=0]
 ----
@@ -107,37 +80,31 @@ include::{sources}/CassandraExamples.java[tag=system-property]
 [[configuration-environment-variables]]
 == Environment Variables
 
-These are set for the Cassandra process.
-The one you'll use most is `JAVA_HOME`, to run Cassandra on a different JDK than your tests:
+Set for the Cassandra process. Most often `JAVA_HOME`, to run Cassandra on another JDK:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=environment-variable]
 ----
 
-NOTE: If you don't set `JAVA_HOME`, Cassandra runs on the same JDK as your code.
-
 [[configuration-jvm-options]]
 == JVM Options
 
-Options for Cassandra's JVM: memory, garbage collection, debugging.
+Options for Cassandra's JVM, e.g., its heap:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=jvm-options]
 ----
 
-By default, Cassandra sizes its heap from the machine's memory, e.g., about 8 GB on a CI machine with 16 GB, which is
-often too much for tests and CI, so it's worth setting a limit.
-Several instances, e.g., the ones that tests run at the same time, can otherwise use up all the memory of the machine,
-which then stalls instead of failing.
+By default, Cassandra takes half of the machine's memory, which is too much for tests and CI.
+Always set `-Xms` and `-Xmx` together, otherwise Cassandra may fail to start.
 
 [[configuration-working-directory]]
 == Working Directory
 
-Where Cassandra's files live while it runs (see <<concepts-working-directory>>).
-By default, it's a new temporary directory.
-Pick your own if you want to find it easily, e.g. under `target/`:
+Where Cassandra's files live while it runs; by default, a new temporary directory.
+Put it into your build directory to find it easily:
 
 [source,java,indent=0]
 ----
@@ -147,9 +114,7 @@ include::{sources}/CassandraExamples.java[tag=working-directory]
 [[configuration-working-directory-initializer]]
 == Working Directory Initializer
 
-The initializer puts Cassandra's files into the working directory before Cassandra starts.
-The default one takes the downloaded Cassandra and copies it in.
-You rarely need to change it; the most common reason is to keep files that are already there:
+Copies Cassandra's files into the working directory. You rarely need to change it, e.g., to keep existing files:
 
 [source,java,indent=0]
 ----
@@ -159,16 +124,10 @@ include::{sources}/CassandraExamples.java[tag=working-directory-initializer-skip
 [[configuration-cassandra-directory-provider]]
 === Where Cassandra Comes From
 
-The initializer asks a `CassandraDirectoryProvider` for the Cassandra files.
-The default one downloads them:
+By default, Cassandra is downloaded from the Apache servers to `~/.embedded-cassandra/<version>`, once per version,
+and checked against its published checksum.
 
-. It looks in `~/.embedded-cassandra/<version>`. If Cassandra is already there, it's used right away.
-. Otherwise, it downloads Cassandra from `downloads.apache.org`, or from `archive.apache.org` for older versions.
-. It checks the download against its published checksum, and unpacks it.
-
-Parallel builds are safe: only one of them downloads a version, and the others wait.
-
-To download somewhere other than your home directory:
+To download somewhere else:
 
 [source,java,indent=0]
 ----
@@ -182,23 +141,21 @@ To go through a proxy:
 include::{sources}/CassandraExamples.java[tag=proxy]
 ----
 
-If you download from a mirror that has no checksum files, the download fails, because it can't be verified.
-If you trust that mirror, you can make the check optional.
-
-CAUTION: Without a checksum, a broken or tampered download is not detected. Only do this for a location you trust.
-
+To download from a mirror without checksums:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=checksum-not-required]
 ----
 
-You can also skip the download altogether and use a Cassandra you already have; see <<howto-local-distribution>>.
+CAUTION: Without a checksum, a broken or tampered download isn't detected.
+
+To skip the download, see <<howto-local-distribution>>.
 
 [[configuration-working-directory-customizer]]
 == Working Directory Customizer
 
-A customizer changes the working directory after Cassandra's files are in place and before Cassandra starts:
+Changes the working directory before Cassandra starts:
 
 [source,java,indent=0]
 ----
@@ -208,41 +165,32 @@ include::{sources}/CassandraExamples.java[tag=working-directory-customizer]
 [[configuration-working-directory-resources]]
 === Adding Files
 
-Most of the time, you just want to drop a file in, such as a certificate, a jar, or `cassandra-rackdc.properties`.
-There's a shortcut for that:
+To just copy a file in, such as a certificate or a jar:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=add-resource]
 ----
 
-The path is relative to the working directory, and an existing file is replaced.
-
 [[configuration-working-directory-destroyer]]
 == Working Directory Destroyer
 
-The destroyer cleans up after Cassandra stops.
-By default, it deletes the whole working directory.
-
-When a test fails, though, you usually want to see what Cassandra logged.
-`keepOnFailure()` keeps the directory only if Cassandra failed to start or crashed, and deletes it otherwise:
+Cleans up after Cassandra stops; by default, it deletes the whole working directory.
+To keep the logs when Cassandra fails to start or crashes:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=working-directory-destroyer-keep-on-failure]
 ----
 
-TIP: This is the destroyer to use on CI: after a failure, look at `logs/system.log` and the generated configuration in
-`conf/`, or keep the directory as a build artifact.
-
-You can also keep the directory every time:
+To never delete it:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=working-directory-destroyer-nothing]
 ----
 
-Or delete only some of it, e.g. the data:
+To delete only some of it:
 
 [source,java,indent=0]
 ----
@@ -252,8 +200,7 @@ include::{sources}/CassandraExamples.java[tag=working-directory-destroyer-delete
 [[configuration-startup-timeout]]
 == Startup Timeout
 
-How long `start()` waits for Cassandra to become ready. The default is *2 minutes*, not counting the download.
-On a slow or busy CI machine, you may need more:
+How long `start()` waits for Cassandra, not counting the download. The default is *2 minutes*.
 
 [source,java,indent=0]
 ----
@@ -263,9 +210,7 @@ include::{sources}/CassandraExamples.java[tag=startup-timeout]
 [[configuration-shutdown-hook]]
 == Shutdown Hook
 
-If your program exits without calling `stop()`, for example because a test run was cancelled, a shutdown hook
-still stops Cassandra, so no process is left behind.
-It's on by default, and you can turn it off:
+Stops Cassandra if your program exits without calling `stop()`. It's on by default:
 
 [source,java,indent=0]
 ----
@@ -275,33 +220,27 @@ include::{sources}/CassandraExamples.java[tag=shutdown-hook]
 [[configuration-logger]]
 == Logger
 
-Everything Cassandra prints is forwarded to an SLF4J logger, by default `com.github.nosan.embedded.cassandra.Cassandra`:
+Cassandra's output goes to an SLF4J logger, by default `com.github.nosan.embedded.cassandra.Cassandra`.
+Set it to `WARN` for a quieter test output; Cassandra still writes its full logs to `logs/` in the working directory.
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=logger]
 ----
 
-Cassandra logs a lot on startup, so your test output can get long.
-If you only want to see problems, set this logger to `WARN`.
-Nothing is lost: Cassandra still writes its own log files to `logs/` in the working directory.
-
-The library's own messages, like "Cassandra 'cassandra-0' started in 12.3 s. Listening for CQL clients on
-127.0.0.1:9042", come from other loggers under `com.github.nosan.embedded.cassandra`, so you still see them.
-
 [[configuration-configurator]]
 == Reusable Configuration
 
-When several tests need the same setup, put it in a `CassandraBuilderConfigurator` and apply it with
-`configure(...)`:
+Put a setup that you use more than once into a `CassandraBuilderConfigurator`:
 
-[source,java]
+[source,java,indent=0]
 ----
-CassandraBuilderConfigurator smallHeap = builder -> builder.addJvmOptions("-Xms256m", "-Xmx512m");
-
-Cassandra cassandra = new CassandraBuilder()
-        .configure(smallHeap)
-        .build();
+include::{sources}/CassandraExamples.java[tag=configurator]
 ----
 
-Configurators are also how you configure Cassandra in <<junit-jupiter,JUnit tests>>.
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=configure]
+----
+
+Configurators also configure Cassandra in <<junit-jupiter,JUnit tests>>.

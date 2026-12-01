@@ -28,7 +28,6 @@ import com.github.nosan.embedded.cassandra.WorkingDirectoryDestroyer;
  *
  * @author Dmytro Nosan
  */
-// tag::configurator[]
 public class TestCassandraConfigurator implements CassandraBuilderConfigurator {
 
 	@Override
@@ -49,4 +48,3 @@ public class TestCassandraConfigurator implements CassandraBuilderConfigurator {
 	}
 
 }
-// end::configurator[]

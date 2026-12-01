@@ -1,0 +1,58 @@
+:source-highlighter: rouge
+:sources: ../../../../embedded-cassandra/src/test/java/examples
+:jupiter-sources: ../../../../embedded-cassandra-junit-jupiter/src/test/java/com/github/nosan/embedded/cassandra/junit/jupiter
+
+[[testing]]
+= Recommended Setup for Tests
+
+Cassandra's defaults are made for production.
+With the setup below, tests start Cassandra once, in seconds, with little memory, and keep the logs when it fails.
+
+[[testing-configurator]]
+== One Configurator
+
+[source,java,indent=0]
+----
+include::{sources}/TestCassandraConfigurator.java[tag=configurator]
+----
+
+* *Random ports*: no clash with another Cassandra or another build (see <<howto-random-ports>>).
+* *512 MB heap*: by default, Cassandra takes half of the machine's memory, and a few of them can stall a CI
+machine (see <<configuration-jvm-options>>).
+* *Ring delay of 1 second*: a single node doesn't need to wait 30 seconds for other nodes
+(see <<howto-faster-startup>>).
+* *No snapshots*: `TRUNCATE` and `DROP` stay fast.
+* *Keep on failure*: the logs survive a failed start. The `Starting Cassandra ... in '...'` line of your test output
+tells you where they are.
+
+WARNING: Don't use this in production: without snapshots, a `TRUNCATE` or `DROP` can't be undone.
+
+[[testing-one-cassandra]]
+== One Cassandra for the Whole Test Run
+
+Declare the annotation once, on an interface (see <<junit-jupiter-interfaces>>):
+
+[source,java,indent=0]
+----
+include::{jupiter-sources}/SharedCassandra.java[tag=shared-cassandra]
+----
+
+Every test class that implements it uses the same Cassandra, started only once.
+
+[[testing-isolation]]
+== Keep Tests Independent
+
+Give each test class its own keyspace, and empty its tables before each test:
+
+[source,java,indent=0]
+----
+include::{jupiter-sources}/KeyspacePerClassIntegrationTests.java[tag=keyspace-per-class]
+----
+
+[[testing-ci]]
+== On CI
+
+* Cache `~/.embedded-cassandra`, so Cassandra is downloaded only once.
+* Use a JDK that your Cassandra version supports (see <<faq-java-version>>).
+* Put the working directories into your build directory (`target/` or `build/`), and archive their `logs/` when a
+build fails (see <<configuration-working-directory>>).

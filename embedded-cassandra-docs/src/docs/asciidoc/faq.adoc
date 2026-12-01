@@ -6,78 +6,48 @@
 [[faq-os]]
 == Does it work on Windows?
 
-Not directly.
-Cassandra 4.0 and newer no longer ship Windows start scripts, so use WSL.
-Linux and macOS work, and both are tested.
+Only through WSL, because Cassandra 4.0 and newer have no Windows scripts. Linux and macOS work.
 
 [[faq-versions]]
 == Which Cassandra versions can I use?
 
-4.0 and newer.
-The library is tested with the latest 4.0, 4.1 and 5.0 releases, and defaults to 5.0.9.
+4.0 and newer; the default is 5.0.9.
 
-NOTE: Cassandra 4.0 does not start on Macs with Apple Silicon, because the JNA library it bundles has no native code
-for them. Use Cassandra 4.1 or newer there.
+NOTE: Cassandra 4.0 doesn't start on Apple Silicon Macs. Use 4.1 or newer there.
 
 [[faq-java-version]]
 == Which Java does Cassandra run on?
 
-By default, the same JDK as your code.
-That matters because each Cassandra version supports only some Java versions: 4.x runs on Java 8 and 11, and 5.0
-on Java 11 and 17.
-For example, if your tests run on Java 21 and you start Cassandra 4.1, point Cassandra to a JDK it supports:
+The same JDK as your code, unless you set `JAVA_HOME`.
+Cassandra 4.x runs on Java 8 and 11, and 5.0 on Java 11 and 17:
 
-[source,java]
+[source,java,indent=0]
 ----
-new CassandraBuilder()
-        .addEnvironmentVariable("JAVA_HOME", "/path/to/jdk-11")
-        .build();
+include::{sources}/CassandraExamples.java[tag=environment-variable]
 ----
-
-[[faq-dependencies]]
-== What does the library depend on?
-
-Just three libraries:
-
-* `commons-compress` ({commons-compress-version}) unpacks the downloaded Cassandra;
-* `snakeyaml` ({snakeyaml-version}) reads and writes `cassandra.yaml`;
-* `logback-classic` ({logback-classic-version}) for logging through SLF4J.
 
 [[faq-multiple-instances]]
 == Can I run more than one Cassandra?
 
-Yes.
-Each one has its own files, so they never share data.
-They do need different ports, so use <<howto-random-ports,random ports>>.
-Each one is also a separate JVM with its own memory, so consider <<configuration-jvm-options,limiting the heap>>.
+Yes, each with its own data.
+Give them <<howto-random-ports,random ports>> and a <<configuration-jvm-options,limited heap>>.
+They are separate databases, not a cluster.
 
-NOTE: These are independent databases, not a cluster, unless you configure them to join each other.
+[[faq-download-location]]
+== Where is Cassandra downloaded from, and to?
 
-[[faq-download-urls]]
-== Where is Cassandra downloaded from?
-
-From the official Apache servers: `downloads.apache.org` for current releases, and `archive.apache.org` for older
-ones.
-See <<configuration-cassandra-directory-provider>> to use a proxy or another location.
+From `downloads.apache.org` or `archive.apache.org`, to `~/.embedded-cassandra/<version>/`, shared by all your
+projects.
+You can delete it at any time; it's downloaded again when needed.
+To use a proxy or another location, see <<configuration-cassandra-directory-provider>>.
 
 [[faq-checksum]]
 == Why does the download fail with "Could not download any checksum"?
 
-Every download is checked against the checksum Apache publishes next to it.
-If no checksum can be downloaded, the archive can't be trusted, so it's rejected.
-Usually a proxy or mirror blocks the checksum files.
-If you trust that location, you can make the check optional; see <<configuration-cassandra-directory-provider>>.
-
-[[faq-download-location]]
-== Where do the downloads go, and can I delete them?
-
-To `~/.embedded-cassandra/<version>/`, shared by all your projects.
-Deleting the folder is safe; it's downloaded again the next time it's needed.
+The download can't be verified, usually because a proxy or mirror blocks the checksum files.
+See <<configuration-cassandra-directory-provider>>.
 
 [[faq-first-start-slow]]
 == Why is the first start so slow?
 
-The first time, Cassandra is downloaded and unpacked, which is tens of megabytes.
-After that, the files are only copied, which takes a few seconds, but Cassandra itself still needs about half a
-minute to start, most of it waiting for other nodes.
-A single node can skip most of that wait; see <<howto-faster-startup>>.
+Cassandra is downloaded first. After that, a start takes about 30 seconds, or a few with <<howto-faster-startup>>.

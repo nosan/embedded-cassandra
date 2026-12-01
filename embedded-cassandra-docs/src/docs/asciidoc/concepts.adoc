@@ -4,63 +4,42 @@
 :resources: ../../../../embedded-cassandra/src/test/resources
 
 [[core-concepts]]
-= Core Concepts
+= How It Works
 
-You can use the library without reading this chapter, but it helps when something doesn't work as you expect.
+You don't need this chapter to use the library, but it helps when something goes wrong.
 
 [[concepts-cassandra]]
 == Cassandra and CassandraBuilder
 
-`Cassandra` is one Cassandra node.
-You start it, stop it, and ask it where it listens.
+`Cassandra` is one node: you start it, stop it, and ask where it listens.
+`CassandraBuilder` collects what you want, and `build()` turns it into a `Cassandra`:
 
-You get one from `CassandraBuilder`.
-The builder collects what you want (version, ports, configuration, memory, ...) and `build()` turns it into a
-`Cassandra`:
-
-[source,java]
+[source,java,indent=0]
 ----
-Cassandra cassandra = new CassandraBuilder()
-        .version("5.0.9")
-        .addConfigProperty("num_tokens", 1)
-        .build();
+include::{sources}/CassandraExamples.java[tag=builder]
 ----
 
-Building is cheap and starts nothing.
-Every `build()` gives you a new, independent node, and the same node can be started and stopped again.
-If something goes wrong while starting or stopping, you get a `CassandraException`.
-Its message includes what Cassandra printed, which usually tells you the cause.
+Every `build()` gives a new, independent node, which can be started and stopped several times.
+Failures throw a `CassandraException` with what Cassandra printed.
 
 [[concepts-lifecycle]]
 == What Happens on Start and Stop
 
-When you call `start()`:
+`start()`:
 
-. *Cassandra's files are prepared.*
-Each node gets its own directory, the _working directory_, with a full copy of Cassandra.
-The copy comes from `~/.embedded-cassandra`, where each version is downloaded only once.
-. *Your extra files are added*, for example certificates or additional jars.
-. *The configuration is written.*
-Your settings are merged into `cassandra.yaml`, and the result is saved as a new file, so the original stays
-untouched.
-Ports set to `0` are replaced with free ports here.
-. *Cassandra is launched* with `bin/cassandra -f`.
-. *`start()` waits* until Cassandra says it's ready and the client port is open.
-If Cassandra dies first, or takes longer than the <<configuration-startup-timeout,startup timeout>>, it is stopped
-and you get an exception.
+. copies Cassandra into the node's own _working directory_ (downloading it once to `~/.embedded-cassandra`);
+. adds your files, such as certificates or jars;
+. writes `cassandra.yaml` with your settings, and replaces ports set to `0` with free ones;
+. runs `bin/cassandra -f`, and waits until Cassandra accepts clients, or fails after the
+<<configuration-startup-timeout,startup timeout>>.
 
-When you call `stop()`, Cassandra is asked to shut down, and killed if it doesn't within 10 seconds.
-Then the working directory is deleted.
-If Cassandra crashes on its own, the same cleanup happens automatically.
-
-To keep the working directory when something fails, so you can read the logs, see
-<<configuration-working-directory-destroyer>>.
+`stop()` shuts Cassandra down, kills it after 10 seconds if needed, and deletes the working directory.
+The same happens if Cassandra crashes.
 
 [[concepts-working-directory]]
 == Working Directory
 
-The working directory is Cassandra's home while it runs.
-It looks like an ordinary Cassandra installation:
+Each node's own copy of Cassandra:
 
 ----
 <working directory>
@@ -71,59 +50,36 @@ It looks like an ordinary Cassandra installation:
 └── logs/     system.log, debug.log, gc.log
 ----
 
-Because every node has its own directory, two nodes never share data or configuration.
-By default, the directory is a new temporary directory that is deleted on stop.
-
-Three hooks control it, and each is described in <<configuration>>:
-
-* the _initializer_ fills it with Cassandra's files;
-* _customizers_ change it afterwards, for example add a file;
-* the _destroyer_ cleans it up after Cassandra stops.
+The initializer fills it, customizers change it, and the destroyer cleans it up; see <<configuration>>.
 
 [[concepts-configuration-layers]]
 == Where Settings Go
 
-Cassandra can be configured in several places, and the builder has a method for each:
-
-* `addConfigProperty(...)` changes `cassandra.yaml`. Use it for almost everything: ports, timeouts,
-authentication, encryption.
-* `configFile(...)` replaces the whole `cassandra.yaml`, if you already have one.
-* `addSystemProperty(...)` passes `-Dname=value` to Cassandra's JVM, for startup flags like
-`cassandra.superuser_setup_delay_ms`.
-* `addJvmOptions(...)` passes JVM options, such as `-Xmx512m`.
-* `addEnvironmentVariable(...)` sets environment variables, such as `JAVA_HOME`.
-
-If the same setting is in two places, Cassandra decides which wins.
-For example, the `cassandra.native_transport_port` system property beats `native_transport_port` in `cassandra.yaml`.
+* `addConfigProperty(...)`: `cassandra.yaml`, for almost everything.
+* `configFile(...)`: your own `cassandra.yaml`.
+* `addSystemProperty(...)`: `-Dname=value` startup flags.
+* `addJvmOptions(...)`: JVM options, such as the heap.
+* `addEnvironmentVariable(...)`: environment variables, such as `JAVA_HOME`.
 
 [[concepts-settings]]
 == Settings
 
-Once Cassandra has started, `cassandra.getSettings()` tells you how it actually runs.
-Most of the time you need just the address and port to connect your driver:
+After `start()`, `getSettings()` returns how Cassandra really runs, including random ports:
 
-[source,java]
+[source,java,indent=0]
 ----
-Settings settings = cassandra.getSettings();
-InetSocketAddress contactPoint = new InetSocketAddress(settings.getAddress(), settings.getPort());
+include::{sources}/CassandraExamples.java[tag=settings]
 ----
 
-These are the real values, so they are right even when ports were chosen randomly.
-`Settings` also has the SSL port, the generated `cassandra.yaml`, and the final properties and options passed to
-Cassandra.
-Before `start()`, there are no settings yet, and `getSettings()` throws an exception.
+It also has the SSL port, the generated `cassandra.yaml`, and the final options. Before `start()`, it throws.
 
 [[concepts-resources]]
 == Resources
 
-When the library needs a file from you, such as a `cassandra.yaml` or a certificate, it takes a `Resource`.
-Use `ClassPathResource` for a file on the class path, `FileSystemResource` for a file on disk, or `UrlResource` for
-a URL.
+Files you pass in are `Resource`s: `ClassPathResource`, `FileSystemResource` or `UrlResource`.
 
 [[concepts-cql]]
 == CQL Scripts
 
-`CqlScript` reads CQL statements from a file or a string, removes comments, and splits them on `;`, so you can run
-them one by one with your driver.
-`CqlDataSet` groups several scripts that run in order, for example a schema and then test data.
+`CqlScript` splits a CQL file or string into statements; `CqlDataSet` runs several scripts in order.
 See <<howto-cql>>.
