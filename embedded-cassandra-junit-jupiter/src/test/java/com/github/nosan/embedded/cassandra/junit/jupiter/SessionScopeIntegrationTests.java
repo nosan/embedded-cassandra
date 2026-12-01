@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package examples;
+package com.github.nosan.embedded.cassandra.junit.jupiter;
 
 import java.net.InetSocketAddress;
 
@@ -27,13 +27,14 @@ import com.github.nosan.embedded.cassandra.Settings;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests for {@link CassandraExtension}, also used as an example in the documentation.
+ * Integration tests for {@link EmbeddedCassandra} with the default
+ * {@link EmbeddedCassandra.Scope#SESSION session} scope.
  *
  * @author Dmytro Nosan
  */
 // tag::usage[]
 @EmbeddedCassandra
-class CassandraExtensionIntegrationTests {
+class SessionScopeIntegrationTests {
 
 	@Test
 	void createKeyspace(Settings settings) {
@@ -52,6 +53,7 @@ class CassandraExtensionIntegrationTests {
 	void sameCassandraForEveryTest(Cassandra first, Cassandra second) {
 		assertThat(first).isSameAs(second);
 		assertThat(first.isRunning()).isTrue();
+		assertThat(first.getSettings().getPort()).isEqualTo(9042);
 	}
 	// tag::usage[]
 

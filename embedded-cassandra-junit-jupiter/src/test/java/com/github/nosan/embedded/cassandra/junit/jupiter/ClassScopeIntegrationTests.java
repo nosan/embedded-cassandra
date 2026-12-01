@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package examples;
+package com.github.nosan.embedded.cassandra.junit.jupiter;
 
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -22,35 +22,37 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
-import com.github.nosan.embedded.cassandra.CassandraBuilder;
-import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
 import com.github.nosan.embedded.cassandra.Settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests for {@link CassandraExtension} with a configurator and the
- * {@link EmbeddedCassandra.Scope#CLASS class} scope.
+ * Integration tests for {@link EmbeddedCassandra} with the
+ * {@link EmbeddedCassandra.Scope#CLASS class} scope, and a composed annotation on a test
+ * method.
  *
  * @author Dmytro Nosan
  */
-// tag::usage[]
+// tag::class-scope[]
 @EmbeddedCassandra(configurator = RandomPortsConfigurator.class, scope = EmbeddedCassandra.Scope.CLASS)
+// end::class-scope[]
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class CassandraExtensionClassScopeIntegrationTests {
+// tag::class-scope[]
+class ClassScopeIntegrationTests {
 
-	// end::usage[]
+	// end::class-scope[]
 	private static Cassandra classCassandra;
 
-	// tag::usage[]
-
+	// tag::class-scope[]
 	@Test
+	// end::class-scope[]
 	@Order(1)
+	// tag::class-scope[]
 	void usesRandomPorts(Settings settings) {
 		assertThat(settings.getPort()).isNotEqualTo(9042);
 	}
 
-	// end::usage[]
+	// end::class-scope[]
 	@Test
 	@Order(2)
 	void sameCassandraForEveryTest(Cassandra first, Cassandra second) {
@@ -59,30 +61,25 @@ class CassandraExtensionClassScopeIntegrationTests {
 		classCassandra = first;
 	}
 
+	// tag::method[]
 	@Test
+	// end::method[]
 	@Order(3)
-	@EmbeddedCassandra(configurator = CustomNameConfigurator.class)
+	// tag::method[]
+	@CustomCassandra
 	void methodAnnotationStartsAnotherCassandra(Cassandra cassandra) {
+		// end::method[]
 		// the Cassandra of the class keeps running next to the one of this method
 		assertThat(cassandra).isNotSameAs(classCassandra);
 		assertThat(cassandra.isRunning()).isTrue();
 		assertThat(classCassandra.isRunning()).isTrue();
 		assertThat(cassandra.getSettings().getPort()).isNotEqualTo(classCassandra.getSettings().getPort());
+		// tag::method[]
 		assertThat(cassandra.getName()).isEqualTo("custom");
 	}
 
-	/**
-	 * Random ports and a custom name.
-	 */
-	public static final class CustomNameConfigurator implements CassandraBuilderConfigurator {
-
-		@Override
-		public void configure(CassandraBuilder builder) {
-			builder.configure(new RandomPortsConfigurator()).name("custom");
-		}
-
-	}
-	// tag::usage[]
+	// end::method[]
+	// tag::class-scope[]
 
 }
-// end::usage[]
+// end::class-scope[]

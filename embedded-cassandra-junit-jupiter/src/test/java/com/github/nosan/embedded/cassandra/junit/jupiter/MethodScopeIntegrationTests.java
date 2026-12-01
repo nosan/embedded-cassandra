@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package examples;
+package com.github.nosan.embedded.cassandra.junit.jupiter;
 
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -26,14 +26,14 @@ import com.github.nosan.embedded.cassandra.Cassandra;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests for {@link CassandraExtension} with the {@link EmbeddedCassandra.Scope#METHOD
- * method} scope.
+ * Integration tests for {@link EmbeddedCassandra} with the
+ * {@link EmbeddedCassandra.Scope#METHOD method} scope.
  *
  * @author Dmytro Nosan
  */
 @EmbeddedCassandra(configurator = RandomPortsConfigurator.class, scope = EmbeddedCassandra.Scope.METHOD)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class CassandraExtensionMethodScopeIntegrationTests {
+class MethodScopeIntegrationTests {
 
 	private static Cassandra previous;
 

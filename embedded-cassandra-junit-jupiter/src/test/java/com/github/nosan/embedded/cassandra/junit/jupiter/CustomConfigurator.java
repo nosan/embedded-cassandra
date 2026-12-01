@@ -14,26 +14,22 @@
  * limitations under the License.
  */
 
-package examples;
+package com.github.nosan.embedded.cassandra.junit.jupiter;
 
 import com.github.nosan.embedded.cassandra.CassandraBuilder;
 import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
-import com.github.nosan.embedded.cassandra.SimpleSeedProviderConfigurator;
 
 /**
- * Configures Cassandra to use random ports, so that it can run next to other instances.
+ * A configurator for {@link CustomCassandra}: random ports and a custom name.
  *
  * @author Dmytro Nosan
  */
 // tag::configurator[]
-public final class RandomPortsConfigurator implements CassandraBuilderConfigurator {
+public class CustomConfigurator implements CassandraBuilderConfigurator {
 
 	@Override
 	public void configure(CassandraBuilder builder) {
-		builder.addSystemProperty("cassandra.native_transport_port", 0)
-			.addSystemProperty("cassandra.storage_port", 0)
-			.addSystemProperty("cassandra.jmx.local.port", 0)
-			.configure(new SimpleSeedProviderConfigurator("localhost:0"));
+		builder.configure(new RandomPortsConfigurator()).name("custom");
 	}
 
 }

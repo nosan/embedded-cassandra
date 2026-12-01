@@ -14,6 +14,7 @@
 
     <modules>
         <module>embedded-cassandra</module>
+        <module>embedded-cassandra-junit-jupiter</module>
         <module>embedded-cassandra-docs</module>
     </modules>
 
@@ -109,9 +110,11 @@
                 <version>${assertj.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.junit.jupiter</groupId>
-                <artifactId>junit-jupiter</artifactId>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
                 <version>${junit5.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
             <dependency>
                 <groupId>org.apache.cassandra</groupId>

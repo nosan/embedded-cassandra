@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package examples;
+package com.github.nosan.embedded.cassandra.junit.jupiter;
 
 import java.lang.reflect.AnnotatedElement;
 import java.util.Optional;
@@ -37,13 +37,17 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
 import com.github.nosan.embedded.cassandra.Settings;
 
 /**
- * JUnit extension that starts Cassandra for {@link EmbeddedCassandra @EmbeddedCassandra}
- * test classes.
+ * JUnit Jupiter extension that starts an embedded {@link Cassandra} for test classes and
+ * test methods annotated with {@link EmbeddedCassandra @EmbeddedCassandra}, and resolves
+ * {@link Cassandra} and {@link Settings} parameters.
+ * <p>
+ * Cassandra is kept in an {@link ExtensionContext.Store} that matches its
+ * {@link EmbeddedCassandra#scope() scope}, and is stopped when JUnit closes that store.
  *
  * @author Dmytro Nosan
  * @see EmbeddedCassandra
+ * @since 5.1.0
  */
-// tag::extension[]
 public final class CassandraExtension implements BeforeAllCallback, BeforeEachCallback, ParameterResolver {
 
 	private static final Namespace NAMESPACE = Namespace.create(CassandraExtension.class);
@@ -92,7 +96,7 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 
 	private static Cassandra getCassandra(ExtensionContext context,
 			Class<? extends CassandraBuilderConfigurator> configurator, EmbeddedCassandra.Scope scope) {
-		// the configurator is the key: one Cassandra per configurator and store
+		// one Cassandra per configurator and store
 		return getStore(context, scope).getOrComputeIfAbsent(configurator, CassandraExtension::start,
 				RunningCassandra.class).cassandra;
 	}
@@ -102,7 +106,8 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 	}
 
 	/**
-	 * Returns the store that holds Cassandra, which JUnit closes at the end of the scope.
+	 * Returns the store that holds Cassandra; JUnit closes it, and so stops Cassandra, at
+	 * the end of the scope.
 	 */
 	private static Store getStore(ExtensionContext context, EmbeddedCassandra.Scope scope) {
 		switch (scope) {
@@ -144,4 +149,3 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 	}
 
 }
-// end::extension[]
