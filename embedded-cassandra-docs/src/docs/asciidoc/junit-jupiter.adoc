@@ -85,6 +85,10 @@ include::{jupiter-sources}/RandomPortsConfigurator.java[tag=configurator]
 
 With the `LAUNCHER_SESSION` scope, the configurator also tells Cassandra instances apart: test classes with the same
 configurator share one Cassandra, and a different configurator starts a separate one.
+Configurators are compared by their class: two configurator classes start two instances, even if they configure
+Cassandra the same way.
+To share one Cassandra, use the same configurator class, e.g., through a
+<<junit-jupiter-composed-annotations,composed annotation>>.
 Several instances may run at the same time, e.g., a session one and a class one, or the ones of a class and of its
 `@Nested` class, so they can't all listen on the same ports; random ports solve that.
 

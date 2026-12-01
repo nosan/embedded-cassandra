@@ -47,7 +47,13 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  */
 public final class CassandraExtension implements BeforeAllCallback, ParameterResolver {
 
-	private static final Namespace NAMESPACE = Namespace.create(CassandraExtension.class);
+	// a namespace per scope: the store of a test class also sees the values of the
+	// launcher session store, whose keys are configurators, which can be test classes too
+	private static final Namespace TEST_CLASS = Namespace.create(CassandraExtension.class,
+			EmbeddedCassandra.Scope.TEST_CLASS);
+
+	private static final Namespace LAUNCHER_SESSION = Namespace.create(CassandraExtension.class,
+			EmbeddedCassandra.Scope.LAUNCHER_SESSION);
 
 	@Override
 	public void beforeAll(ExtensionContext context) {
@@ -73,7 +79,7 @@ public final class CassandraExtension implements BeforeAllCallback, ParameterRes
 					() -> new ExtensionConfigurationException("@EmbeddedCassandra is not present on " + testClass));
 		if (annotation.scope() == EmbeddedCassandra.Scope.LAUNCHER_SESSION) {
 			// test classes with the same configurator share Cassandra
-			return context.getStore(StoreScope.LAUNCHER_SESSION, NAMESPACE)
+			return context.getStore(StoreScope.LAUNCHER_SESSION, LAUNCHER_SESSION)
 				.getOrComputeIfAbsent(annotation.configurator(), CassandraExtension::start,
 						RunningCassandra.class).cassandra;
 		}
@@ -89,7 +95,7 @@ public final class CassandraExtension implements BeforeAllCallback, ParameterRes
 		// the key is the test class: a store also sees the values of its parent stores,
 		// which must not be reused, e.g. the Cassandra of an enclosing class with the
 		// same configurator
-		return classContext.getStore(NAMESPACE)
+		return classContext.getStore(TEST_CLASS)
 			.getOrComputeIfAbsent(testClass, (key) -> start(annotation.configurator()),
 					RunningCassandra.class).cassandra;
 	}
