@@ -1,38 +1,35 @@
 name: Cancel Release
-run-name: Cancel Release ${{ github.event.pull_request.head.ref }}
+run-name: Cancel Release ${{ inputs.tag }}
 
 on:
-  pull_request:
-    types:
-      - closed
-    branches:
-      - master
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to cancel, e.g. 5.0.5'
+        required: true
+        type: string
 
 permissions:
   contents: write
+
+concurrency:
+  group: release/${{ inputs.tag }}
+  cancel-in-progress: false
 
 jobs:
   cancel:
     name: Cancel Release
     runs-on: 'ubuntu-latest'
-    if: >-
-      !github.event.pull_request.merged
-      && startsWith(github.event.pull_request.head.ref, 'release/')
-      && github.event.pull_request.head.repo.full_name == github.repository
-    concurrency:
-      group: ${{ github.event.pull_request.head.ref }}
-      cancel-in-progress: false
     steps:
-      - name: Delete Tag, Draft Release and Branch
+      - name: Delete Tag and Draft Release
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          BRANCH: ${{ github.event.pull_request.head.ref }}
+          VERSION: ${{ inputs.tag }}
         run: |
-          VERSION=${BRANCH#release/}
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "'$BRANCH' is not a release branch, so there is nothing to cancel"
-            exit 0
+            echo "::error::'$VERSION' is not a release tag"
+            exit 1
           fi
           for ARTIFACT in embedded-cassandra embedded-cassandra-junit-jupiter; do
             POM="https://repo1.maven.org/maven2/com/github/nosan/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION.pom"
@@ -55,12 +52,10 @@ jobs:
             echo "::error::$IS_DRAFT"
             exit 1
           fi
-          for REF in "tags/$VERSION" "heads/$BRANCH"; do
-            if ! OUTPUT=$(gh api -X DELETE "repos/$GH_REPO/git/refs/$REF" 2>&1); then
-              if [[ "$OUTPUT" != *"Reference does not exist"* && "$OUTPUT" != *"HTTP 404"* ]]; then
-                echo "::error::$OUTPUT"
-                exit 1
-              fi
-              echo "$REF does not exist"
+          if ! OUTPUT=$(gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$VERSION" 2>&1); then
+            if [[ "$OUTPUT" != *"Reference does not exist"* && "$OUTPUT" != *"HTTP 404"* ]]; then
+              echo "::error::$OUTPUT"
+              exit 1
             fi
-          done
+            echo "Tag $VERSION does not exist"
+          fi

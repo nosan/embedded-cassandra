@@ -8,15 +8,10 @@ on:
         description: 'Release version, e.g. 5.0.5 (default: the current version without -SNAPSHOT)'
         required: false
         type: string
-      next-version:
-        description: 'Next development version, e.g. 5.1.0-SNAPSHOT (default: the next patch version)'
-        required: false
-        type: string
 
 permissions:
   actions: read
   contents: write
-  pull-requests: write
 
 concurrency:
   group: release
@@ -47,36 +42,26 @@ jobs:
             echo "::error::The Build workflow has not passed for $SHA (${RESULT:-not run})"
             exit 1
           fi
-      - name: Determine Versions
+      - name: Determine Version
         id: versions
         env:
           CURRENT_VERSION: ${{ steps.project.outputs.version }}
           RELEASE_VERSION: ${{ inputs.release-version }}
-          NEXT_VERSION: ${{ inputs.next-version }}
         run: |
           RELEASE_VERSION=${RELEASE_VERSION:-${CURRENT_VERSION%-SNAPSHOT}}
           if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Release version '$RELEASE_VERSION' must have the format x.y.z"
             exit 1
           fi
-          IFS=. read -r MAJOR MINOR PATCH <<< "$RELEASE_VERSION"
-          NEXT_VERSION=${NEXT_VERSION:-$MAJOR.$MINOR.$((PATCH + 1))-SNAPSHOT}
-          if [[ ! "$NEXT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
-            echo "::error::Next development version '$NEXT_VERSION' must have the format x.y.z-SNAPSHOT"
+          set +e
+          git ls-remote --exit-code origin "refs/tags/$RELEASE_VERSION" > /dev/null
+          STATUS=$?
+          set -e
+          if [[ "$STATUS" -ne 2 ]]; then
+            echo "::error::Tag '$RELEASE_VERSION' already exists on GitHub, or GitHub could not be checked (exit code $STATUS)"
             exit 1
           fi
-          for REF in "refs/tags/$RELEASE_VERSION" "refs/heads/release/$RELEASE_VERSION"; do
-            set +e
-            git ls-remote --exit-code origin "$REF" > /dev/null
-            STATUS=$?
-            set -e
-            if [[ "$STATUS" -ne 2 ]]; then
-              echo "::error::'$REF' already exists on GitHub, or GitHub could not be checked (exit code $STATUS)"
-              exit 1
-            fi
-          done
           echo "release=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
-          echo "next=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
       - name: Write Release Notes
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
@@ -93,29 +78,13 @@ jobs:
             echo
             grep -E '^- Bump ' "$RUNNER_TEMP/commits.md" || true
           } > "$RUNNER_TEMP/release-notes.md"
-      - name: Create Release Branch and Tag
-        id: push
+      - name: Create Tag
+        id: tag
         env:
           VERSION: ${{ steps.versions.outputs.release }}
-          NEXT_VERSION: ${{ steps.versions.outputs.next }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q -b "release/$VERSION"
-          ./mvnw -B -q versions:set-property -Dproperty=revision -DnewVersion="$VERSION" -DgenerateBackupPoms=false
-          git commit -q -am "RELEASE $VERSION"
           git tag "$VERSION"
-          ./mvnw -B -q versions:set-property -Dproperty=revision -DnewVersion="$NEXT_VERSION" -DgenerateBackupPoms=false
-          git commit -q -am "Next development version $NEXT_VERSION"
-          git push --atomic origin "release/$VERSION" "refs/tags/$VERSION"
-      - name: Open Pull Request
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          VERSION: ${{ steps.versions.outputs.release }}
-          NEXT_VERSION: ${{ steps.versions.outputs.next }}
-        run: |
-          gh pr create --draft --base master --head "release/$VERSION" --title "Release $VERSION" \
-            --body "Continues development with $NEXT_VERSION after the release $VERSION."
+          git push origin "refs/tags/$VERSION"
       - name: Create Draft Release
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
@@ -127,11 +96,13 @@ jobs:
             echo "Tag \`$VERSION\` is pushed and its draft release is created."
             echo
             echo "1. Edit the notes of the draft release: ${{ github.server_url }}/${{ github.repository }}/releases"
-            echo "2. Run the Deploy Release workflow with the tag \`$VERSION\`; it also merges the pull request of"
-            echo "   \`release/$VERSION\`."
+            echo "2. Run the Deploy Release workflow with the tag \`$VERSION\`; it also moves master to the next"
+            echo "   development version."
+            echo
+            echo "To cancel the release, run the Cancel Release workflow with the tag \`$VERSION\`."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Clean Up
-        if: ${{ failure() && steps.push.outcome == 'success' }}
+        if: ${{ failure() && steps.tag.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           VERSION: ${{ steps.versions.outputs.release }}
@@ -139,4 +110,4 @@ jobs:
           if [[ "$(gh release view "$VERSION" --json isDraft --jq .isDraft 2> /dev/null)" == "true" ]]; then
             gh release delete "$VERSION" --yes
           fi
-          git push origin --delete "release/$VERSION" "refs/tags/$VERSION"
+          git push origin --delete "refs/tags/$VERSION"

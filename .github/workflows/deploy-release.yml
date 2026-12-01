@@ -8,6 +8,10 @@ on:
         description: 'Release tag to deploy, e.g. 5.0.5'
         required: true
         type: string
+      next-version:
+        description: 'Next development version, e.g. 5.1.0-SNAPSHOT (default: the next patch version)'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -29,34 +33,35 @@ jobs:
       group: gh-pages
       cancel-in-progress: false
     steps:
+      - name: Check Versions
+        id: versions
+        env:
+          TAG: ${{ inputs.tag }}
+          NEXT_VERSION: ${{ inputs.next-version }}
+        run: |
+          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' is not a release tag"
+            exit 1
+          fi
+          IFS=. read -r MAJOR MINOR PATCH <<< "$TAG"
+          NEXT_VERSION=${NEXT_VERSION:-$MAJOR.$MINOR.$((PATCH + 1))-SNAPSHOT}
+          if [[ ! "$NEXT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
+            echo "::error::Next development version '$NEXT_VERSION' must have the format x.y.z-SNAPSHOT"
+            exit 1
+          fi
+          if [[ "$(printf '%s\n' "$TAG" "${NEXT_VERSION%-SNAPSHOT}" | sort -V | tail -n 1)" == "$TAG" ]]; then
+            echo "::error::Next development version '$NEXT_VERSION' must be after the release $TAG"
+            exit 1
+          fi
+          echo "next=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
       - name: Check Out Tag
         uses: actions/checkout@v7
         with:
           ref: refs/tags/${{ inputs.tag }}
       - name: Set up Project
-        id: project
         uses: ./.github/actions/setup-project
         with:
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-      - name: Check Version
-        env:
-          TAG: ${{ inputs.tag }}
-          VERSION: ${{ steps.project.outputs.version }}
-        run: |
-          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || "$VERSION" != "$TAG" ]]; then
-            echo "::error::Tag '$TAG' has the version '$VERSION', so it is not a release tag"
-            exit 1
-          fi
-      - name: Check Release Pull Request
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          VERSION: ${{ inputs.tag }}
-        run: |
-          STATE=$(gh pr view "release/$VERSION" --json state --jq .state 2> /dev/null || echo "MISSING")
-          if [[ "$STATE" != "OPEN" && "$STATE" != "MERGED" ]]; then
-            echo "::error::The pull request of 'release/$VERSION' is $STATE, so the release was cancelled"
-            exit 1
-          fi
       - name: Check Maven Central
         id: central
         env:
@@ -72,15 +77,16 @@ jobs:
           echo "published=$PUBLISHED" >> "$GITHUB_OUTPUT"
       - name: Build
         env:
+          VERSION: ${{ inputs.tag }}
           PUBLISHED: ${{ steps.central.outputs.published }}
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           MAVEN_CENTRAL_TOKEN: ${{ secrets.OSSRH_TOKEN }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           if [[ "$PUBLISHED" == "true" ]]; then
-            ./mvnw -B clean verify
+            ./mvnw -B clean verify -Drevision="$VERSION"
           else
-            ./mvnw -B clean deploy -DwaitUntil=published -DwaitMaxTime=3600
+            ./mvnw -B clean deploy -Drevision="$VERSION" -DwaitUntil=published -DwaitMaxTime=3600
           fi
       - name: Upload Test Results
         if: ${{ failure() }}
@@ -113,16 +119,31 @@ jobs:
           else
             gh release create "$VERSION" --title "$VERSION" --notes "" --verify-tag
           fi
-      - name: Merge Release Pull Request
+      - name: Check Out Master
+        uses: actions/checkout@v7
+        with:
+          ref: master
+      - name: Set Next Development Version
+        id: bump
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           VERSION: ${{ inputs.tag }}
+          NEXT_VERSION: ${{ steps.versions.outputs.next }}
         run: |
-          STATE=$(gh pr view "release/$VERSION" --json state --jq .state)
-          if [[ "$STATE" == "OPEN" ]]; then
-            gh pr ready "release/$VERSION"
-            gh pr merge "release/$VERSION" --merge --delete-branch
-          elif [[ "$STATE" != "MERGED" ]]; then
-            echo "::error::The pull request of 'release/$VERSION' is $STATE"
-            exit 1
+          CURRENT_VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [[ "$(printf '%s\n' "$VERSION" "${CURRENT_VERSION%-SNAPSHOT}" | sort -V | tail -n 1)" != "$VERSION" ]]; then
+            echo "master is already at $CURRENT_VERSION, which is after the release $VERSION"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          ./mvnw -B -q versions:set-property -Dproperty=revision -DnewVersion="$NEXT_VERSION" -DgenerateBackupPoms=false
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Commit Next Development Version
+        if: ${{ steps.bump.outputs.changed == 'true' }}
+        uses: planetscale/ghcommit-action@v0.2.22
+        with:
+          commit_message: Next development version ${{ steps.versions.outputs.next }}
+          repo: ${{ github.repository }}
+          branch: master
+          file_pattern: pom.xml
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
