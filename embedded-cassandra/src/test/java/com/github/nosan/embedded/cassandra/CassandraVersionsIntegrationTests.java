@@ -27,6 +27,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.github.nosan.embedded.cassandra.cql.CqlScript;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * Integration tests that start the latest release of every supported Apache Cassandra
@@ -40,6 +41,10 @@ class CassandraVersionsIntegrationTests {
 	@ParameterizedTest
 	@ValueSource(strings = { "4.0.21", "4.1.12", "5.0.9" })
 	void startVersion(String version) {
+		// Cassandra 4.0 bundles JNA 5.6.0, which has no native library for Apple Silicon
+		assumeFalse(
+				version.startsWith("4.0.") && OS.MAC.isCurrentOs() && "aarch64".equals(System.getProperty("os.arch")),
+				"Cassandra 4.0 does not start on Apple Silicon");
 		Cassandra cassandra = new CassandraBuilder().configure(new TestCassandraBuilderConfigurator())
 			.version(version)
 			.build();
