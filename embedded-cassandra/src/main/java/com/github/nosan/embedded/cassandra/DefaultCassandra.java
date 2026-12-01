@@ -261,7 +261,8 @@ class DefaultCassandra implements Cassandra {
 						String.format("%nOutput:%n%s", String.join(System.lineSeparator(), monitor.getRecentOutput())));
 				throw new IOException(message.toString());
 			}
-			if (rem <= 0) {
+			// the startup may complete while the timeout elapses during the last wait
+			if (!monitor.isComplete()) {
 				throw new IllegalStateException(
 						String.format("%s couldn't be started within %sms", database, this.startupTimeout.toMillis()));
 			}

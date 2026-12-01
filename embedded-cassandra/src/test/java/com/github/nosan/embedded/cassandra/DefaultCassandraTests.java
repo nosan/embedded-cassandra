@@ -24,6 +24,8 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
@@ -102,6 +104,37 @@ class DefaultCassandraTests {
 		// running reader thread would
 		CassandraDatabase database = mockDatabase(workingDirectory);
 		Cassandra cassandra = createCassandra(workingDirectory, database);
+		cassandra.start();
+		assertThat(cassandra.isRunning()).isTrue();
+		assertThat(cassandra.getSettings().getPort()).isEqualTo(9042);
+		cassandra.stop();
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void startupCompletedWhileTimeoutElapsesIsNotTimeout(@TempDir Path workingDirectory) throws IOException {
+		// the startup lines arrive after the last wait of the startup loop, when the
+		// timeout has already elapsed
+		CassandraDatabase database = mockDatabase(workingDirectory);
+		AtomicReference<Consumer<String>> stdout = new AtomicReference<>();
+		ProcessWrapper.Output output = mock(ProcessWrapper.Output.class);
+		doAnswer((invocation) -> {
+			stdout.set(invocation.getArgument(0, Consumer.class));
+			return null;
+		}).when(output).attach(any());
+		when(database.getStdOut()).thenReturn(output);
+		AtomicInteger isAliveCalls = new AtomicInteger();
+		when(database.isAlive()).thenAnswer((invocation) -> {
+			if (isAliveCalls.incrementAndGet() == 2) {
+				stdout.get().accept("Starting listening for CQL clients on localhost/127.0.0.1:9042 (unencrypted)...");
+				stdout.get().accept("Startup complete");
+			}
+			return true;
+		});
+		Cassandra cassandra = new DefaultCassandra("test", Version.parse("5.0.9"), workingDirectory, false,
+				(directory, version) -> {
+				}, WorkingDirectoryDestroyer.doNothing(), Duration.ofMillis(1), Collections.emptySet(),
+				(directory) -> database, LoggerFactory.getLogger(DefaultCassandraTests.class));
 		cassandra.start();
 		assertThat(cassandra.isRunning()).isTrue();
 		assertThat(cassandra.getSettings().getPort()).isEqualTo(9042);
