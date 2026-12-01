@@ -103,6 +103,14 @@ class CassandraBuilderTests {
 	}
 
 	@Test
+	void defaultWorkingDirectoryIsNotCreatedOnBuild() {
+		Cassandra cassandra = this.builder.build();
+		assertThat(cassandra.getWorkingDirectory())
+			.startsWithRaw(Paths.get(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize())
+			.doesNotExist();
+	}
+
+	@Test
 	void relativeWorkingDirectoryIsAbsoluteAndNormalized() {
 		Cassandra cassandra = this.builder.workingDirectory(() -> Paths.get("../build/./cassandra")).build();
 		assertThat(cassandra.getWorkingDirectory())

@@ -18,8 +18,8 @@ package com.github.nosan.embedded.cassandra;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
@@ -127,7 +128,11 @@ public class CassandraBuilder {
 				Objects.requireNonNull(workingDirectory, "Working Directory must not be null");
 			}
 			else {
-				workingDirectory = Files.createTempDirectory("");
+				// created on start, so that a Cassandra that is never started leaves
+				// nothing
+				// behind
+				workingDirectory = Paths.get(System.getProperty("java.io.tmpdir"))
+					.resolve("embedded-cassandra-" + UUID.randomUUID());
 			}
 		}
 		catch (IOException ex) {
@@ -297,7 +302,8 @@ public class CassandraBuilder {
 	 * At the end of the process, the provided working directory may be fully or partially
 	 * deleted by {@link WorkingDirectoryDestroyer}.
 	 * <p>
-	 * Defaults to {@code Files.createTempDirectory("")}.
+	 * Defaults to a new directory in {@code java.io.tmpdir}, which is created when
+	 * Cassandra starts.
 	 * @param workingDirectorySupplier the supplier providing the working directory, must
 	 * not be {@code null}
 	 * @return this builder instance
