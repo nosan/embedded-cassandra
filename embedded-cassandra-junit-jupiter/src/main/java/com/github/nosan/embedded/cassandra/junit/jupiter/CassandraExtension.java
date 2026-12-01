@@ -16,12 +16,16 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
+import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ExtensionContext.Namespace;
+import org.junit.jupiter.api.extension.ExtensionContext.Store;
 import org.junit.jupiter.api.extension.ExtensionContext.StoreScope;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolver;
@@ -57,6 +61,11 @@ public final class CassandraExtension implements BeforeAllCallback, ParameterRes
 	private static final Namespace LAUNCHER_SESSION = Namespace.create(CassandraExtension.class,
 			EmbeddedCassandra.Scope.LAUNCHER_SESSION);
 
+	// JUnit 6 deprecates getOrComputeIfAbsent in favor of computeIfAbsent, which JUnit 5
+	// does not have
+	private static final Optional<Method> COMPUTE_IF_ABSENT = ReflectionSupport.findMethod(Store.class,
+			"computeIfAbsent", Object.class, Function.class, Class.class);
+
 	@Override
 	public void beforeAll(ExtensionContext context) {
 		// start Cassandra before the first test of the class
@@ -81,9 +90,8 @@ public final class CassandraExtension implements BeforeAllCallback, ParameterRes
 					() -> new ExtensionConfigurationException("@EmbeddedCassandra is not present on " + testClass));
 		if (annotation.scope() == EmbeddedCassandra.Scope.LAUNCHER_SESSION) {
 			// test classes with the same configurators share Cassandra
-			return context.getStore(StoreScope.LAUNCHER_SESSION, LAUNCHER_SESSION)
-				.getOrComputeIfAbsent(List.of(annotation.configurators()), CassandraExtension::start,
-						RunningCassandra.class).cassandra;
+			return computeIfAbsent(context.getStore(StoreScope.LAUNCHER_SESSION, LAUNCHER_SESSION),
+					List.of(annotation.configurators()), CassandraExtension::start).cassandra;
 		}
 		ExtensionContext classContext = context;
 		while (classContext.getTestMethod().isPresent()) {
@@ -97,9 +105,16 @@ public final class CassandraExtension implements BeforeAllCallback, ParameterRes
 		// the key is the test class: a store also sees the values of its parent stores,
 		// which must not be reused, e.g. the Cassandra of an enclosing class with the
 		// same configurators
-		return classContext.getStore(TEST_CLASS)
-			.getOrComputeIfAbsent(testClass, (key) -> start(List.of(annotation.configurators())),
-					RunningCassandra.class).cassandra;
+		return computeIfAbsent(classContext.getStore(TEST_CLASS), testClass,
+				(key) -> start(List.of(annotation.configurators()))).cassandra;
+	}
+
+	private static <K> RunningCassandra computeIfAbsent(Store store, K key, Function<K, RunningCassandra> creator) {
+		if (COMPUTE_IF_ABSENT.isPresent()) {
+			return (RunningCassandra) ReflectionSupport.invokeMethod(COMPUTE_IF_ABSENT.get(), store, key, creator,
+					RunningCassandra.class);
+		}
+		return store.getOrComputeIfAbsent(key, creator, RunningCassandra.class);
 	}
 
 	private static RunningCassandra start(List<Class<? extends CassandraBuilderConfigurator>> configurators) {
