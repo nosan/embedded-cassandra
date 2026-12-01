@@ -40,8 +40,6 @@ public class CassandraExample {
 }
 ```
 
-> The first start downloads Apache Cassandra and may take a while. Subsequent starts reuse the download.
-
 ## Documentation
 
 The [reference documentation](https://nosan.github.io/embedded-cassandra/latest) covers installation, requirements,
