@@ -101,10 +101,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -b "release/$VERSION"
-          ./mvnw -B -q versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+          ./mvnw -B -q versions:set-property -Dproperty=revision -DnewVersion="$VERSION" -DgenerateBackupPoms=false
           git commit -q -am "RELEASE $VERSION"
           git tag "$VERSION"
-          ./mvnw -B -q versions:set -DnewVersion="$NEXT_VERSION" -DgenerateBackupPoms=false
+          ./mvnw -B -q versions:set-property -Dproperty=revision -DnewVersion="$NEXT_VERSION" -DgenerateBackupPoms=false
           git commit -q -am "Next development version $NEXT_VERSION"
           git push --atomic origin "release/$VERSION" "refs/tags/$VERSION"
       - name: Open Pull Request
