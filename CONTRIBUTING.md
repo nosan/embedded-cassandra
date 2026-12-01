@@ -72,4 +72,4 @@ in the IDE.
       [`embedded-cassandra-docs/src/docs/asciidoc`](embedded-cassandra-docs/src/docs/asciidoc);
     - code snippets are included from
       [`embedded-cassandra/src/test/java/examples`](embedded-cassandra/src/test/java/examples), so they are always
-      compiled.
+      compiled, and the documentation build fails if an included file or tag is missing.
