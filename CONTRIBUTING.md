@@ -65,7 +65,8 @@ in the IDE.
 - Follow the existing code style (enforced by Spring Java Format and Checkstyle):
     - indent with tabs;
     - every source file starts with the Apache license header
-      (`Copyright 2020-present the original author or authors.`);
+      (`Copyright <year>-present the original author or authors.`, where `<year>` is the year the file was
+      created, e.g. `2020-present`);
     - public types have Javadoc with an `@author` tag, and public API methods are documented;
     - imports are ordered: `java.*`, `javax.*`, others, then `com.github.nosan.*`.
 - Update the documentation when behavior changes:
