@@ -67,6 +67,9 @@ include::{jupiter-sources}/SessionScopeIntegrationTests.java[tag=session-scope]
 All test classes with this annotation share the same Cassandra, and it stops when all tests have finished.
 Give each test class its own keyspace, so they don't see each other's data.
 
+CAUTION: `SESSION` relies on the launcher session store of JUnit Jupiter, which is an experimental JUnit feature
+and may change in a future JUnit release.
+
 [[junit-jupiter-configuration]]
 == Configuration
 
