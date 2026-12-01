@@ -253,8 +253,8 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven-compiler-plugin.version}</version>
                 <configuration>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
+                    <!-- also checks that only the Java ${java.version} API is used -->
+                    <release>${java.version}</release>
                 </configuration>
             </plugin>
             <plugin>
