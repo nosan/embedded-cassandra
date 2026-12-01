@@ -657,161 +657,247 @@ pre.rouge {
 <div class="details">
 <span id="author" class="author">Dmytro Nosan</span><br>
 <span id="revnumber">version 5.0.5-SNAPSHOT,</span>
-<span id="revdate">2026-11-19T18:55:08Z</span>
+<span id="revdate">2026-12-01T08:06:43Z</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
 <ul class="sectlevel1">
 <li><a href="#getting-started">1. Getting Started</a>
 <ul class="sectlevel2">
-<li><a href="#overview">1.1. Overview</a>
+<li><a href="#getting-started-requirements">1.1. Requirements</a></li>
+<li><a href="#getting-started-installation">1.2. Installation</a></li>
+<li><a href="#getting-started-quick-start">1.3. Quick Start</a></li>
+<li><a href="#getting-started-project-information">1.4. Project Information</a>
 <ul class="sectlevel3">
-<li><a href="#getting-help">1.1.1. Getting Help</a></li>
-<li><a href="#issues">1.1.2. Issues</a></li>
-<li><a href="#license">1.1.3. License</a></li>
-<li><a href="#get-source">1.1.4. Get Source</a></li>
-<li><a href="#build-source">1.1.5. Build Source</a></li>
-<li><a href="#contributing-to-embedded-cassandra">1.1.6. Contributing to 'Embedded Cassandra'</a></li>
-<li><a href="#maven">1.1.7. Maven</a></li>
+<li><a href="#getting-started-help">1.4.1. Getting Help</a></li>
+<li><a href="#getting-started-issues">1.4.2. Reporting Issues</a></li>
+<li><a href="#getting-started-license">1.4.3. License</a></li>
+<li><a href="#getting-started-source">1.4.4. Source Code</a></li>
+<li><a href="#getting-started-build">1.4.5. Building from Source</a></li>
+<li><a href="#getting-started-contributing">1.4.6. Contributing</a></li>
 </ul>
 </li>
-<li><a href="#quick-start">1.2. Quick Start</a></li>
 </ul>
 </li>
-<li><a href="#configuration">2. Configuration</a>
+<li><a href="#core-concepts">2. Core Concepts</a>
 <ul class="sectlevel2">
-<li><a href="#version">2.1. Version</a></li>
-<li><a href="#config-properties">2.2. Config Properties</a></li>
-<li><a href="#configuration-file">2.3. Configuration File</a></li>
-<li><a href="#startup-parameters">2.4. Startup Parameters</a></li>
-<li><a href="#environment-variables">2.5. Environment Variables</a></li>
-<li><a href="#jvm-options">2.6. JVM Options</a></li>
-<li><a href="#working-directory">2.7. Working Directory</a></li>
-<li><a href="#working-directory-customizer">2.8. Working Directory Customizer</a></li>
-<li><a href="#working-directory-initializer">2.9. Working Directory Initializer</a>
+<li><a href="#concepts-cassandra">2.1. <code>Cassandra</code> and <code>CassandraBuilder</code></a></li>
+<li><a href="#concepts-lifecycle">2.2. Lifecycle</a>
 <ul class="sectlevel3">
-<li><a href="#cassandra-directory-provider">2.9.1. Cassandra Directory Provider</a></li>
+<li><a href="#start">2.2.1. Start</a></li>
+<li><a href="#stop">2.2.2. Stop</a></li>
 </ul>
 </li>
-<li><a href="#working-directory-destroyer">2.10. Working Directory Destroyer</a></li>
-<li><a href="#working-directory-resources">2.11. Working Directory Resources</a></li>
-<li><a href="#startup-timeout">2.12. Startup Timeout</a></li>
-<li><a href="#shutdown-hook">2.13. Shutdown Hook</a></li>
-<li><a href="#logger">2.14. Logger</a></li>
+<li><a href="#concepts-working-directory">2.3. Working Directory</a></li>
+<li><a href="#concepts-configuration-layers">2.4. Ways to Configure Cassandra</a></li>
+<li><a href="#concepts-settings">2.5. Settings</a></li>
+<li><a href="#concepts-resources">2.6. Resources</a></li>
+<li><a href="#concepts-cql">2.7. CQL Scripts</a></li>
 </ul>
 </li>
-<li><a href="#how-to">3. How-to?</a>
+<li><a href="#configuration">3. Configuration</a>
 <ul class="sectlevel2">
-<li><a href="#client-encryption-options">3.1. Client Encryption Options</a></li>
-<li><a href="#authorization-and-authentication">3.2. Authorization and Authentication</a></li>
-<li><a href="#random-ports">3.3. Random Ports</a></li>
-<li><a href="#simple-seed-provider">3.4. Simple Seed Provider</a></li>
-<li><a href="#add-libraries-to-classpath">3.5. Add Libraries to Classpath</a></li>
-<li><a href="#load-cql-statements">3.6. Load CQL Statements</a></li>
-<li><a href="#shared-cassandra">3.7. Shared Cassandra</a></li>
-<li><a href="#jdk21-and-security-manager">3.8. JDK21 and Security Manager</a></li>
+<li><a href="#configuration-version">3.1. Version</a></li>
+<li><a href="#configuration-name">3.2. Name</a></li>
+<li><a href="#configuration-config-properties">3.3. Config Properties</a>
+<ul class="sectlevel3">
+<li><a href="#nested-properties">3.3.1. Nested Properties</a></li>
+<li><a href="#value-types">3.3.2. Value Types</a></li>
 </ul>
 </li>
-<li><a href="#f-a-q">4. F.A.Q</a>
+<li><a href="#configuration-config-file">3.4. Configuration File</a></li>
+<li><a href="#configuration-system-properties">3.5. System Properties</a></li>
+<li><a href="#configuration-environment-variables">3.6. Environment Variables</a></li>
+<li><a href="#configuration-jvm-options">3.7. JVM Options</a></li>
+<li><a href="#configuration-working-directory">3.8. Working Directory</a></li>
+<li><a href="#configuration-working-directory-initializer">3.9. Working Directory Initializer</a>
+<ul class="sectlevel3">
+<li><a href="#configuration-cassandra-directory-provider">3.9.1. Cassandra Directory Provider</a></li>
+</ul>
+</li>
+<li><a href="#configuration-working-directory-customizer">3.10. Working Directory Customizer</a>
+<ul class="sectlevel3">
+<li><a href="#configuration-working-directory-resources">3.10.1. Working Directory Resources</a></li>
+</ul>
+</li>
+<li><a href="#configuration-working-directory-destroyer">3.11. Working Directory Destroyer</a></li>
+<li><a href="#configuration-startup-timeout">3.12. Startup Timeout</a></li>
+<li><a href="#configuration-shutdown-hook">3.13. Shutdown Hook</a></li>
+<li><a href="#configuration-logger">3.14. Logger</a></li>
+<li><a href="#configuration-configurator">3.15. Reusable Configuration</a></li>
+</ul>
+</li>
+<li><a href="#how-to-guides">4. How-to Guides</a>
 <ul class="sectlevel2">
-<li><a href="#what-operating-systems-are-supported-by-embedded-cassandra">4.1. What operating systems are supported by Embedded Cassandra?</a></li>
-<li><a href="#what-versions-are-supported-by-embedded-cassandra">4.2. What versions are supported by Embedded Cassandra?</a></li>
-<li><a href="#what-are-the-compile-dependencies-used-by-embedded-cassandra">4.3. What are the compile dependencies used by Embedded Cassandra?</a></li>
-<li><a href="#is-it-possible-to-start-more-than-one-cassandra-instance">4.4. Is it possible to start more than one Cassandra instance?</a></li>
-<li><a href="#what-are-the-urls-used-for-downloading-apache-cassandra">4.5. What are the URLs used for downloading Apache Cassandra?</a></li>
-<li><a href="#where-are-the-files-downloaded">4.6. Where are the files downloaded?</a></li>
+<li><a href="#howto-random-ports">4.1. Use Random Ports</a></li>
+<li><a href="#howto-seeds">4.2. Configure Seeds</a></li>
+<li><a href="#howto-client-encryption">4.3. Enable Client Encryption (SSL/TLS)</a></li>
+<li><a href="#howto-authentication">4.4. Enable Authentication and Authorization</a></li>
+<li><a href="#howto-classpath">4.5. Add Libraries to Cassandra&#8217;s Class Path</a></li>
+<li><a href="#howto-cql">4.6. Load CQL Statements</a></li>
+<li><a href="#howto-shared-cassandra">4.7. Share One Cassandra Instance Between Tests</a></li>
+<li><a href="#howto-local-distribution">4.8. Use an Already Installed Cassandra Distribution</a></li>
+<li><a href="#howto-debug-startup">4.9. Troubleshoot Startup Failures</a></li>
+<li><a href="#howto-jdk-security-manager">4.10. Run Cassandra on JDK 21 or Newer</a></li>
+</ul>
+</li>
+<li><a href="#frequently-asked-questions">5. Frequently Asked Questions</a>
+<ul class="sectlevel2">
+<li><a href="#faq-os">5.1. Which operating systems are supported?</a></li>
+<li><a href="#faq-versions">5.2. Which Cassandra versions are supported?</a></li>
+<li><a href="#faq-java-version">5.3. Which Java version is used to run Cassandra?</a></li>
+<li><a href="#faq-dependencies">5.4. What are the compile dependencies of Embedded Cassandra?</a></li>
+<li><a href="#faq-multiple-instances">5.5. Can I start more than one Cassandra instance?</a></li>
+<li><a href="#faq-download-urls">5.6. Where is Apache Cassandra downloaded from?</a></li>
+<li><a href="#faq-download-location">5.7. Where are the downloaded files stored?</a></li>
+<li><a href="#faq-first-start-slow">5.8. Why is the first start so slow?</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
 <div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Embedded Cassandra is a small Java library that downloads, configures, starts and stops a real
+<a href="https://cassandra.apache.org">Apache Cassandra</a> node from your code.
+It is designed primarily for integration tests, but works anywhere you need a throw-away Cassandra instance.</p>
+</div>
+<div class="paragraph">
+<p>This guide is organized as follows:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="#getting-started">Getting Started</a>&#8201;&#8212;&#8201;requirements, installation and a first working example.</p>
+</li>
+<li>
+<p><a href="#core-concepts">Core Concepts</a>&#8201;&#8212;&#8201;the building blocks of the library and what happens when Cassandra starts and stops.</p>
+</li>
+<li>
+<p><a href="#configuration">Configuration</a>&#8201;&#8212;&#8201;every option of <code>CassandraBuilder</code>, explained one by one.</p>
+</li>
+<li>
+<p><a href="#how-to-guides">How-to Guides</a>&#8201;&#8212;&#8201;recipes for common tasks (SSL, authentication, random ports, shared instances, and more).</p>
+</li>
+<li>
+<p><a href="#frequently-asked-questions">Frequently Asked Questions</a>&#8201;&#8212;&#8201;short answers to common questions.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
 <div class="sect1">
 <h2 id="getting-started"><a class="anchor" href="#getting-started"></a>1. Getting Started</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Embedded Cassandra provides an easy way to start and stop <a href="https://cassandra.apache.org">Apache Cassandra</a>.</p>
+<p>Embedded Cassandra provides an easy way to start and stop <a href="https://cassandra.apache.org">Apache Cassandra</a> from Java code.</p>
+</div>
+<div class="paragraph">
+<p>Unlike in-memory fakes, Embedded Cassandra runs the <strong>real</strong> Apache Cassandra distribution in a separate
+operating-system process.
+Your tests therefore talk to exactly the same database you run in production, using any Cassandra driver.</p>
+</div>
+<div class="paragraph">
+<p>The library takes care of the tedious parts:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>downloading the requested Cassandra version (once, then it is cached);</p>
+</li>
+<li>
+<p>preparing a private, disposable copy of Cassandra for every instance;</p>
+</li>
+<li>
+<p>generating <code>cassandra.yaml</code> from your settings;</p>
+</li>
+<li>
+<p>starting the process, waiting until it accepts connections, and shutting it down cleanly;</p>
+</li>
+<li>
+<p>deleting all temporary files afterwards.</p>
+</li>
+</ul>
 </div>
 <div class="sect2">
-<h3 id="overview"><a class="anchor" href="#overview"></a>1.1. Overview</h3>
+<h3 id="getting-started-requirements"><a class="anchor" href="#getting-started-requirements"></a>1.1. Requirements</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Requirement</th>
+<th class="tableblock halign-left valign-top">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Java</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Java 11 or newer to run the library.
+The <strong>same</strong> JDK is also used to run Cassandra (unless you set <code>JAVA_HOME</code>), so it must be a JDK supported by the
+Cassandra version you start.
+See <a href="#faq-java-version">Which Java version is used to run Cassandra?</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Operating system</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Linux or macOS.
+Windows is not supported natively; use WSL instead.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Apache Cassandra</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version 4.0 or newer.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="getting-started-installation"><a class="anchor" href="#getting-started-installation"></a>1.2. Installation</h3>
 <div class="paragraph">
-<p>The goal of this document is to provide comprehensive reference documentation for programmers using Embedded Cassandra.</p>
-</div>
-<div class="sect3">
-<h4 id="getting-help"><a class="anchor" href="#getting-help"></a>1.1.1. Getting Help</h4>
-<div class="paragraph">
-<p>Ask Embedded Cassandra-related questions on <a href="https://stackoverflow.com/questions/tagged/embedded-cassandra">Stack Overflow</a>.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="issues"><a class="anchor" href="#issues"></a>1.1.2. Issues</h4>
-<div class="paragraph">
-<p>Embedded Cassandra uses GitHub&#8217;s issue tracking system to report bugs and feature requests.
-If you want to raise an issue, please follow this <a href="https://github.com/nosan/embedded-cassandra/issues/">link</a>.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="license"><a class="anchor" href="#license"></a>1.1.3. License</h4>
-<div class="paragraph">
-<p>Embedded Cassandra is released under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="get-source"><a class="anchor" href="#get-source"></a>1.1.4. Get Source</h4>
-<div class="paragraph">
-<p>The Embedded Cassandra repository can be found <a href="https://github.com/nosan/embedded-cassandra/tree/master">here</a>.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="build-source"><a class="anchor" href="#build-source"></a>1.1.5. Build Source</h4>
-<div class="paragraph">
-<p>Embedded Cassandra can be easily built using the <a href="https://github.com/takari/maven-wrapper">Maven Wrapper</a>.
-You will also need <code>JDK 11</code>.</p>
+<p>Embedded Cassandra is published to Maven Central.</p>
 </div>
 <div class="listingblock">
+<div class="title">Maven</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="bash"><span class="nv">$ </span>./mvnw clean verify</code></pre>
+<pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;dependency&gt;</span>
+    <span class="nt">&lt;groupId&gt;</span>com.github.nosan<span class="nt">&lt;/groupId&gt;</span>
+    <span class="nt">&lt;artifactId&gt;</span>embedded-cassandra<span class="nt">&lt;/artifactId&gt;</span>
+    <span class="nt">&lt;version&gt;</span>5.0.5-SNAPSHOT<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;scope&gt;</span>test<span class="nt">&lt;/scope&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span></code></pre>
 </div>
 </div>
-</div>
-<div class="sect3">
-<h4 id="contributing-to-embedded-cassandra"><a class="anchor" href="#contributing-to-embedded-cassandra"></a>1.1.6. Contributing to 'Embedded Cassandra'</h4>
-<div class="paragraph">
-<p>Embedded Cassandra welcomes contributions from everyone.
-Contributions to Embedded Cassandra should be made in the form of <code>GitHub pull requests</code>.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="maven"><a class="anchor" href="#maven"></a>1.1.7. Maven</h4>
 <div class="listingblock">
+<div class="title">Gradle</div>
 <div class="content">
-<pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;dependencies&gt;</span>
-    <span class="nt">&lt;dependency&gt;</span>
-        <span class="nt">&lt;groupId&gt;</span>com.github.nosan<span class="nt">&lt;/groupId&gt;</span>
-        <span class="nt">&lt;artifactId&gt;</span>embedded-cassandra<span class="nt">&lt;/artifactId&gt;</span>
-        <span class="nt">&lt;version&gt;</span>5.0.5-SNAPSHOT<span class="nt">&lt;/version&gt;</span>
-    <span class="nt">&lt;/dependency&gt;</span>
-<span class="nt">&lt;/dependencies&gt;</span></code></pre>
+<pre class="rouge highlight"><code data-lang="groovy"><span class="n">testImplementation</span> <span class="s1">'com.github.nosan:embedded-cassandra:5.0.5-SNAPSHOT'</span></code></pre>
 </div>
 </div>
-<div class="admonitionblock note">
+<div class="admonitionblock tip">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-note" title="Note"></i>
+<i class="fa icon-tip" title="Tip"></i>
 </td>
 <td class="content">
-For other build tools, please use the following <a href="https://search.maven.org/artifact/com.github.nosan/embedded-cassandra/5.0.5-SNAPSHOT/jar">link</a>.
+Remove <code>&lt;scope&gt;test&lt;/scope&gt;</code> (or use <code>implementation</code> in Gradle) if you need Cassandra outside of tests.
+Snippets for other build tools are available on <a href="https://central.sonatype.com/artifact/com.github.nosan/embedded-cassandra/5.0.5-SNAPSHOT">Maven Central</a>.
 </td>
 </tr>
 </table>
 </div>
+<div class="paragraph">
+<p>Embedded Cassandra does not include a Cassandra driver.
+The examples in this guide use the DataStax Java driver (<code>com.datastax.oss:java-driver-core</code>), but any driver works.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="quick-start"><a class="anchor" href="#quick-start"></a>1.2. Quick Start</h3>
+<h3 id="getting-started-quick-start"><a class="anchor" href="#getting-started-quick-start"></a>1.3. Quick Start</h3>
 <div class="paragraph">
-<p>Apache Cassandra can be started by using the following lines of code:</p>
+<p>The following example starts Cassandra, connects to it, executes a CQL script, and stops Cassandra:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -820,9 +906,9 @@ For other build tools, please use the following <a href="https://search.maven.or
 <span class="k">try</span> <span class="o">{</span>
     <span class="nc">Settings</span> <span class="n">settings</span> <span class="o">=</span> <span class="n">cassandra</span><span class="o">.</span><span class="na">getSettings</span><span class="o">();</span>
     <span class="k">try</span> <span class="o">(</span><span class="nc">CqlSession</span> <span class="n">session</span> <span class="o">=</span> <span class="nc">CqlSession</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-            <span class="o">.</span><span class="na">addContactPoint</span><span class="o">(</span><span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="n">settings</span><span class="o">.</span><span class="na">getAddress</span><span class="o">(),</span> <span class="n">settings</span><span class="o">.</span><span class="na">getPort</span><span class="o">()))</span>
-            <span class="o">.</span><span class="na">withLocalDatacenter</span><span class="o">(</span><span class="s">"datacenter1"</span><span class="o">)</span>
-            <span class="o">.</span><span class="na">build</span><span class="o">())</span> <span class="o">{</span>
+        <span class="o">.</span><span class="na">addContactPoint</span><span class="o">(</span><span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="n">settings</span><span class="o">.</span><span class="na">getAddress</span><span class="o">(),</span> <span class="n">settings</span><span class="o">.</span><span class="na">getPort</span><span class="o">()))</span>
+        <span class="o">.</span><span class="na">withLocalDatacenter</span><span class="o">(</span><span class="s">"datacenter1"</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">build</span><span class="o">())</span> <span class="o">{</span>
         <span class="nc">CqlScript</span><span class="o">.</span><span class="na">ofClassPath</span><span class="o">(</span><span class="s">"schema.cql"</span><span class="o">).</span><span class="na">forEachStatement</span><span class="o">(</span><span class="nl">session:</span><span class="o">:</span><span class="n">execute</span><span class="o">);</span>
     <span class="o">}</span>
 <span class="o">}</span>
@@ -837,22 +923,555 @@ For other build tools, please use the following <a href="https://search.maven.or
 <pre class="rouge highlight"><code data-lang="cql">CREATE KEYSPACE test WITH REPLICATION = { 'class' : 'SimpleStrategy', 'replication_factor' : 1 };</code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>Let&#8217;s go through it step by step:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>new CassandraBuilder().build()</code> creates a <code>Cassandra</code> instance with default settings.
+Nothing is started yet; building is cheap.</p>
+</li>
+<li>
+<p><code>cassandra.start()</code> does the heavy lifting.
+On the very first run, it downloads Apache Cassandra into <code>~/.embedded-cassandra</code>, which can take a while.
+It then copies Cassandra into a temporary working directory, starts the process, and <strong>blocks until Cassandra is
+ready to accept client connections</strong>.</p>
+</li>
+<li>
+<p><code>cassandra.getSettings()</code> returns the runtime <code>Settings</code>, such as the address and the port the node actually
+listens on.
+Use them to configure your driver instead of hard-coding <code>localhost:9042</code>.</p>
+</li>
+<li>
+<p><code>CqlScript.ofClassPath("schema.cql")</code> reads a CQL file from the class path and splits it into individual
+statements, which are then executed one by one.</p>
+</li>
+<li>
+<p><code>cassandra.stop()</code> stops the process and deletes the working directory.
+Always call it in a <code>finally</code> block (or rely on the shutdown hook, see <a href="#configuration-shutdown-hook">Shutdown Hook</a>).</p>
+</li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+By default, Cassandra listens on the standard ports (<code>9042</code> for CQL, <code>7000</code> for internode communication, and
+<code>7199</code> for JMX).
+If these ports may be busy on your machine or CI server, use <a href="#howto-random-ports">random ports</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="getting-started-project-information"><a class="anchor" href="#getting-started-project-information"></a>1.4. Project Information</h3>
+<div class="sect3">
+<h4 id="getting-started-help"><a class="anchor" href="#getting-started-help"></a>1.4.1. Getting Help</h4>
+<div class="paragraph">
+<p>Ask Embedded Cassandra-related questions on
+<a href="https://stackoverflow.com/questions/tagged/embedded-cassandra">Stack Overflow</a> using the <code>embedded-cassandra</code> tag.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="getting-started-issues"><a class="anchor" href="#getting-started-issues"></a>1.4.2. Reporting Issues</h4>
+<div class="paragraph">
+<p>Embedded Cassandra uses GitHub&#8217;s issue tracker for bug reports and feature requests.
+To raise an issue, please follow this <a href="https://github.com/nosan/embedded-cassandra/issues/">link</a>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="getting-started-license"><a class="anchor" href="#getting-started-license"></a>1.4.3. License</h4>
+<div class="paragraph">
+<p>Embedded Cassandra is released under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="getting-started-source"><a class="anchor" href="#getting-started-source"></a>1.4.4. Source Code</h4>
+<div class="paragraph">
+<p>The source code is available on <a href="https://github.com/nosan/embedded-cassandra/tree/master">GitHub</a>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="getting-started-build"><a class="anchor" href="#getting-started-build"></a>1.4.5. Building from Source</h4>
+<div class="paragraph">
+<p>Embedded Cassandra is built with the <a href="https://github.com/takari/maven-wrapper">Maven Wrapper</a> and requires <code>JDK 11</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">$ </span>./mvnw clean verify</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="getting-started-contributing"><a class="anchor" href="#getting-started-contributing"></a>1.4.6. Contributing</h4>
+<div class="paragraph">
+<p>Embedded Cassandra welcomes contributions from everyone.
+Please submit contributions as GitHub pull requests.</p>
+</div>
+</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="configuration"><a class="anchor" href="#configuration"></a>2. Configuration</h2>
+<h2 id="core-concepts"><a class="anchor" href="#core-concepts"></a>2. Core Concepts</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This section explains how to configure Embedded Cassandra.</p>
+<p>This section explains the main building blocks of Embedded Cassandra and what happens behind the scenes.
+Understanding them makes the <a href="#configuration">Configuration</a> section much easier to follow.</p>
 </div>
 <div class="sect2">
-<h3 id="version"><a class="anchor" href="#version"></a>2.1. Version</h3>
+<h3 id="concepts-cassandra"><a class="anchor" href="#concepts-cassandra"></a>2.1. <code>Cassandra</code> and <code>CassandraBuilder</code></h3>
+<div class="paragraph">
+<p><code>Cassandra</code> is the main interface of the library.
+It represents one Cassandra node and has a very small API:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Method</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>start()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Starts the node and blocks until it is ready to accept connections.
+Calling it on an already started instance has no effect.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stop()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stops the node and cleans up its working directory.
+Calling it on an already stopped instance has no effect.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>isRunning()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns <code>true</code> if the node has been started and its process is still alive.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>getSettings()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns the runtime <code>Settings</code> (address, ports, effective configuration).
+Only available after a successful <code>start()</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>getName()</code>, <code>getVersion()</code>, <code>getWorkingDirectory()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Return the instance name, the Cassandra version, and the working directory.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A <code>Cassandra</code> instance is created by <code>CassandraBuilder</code>, a fluent, mutable builder:</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">version</span><span class="o">(</span><span class="s">"5.0.0"</span><span class="o">)</span>
+<pre class="rouge highlight"><code data-lang="java"><span class="nc">Cassandra</span> <span class="n">cassandra</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">version</span><span class="o">(</span><span class="s">"5.0.9"</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"num_tokens"</span><span class="o">,</span> <span class="mi">1</span><span class="o">)</span>
         <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Each call to <code>build()</code> produces a new, independent <code>Cassandra</code> instance with its own working directory.
+A single <code>Cassandra</code> instance can be started and stopped several times.</p>
+</div>
+<div class="paragraph">
+<p>All failures during <code>start()</code> and <code>stop()</code> are reported as an unchecked <code>CassandraException</code>.
+When startup fails, the exception message contains the errors and the output that Cassandra printed, which usually
+explains the problem.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="concepts-lifecycle"><a class="anchor" href="#concepts-lifecycle"></a>2.2. Lifecycle</h3>
+<div class="paragraph">
+<p>The following describes what happens when you call <code>start()</code> and <code>stop()</code>.</p>
+</div>
+<div class="sect3">
+<h4 id="start"><a class="anchor" href="#start"></a>2.2.1. Start</h4>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Initialize the working directory.</strong>
+The working directory is created (if needed) and filled with Cassandra&#8217;s files by the <code>WorkingDirectoryInitializer</code>.
+By default, Cassandra is downloaded once into <code>~/.embedded-cassandra/&lt;version&gt;</code> and then copied into the working
+directory.
+See <a href="#configuration-working-directory-initializer">Working Directory Initializer</a>.</p>
+</li>
+<li>
+<p><strong>Customize the working directory.</strong>
+Every registered <code>WorkingDirectoryCustomizer</code> is invoked, for example, to copy extra files such as certificates or
+libraries.
+See <a href="#configuration-working-directory-customizer">Working Directory Customizer</a>.</p>
+</li>
+<li>
+<p><strong>Generate the configuration.</strong>
+The source <code>cassandra.yaml</code> is read, your <a href="#configuration-config-properties">config properties</a> are merged into
+it, and the result is written to a <strong>new</strong> file inside <code>conf/</code>.
+Ports set to <code>0</code> are replaced with free ports.
+The source file itself is never modified.</p>
+</li>
+<li>
+<p><strong>Launch the process.</strong>
+<code>bin/cassandra -f</code> is executed in the working directory with your environment variables.
+JVM options and system properties are passed via the <code>JVM_EXTRA_OPTS</code> environment variable.</p>
+</li>
+<li>
+<p><strong>Wait until Cassandra is ready.</strong>
+Cassandra&#8217;s output is forwarded to the configured logger and parsed.
+<code>start()</code> returns once Cassandra reports that startup is complete and the native transport (CQL port) is listening.
+If the process dies, or the <a href="#configuration-startup-timeout">startup timeout</a> expires, Cassandra is stopped and a
+<code>CassandraException</code> is thrown.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect3">
+<h4 id="stop"><a class="anchor" href="#stop"></a>2.2.2. Stop</h4>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>The Cassandra process is asked to shut down gracefully (<code>SIGINT</code>).
+If it does not exit within 10 seconds, it is killed (<code>SIGKILL</code>).</p>
+</li>
+<li>
+<p>The working directory is cleaned up by the <code>WorkingDirectoryDestroyer</code> (deleted completely by default).
+See <a href="#configuration-working-directory-destroyer">Working Directory Destroyer</a>.</p>
+</li>
+<li>
+<p>The shutdown hook (if any) is removed.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>If the Cassandra process exits on its own (for example, it crashes), the same cleanup is performed automatically.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="concepts-working-directory"><a class="anchor" href="#concepts-working-directory"></a>2.3. Working Directory</h3>
+<div class="paragraph">
+<p>Every <code>Cassandra</code> instance runs from its own <strong>working directory</strong>.
+It is a full, private copy of the Cassandra distribution and is used as <code>$CASSANDRA_HOME</code>.
+A typical layout looks like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>&lt;working directory&gt;
+├── bin/                  # start scripts (bin/cassandra)
+├── conf/                 # cassandra.yaml, logback.xml, jvm options, generated config file
+├── lib/                  # Cassandra jars (add your own jars here to extend the class path)
+├── data/                 # data files, commit log, hints, saved caches
+├── logs/                 # system.log, debug.log, gc.log
+└── tools/</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Because each instance has its own directory, several instances never share data or configuration files.
+By default, the working directory is a new temporary directory, and it is deleted when Cassandra stops.</p>
+</div>
+<div class="paragraph">
+<p>Three strategy interfaces control the working directory:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Interface</th>
+<th class="tableblock halign-left valign-top">When</th>
+<th class="tableblock halign-left valign-top">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryInitializer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before start</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Populates the directory with Cassandra files.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryCustomizer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before start, after initialization</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Adjusts the directory, for example, adds or replaces files.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryDestroyer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">after stop</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cleans the directory up.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="concepts-configuration-layers"><a class="anchor" href="#concepts-configuration-layers"></a>2.4. Ways to Configure Cassandra</h3>
+<div class="paragraph">
+<p>Cassandra reads its configuration from several places.
+Embedded Cassandra exposes each of them, and it is important to pick the right one:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 40%;">
+<col style="width: 40%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Builder method</th>
+<th class="tableblock halign-left valign-top">What it changes</th>
+<th class="tableblock halign-left valign-top">Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addConfigProperty(name, value)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Properties in <code>cassandra.yaml</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Most settings: ports, timeouts, authentication, encryption, etc.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>configFile(resource)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The base <code>cassandra.yaml</code> the config properties are merged into.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">You already have a complete <code>cassandra.yaml</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addSystemProperty(name, value)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Java system properties of the Cassandra JVM (<code>-Dname=value</code>).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Startup parameters such as <code>cassandra.jmx.local.port</code> or <code>cassandra.superuser_setup_delay_ms</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addJvmOptions(options&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Raw JVM options of the Cassandra JVM.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Heap size (<code>-Xmx512m</code>), GC flags, debugging agents.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addEnvironmentVariable(name, value)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Environment variables of the Cassandra process.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JAVA_HOME</code>, <code>MAX_HEAP_SIZE</code>, <code>TZ</code>, etc.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>When a setting can be configured in more than one way, Cassandra&#8217;s own precedence rules apply.
+For example, the <code>cassandra.native_transport_port</code> system property overrides <code>native_transport_port</code> from
+<code>cassandra.yaml</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="concepts-settings"><a class="anchor" href="#concepts-settings"></a>2.5. Settings</h3>
+<div class="paragraph">
+<p>After <code>start()</code> returns, <code>cassandra.getSettings()</code> provides the <strong>effective</strong> runtime settings:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>getAddress()</code>, <code>getPort()</code> and <code>getSslPort()</code>&#8201;&#8212;&#8201;where clients can connect.
+These are the actual values reported by Cassandra, so they are correct even when random ports are used.
+<code>getAddress()</code> and <code>getPort()</code> return <code>null</code> if the native transport is disabled.</p>
+</li>
+<li>
+<p><code>isNativeTransportEnabled()</code>&#8201;&#8212;&#8201;whether the CQL native transport is running.</p>
+</li>
+<li>
+<p><code>getConfigurationFile()</code>&#8201;&#8212;&#8201;the generated <code>cassandra.yaml</code> that Cassandra actually uses.</p>
+</li>
+<li>
+<p><code>getConfigProperties()</code>, <code>getSystemProperties()</code>, <code>getJvmOptions()</code>, <code>getEnvironmentVariables()</code>&#8201;&#8212;&#8201;the
+final values passed to Cassandra, after random ports were resolved.</p>
+</li>
+<li>
+<p><code>getWorkingDirectory()</code>, <code>getName()</code>, <code>getVersion()</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>getSettings()</code> throws an <code>IllegalStateException</code> if Cassandra was not started.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="concepts-resources"><a class="anchor" href="#concepts-resources"></a>2.6. Resources</h3>
+<div class="paragraph">
+<p>Several APIs accept a <code>Resource</code>, an abstraction over "something that can be read".
+The following implementations are available in the <code>com.github.nosan.embedded.cassandra.commons</code> package:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ClassPathResource</code>&#8201;&#8212;&#8201;a file on the class path, e.g., <code>new ClassPathResource("cassandra.yaml")</code>.</p>
+</li>
+<li>
+<p><code>FileSystemResource</code>&#8201;&#8212;&#8201;a file on disk, e.g., <code>new FileSystemResource(Paths.get("cassandra.yaml"))</code>.</p>
+</li>
+<li>
+<p><code>UrlResource</code>&#8201;&#8212;&#8201;any URL, e.g., <code>new UrlResource(new URL("https://example.com/cassandra.yaml"))</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="concepts-cql"><a class="anchor" href="#concepts-cql"></a>2.7. CQL Scripts</h3>
+<div class="paragraph">
+<p>The <code>com.github.nosan.embedded.cassandra.cql</code> package helps load CQL statements, for example, to create a schema
+or insert test data:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>CqlScript</code>&#8201;&#8212;&#8201;a single source of statements (a class path file, any <code>Resource</code>, or plain strings).</p>
+</li>
+<li>
+<p><code>CqlDataSet</code>&#8201;&#8212;&#8201;an ordered collection of scripts that behaves as one script.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A script is parsed into individual statements, which can be executed one by one via <code>forEachStatement(&#8230;&#8203;)</code> or
+retrieved via <code>getStatements()</code>.
+Comments (<code>--</code>, <code>//</code>, <code>/* &#8230;&#8203; */</code>) are removed, and statements are split on <code>;</code>.
+See <a href="#howto-cql">Load CQL Statements</a> for examples.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="configuration"><a class="anchor" href="#configuration"></a>3. Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section describes every option of <code>CassandraBuilder</code>.
+All options are optional: <code>new CassandraBuilder().build()</code> produces a working Cassandra node.</p>
+</div>
+<div class="paragraph">
+<p>The table below summarizes the defaults:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 37.5%;">
+<col style="width: 37.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Builder method</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-version">Version</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>version(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>5.0.9</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-name">Name</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>name(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cassandra-0</code>, <code>cassandra-1</code>, &#8230;&#8203;</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-config-properties">Config properties</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addConfigProperty(&#8230;&#8203;)</code>, <code>addConfigProperties(&#8230;&#8203;)</code>, <code>configProperties(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-config-file">Configuration file</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>configFile(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>conf/cassandra.yaml</code> from the distribution</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-system-properties">System properties</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addSystemProperty(&#8230;&#8203;)</code>, <code>addSystemProperties(&#8230;&#8203;)</code>, <code>systemProperties(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-environment-variables">Environment variables</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addEnvironmentVariable(&#8230;&#8203;)</code>, <code>addEnvironmentVariables(&#8230;&#8203;)</code>, <code>environmentVariables(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JAVA_HOME</code> of the current JVM</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-jvm-options">JVM options</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addJvmOptions(&#8230;&#8203;)</code>, <code>jvmOptions(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-working-directory">Working directory</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>workingDirectory(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a new temporary directory</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-working-directory-initializer">Working directory initializer</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>workingDirectoryInitializer(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">download from the Apache website, then copy</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-working-directory-customizer">Working directory customizers</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>addWorkingDirectoryCustomizers(&#8230;&#8203;)</code>, <code>addWorkingDirectoryResource(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-working-directory-destroyer">Working directory destroyer</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>workingDirectoryDestroyer(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">delete the whole directory</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-startup-timeout">Startup timeout</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>startupTimeout(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2 minutes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-shutdown-hook">Shutdown hook</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>registerShutdownHook(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration-logger">Logger</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>logger(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>LoggerFactory.getLogger(Cassandra.class)</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Methods come in three flavors:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>addXxx(&#8230;&#8203;)</code> adds one or more values to the existing ones.</p>
+</li>
+<li>
+<p><code>xxx(&#8230;&#8203;)</code> (without <code>add</code>) <strong>replaces</strong> all previously configured values.</p>
+</li>
+<li>
+<p>Passing <code>null</code> as a value of a system property, environment variable or JVM option removes it.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="configuration-version"><a class="anchor" href="#configuration-version"></a>3.1. Version</h3>
+<div class="paragraph">
+<p>The version of Apache Cassandra to start.
+It determines which distribution is downloaded.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">version</span><span class="o">(</span><span class="s">"5.0.0"</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -862,46 +1481,76 @@ For other build tools, please use the following <a href="https://search.maven.or
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-Defaults to <strong>5.0.9</strong>.
+Defaults to <strong>5.0.9</strong> (<code>CassandraBuilder.DEFAULT_VERSION</code>).
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Any released Cassandra version <code>&gt;= 4.0</code> can be used.
+Make sure the JDK that runs Cassandra is supported by that version (see <a href="#faq-java-version">Which Java version is used to run Cassandra?</a>).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="configuration-name"><a class="anchor" href="#configuration-name"></a>3.2. Name</h3>
+<div class="paragraph">
+<p>A human-readable name of the instance.
+It appears in log messages and in the names of the threads that read Cassandra&#8217;s output, which helps to tell
+instances apart when several of them run at the same time.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">name</span><span class="o">(</span><span class="s">"cassandra-node-1"</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Defaults to <code>cassandra-0</code>, <code>cassandra-1</code>, and so on.
 </td>
 </tr>
 </table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="config-properties"><a class="anchor" href="#config-properties"></a>2.2. Config Properties</h3>
+<h3 id="configuration-config-properties"><a class="anchor" href="#configuration-config-properties"></a>3.3. Config Properties</h3>
 <div class="paragraph">
-<p>Cassandra configuration properties should be merged with the properties from <code>cassandra.yaml</code>.
-This method is useful when only a few properties need to be overridden in <code>cassandra.yaml</code>.</p>
+<p>Config properties are the settings normally found in <code>cassandra.yaml</code>.
+They are <strong>merged</strong> into the configuration file: properties you set override the corresponding properties in the file,
+and everything else is kept as is.
+This is the most convenient way to change a few settings without maintaining a complete <code>cassandra.yaml</code>.</p>
 </div>
 <div class="paragraph">
-<p>For example, <code>cassandra.yaml</code>:</p>
+<p>For example, given the following <code>cassandra.yaml</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="yaml"><span class="nn">...</span>
-<span class="na">storage_port</span><span class="pi">:</span> <span class="m">7199</span>
+<span class="na">storage_port</span><span class="pi">:</span> <span class="m">7000</span>
 <span class="na">native_transport_port</span><span class="pi">:</span> <span class="m">9042</span>
 <span class="na">client_encryption_options</span><span class="pi">:</span>
-   <span class="na">enabled</span><span class="pi">:</span> <span class="no">false</span>
-   <span class="s">...</span>
+  <span class="na">enabled</span><span class="pi">:</span> <span class="no">false</span>
+  <span class="na">optional</span><span class="pi">:</span> <span class="no">true</span>
 <span class="nn">...</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The following configuration properties are used:</p>
+<p>and the following config properties:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"native_transport_port"</span><span class="o">,</span> <span class="mi">9000</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"storage_port"</span><span class="o">,</span> <span class="mi">7000</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.enabled"</span><span class="o">,</span> <span class="kc">true</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"native_transport_port"</span><span class="o">,</span> <span class="mi">9000</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"storage_port"</span><span class="o">,</span> <span class="mi">7000</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.enabled"</span><span class="o">,</span> <span class="kc">true</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The resulting <code>cassandra.yaml</code>:</p>
+<p>Cassandra is started with this configuration:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -910,21 +1559,100 @@ This method is useful when only a few properties need to be overridden in <code>
 <span class="na">native_transport_port</span><span class="pi">:</span> <span class="m">9000</span>
 <span class="na">client_encryption_options</span><span class="pi">:</span>
   <span class="na">enabled</span><span class="pi">:</span> <span class="no">true</span>
-  <span class="s">...</span>
+  <span class="na">optional</span><span class="pi">:</span> <span class="no">true</span>
 <span class="nn">...</span></code></pre>
 </div>
 </div>
-<div class="admonitionblock note">
-<table>
+<div class="sect3">
+<h4 id="nested-properties"><a class="anchor" href="#nested-properties"></a>3.3.1. Nested Properties</h4>
+<div class="paragraph">
+<p>Use a period (<code>.</code>) to address nested properties.
+In the example above, <code>client_encryption_options.enabled</code> changes only the <code>enabled</code> key of the
+<code>client_encryption_options</code> map, and leaves <code>optional</code> untouched.
+Missing intermediate maps are created automatically.</p>
+</div>
+<div class="paragraph">
+<p>If a key itself contains a period, escape it with a backslash.
+In a Java string literal the backslash must be doubled:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"parent.child\\.with\\.dots"</span><span class="o">,</span> <span class="s">"value"</span><span class="o">)</span> <span class="c1">// key "child.with.dots" inside "parent"</span>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="yaml"><span class="na">parent</span><span class="pi">:</span>
+  <span class="na">child.with.dots</span><span class="pi">:</span> <span class="s">value</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You can also pass a <code>Map</code> (or a <code>Collection</code>) as a value.
+Values are merged the same way Helm merges values:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Only the property name is a path.
+Keys inside a <code>Map</code> value are literal keys, so <code>addConfigProperty("parent", Map.of("child.with.dots", "value"))</code>
+produces the YAML shown above.</p>
+</li>
+<li>
+<p>A <code>Map</code> value is merged recursively into the existing map: keys you don&#8217;t set are kept.</p>
+</li>
+<li>
+<p>Any other value, including a list, replaces the existing value.</p>
+</li>
+<li>
+<p>A <code>null</code> value removes the property, for example <code>addConfigProperty("client_encryption_options.keystore", null)</code>.
+A <code>null</code> entry inside a <code>Map</code> value removes that key.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="value-types"><a class="anchor" href="#value-types"></a>3.3.2. Value Types</h4>
+<div class="paragraph">
+<p>Values are written to YAML as they are, with the following conversions:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
 <tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Configuration properties override any corresponding properties in the configuration file.
-</td>
+<th class="tableblock halign-left valign-top">Value type</th>
+<th class="tableblock halign-left valign-top">Written as</th>
 </tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Path</code>, <code>File</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Normalized absolute path.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Resource</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Absolute path if the resource is a file, otherwise its URI/URL.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>URI</code>, <code>URL</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">String representation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>InetAddress</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Host name.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Map</code>, <code>Collection</code>, array</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Converted recursively, element by element.</p></td>
+</tr>
+</tbody>
 </table>
+<div class="paragraph">
+<p>The same conversions apply to <a href="#configuration-system-properties">system properties</a>.</p>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -933,33 +1661,54 @@ Configuration properties override any corresponding properties in the configurat
 <i class="fa icon-tip" title="Tip"></i>
 </td>
 <td class="content">
-Use <code>\</code> to escape a period.
+A port property set to <code>0</code> is replaced with a free port. See <a href="#howto-random-ports">Use Random Ports</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="configuration-config-file"><a class="anchor" href="#configuration-config-file"></a>3.4. Configuration File</h3>
+<div class="paragraph">
+<p>By default, Cassandra uses <code>conf/cassandra.yaml</code> from the downloaded distribution.
+Use <code>configFile(&#8230;&#8203;)</code> to start from your own file instead:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">configFile</span><span class="o">(</span><span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"cassandra.yaml"</span><span class="o">)).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The file can be any <code>Resource</code>: a class path resource, a file on disk, or a URL.
+It is read once, merged with the <a href="#configuration-config-properties">config properties</a>, and the result is written to a
+new file in the <code>conf</code> directory.
+Your original file is never modified.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>configFile(resource)</code> is a shortcut for <code>addSystemProperty("cassandra.config", resource)</code>.
 </td>
 </tr>
 </table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="configuration-file"><a class="anchor" href="#configuration-file"></a>2.3. Configuration File</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">configFile</span><span class="o">(</span><span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"cassandra.yaml"</span><span class="o">))</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="startup-parameters"><a class="anchor" href="#startup-parameters"></a>2.4. Startup Parameters</h3>
+<h3 id="configuration-system-properties"><a class="anchor" href="#configuration-system-properties"></a>3.5. System Properties</h3>
 <div class="paragraph">
-<p>Use system properties to change Apache Cassandra settings during startup.</p>
+<p>System properties are passed to the Cassandra JVM as <code>-Dname=value</code>.
+Cassandra supports many startup parameters this way, for example, to override ports or to control the JMX agent.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.native_transport_port"</span><span class="o">,</span> <span class="mi">9042</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.jmx.local.port"</span><span class="o">,</span> <span class="mi">7199</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.native_transport_port"</span><span class="o">,</span> <span class="mi">9042</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.jmx.local.port"</span><span class="o">,</span> <span class="mi">7199</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="admonitionblock caution">
@@ -969,55 +1718,105 @@ Use <code>\</code> to escape a period.
 <i class="fa icon-caution" title="Caution"></i>
 </td>
 <td class="content">
-The <strong>-D</strong> prefix should be omitted, as it will be added automatically.
+Do not add the <code>-D</code> prefix to the name; it is added automatically.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>A property with an empty value is passed as <code>-Dname</code> (without <code>=</code>).</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+See the <a href="https://cassandra.apache.org/doc/latest/">Cassandra documentation</a> for the list of supported startup
+parameters.
 </td>
 </tr>
 </table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="environment-variables"><a class="anchor" href="#environment-variables"></a>2.5. Environment Variables</h3>
+<h3 id="configuration-environment-variables"><a class="anchor" href="#configuration-environment-variables"></a>3.6. Environment Variables</h3>
 <div class="paragraph">
-<p>Define Cassandra environment variables.</p>
+<p>Environment variables are set for the Cassandra process.
+Cassandra&#8217;s start scripts read several of them, such as <code>JAVA_HOME</code>, <code>MAX_HEAP_SIZE</code>, <code>HEAP_NEWSIZE</code> and
+<code>JVM_EXTRA_OPTS</code>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addEnvironmentVariable</span><span class="o">(</span><span class="s">"JAVA_HOME"</span><span class="o">,</span> <span class="nc">System</span><span class="o">.</span><span class="na">getProperty</span><span class="o">(</span><span class="s">"java.home"</span><span class="o">))</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addEnvironmentVariable</span><span class="o">(</span><span class="s">"JAVA_HOME"</span><span class="o">,</span> <span class="nc">System</span><span class="o">.</span><span class="na">getProperty</span><span class="o">(</span><span class="s">"java.home"</span><span class="o">)).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If <code>JAVA_HOME</code> is not set, it defaults to the <code>java.home</code> of the JVM that runs Embedded Cassandra.
+In other words, Cassandra runs on the same JDK as your tests.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If you set <code>JVM_EXTRA_OPTS</code> yourself, your value is kept, and the configured JVM options and system
+properties are appended to it.
+</td>
+</tr>
+</table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="jvm-options"><a class="anchor" href="#jvm-options"></a>2.6. JVM Options</h3>
+<h3 id="configuration-jvm-options"><a class="anchor" href="#configuration-jvm-options"></a>3.7. JVM Options</h3>
 <div class="paragraph">
-<p>Define Cassandra&#8217;s native Java Virtual Machine (JVM) options.</p>
+<p>JVM options are passed to the Cassandra JVM as they are.
+Use them for heap size, garbage collection, debugging, etc.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addJvmOptions</span><span class="o">(</span><span class="s">"-Xmx512m"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addJvmOptions</span><span class="o">(</span><span class="s">"-Xmx512m"</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Cassandra can use a lot of memory by default.
+Limiting the heap (e.g., <code>-Xmx512m</code>) is a good idea in tests and on CI servers.
+</td>
+</tr>
+</table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="working-directory"><a class="anchor" href="#working-directory"></a>2.7. Working Directory</h3>
+<h3 id="configuration-working-directory"><a class="anchor" href="#configuration-working-directory"></a>3.8. Working Directory</h3>
 <div class="paragraph">
-<p>The working directory is used as the <code>$CASSANDRA_HOME</code> directory.</p>
-</div>
-<div class="paragraph">
-<p>Before Cassandra starts, the directory will be initialized by the <code>WorkingDirectoryInitializer</code> and customized by one or more <code>WorkingDirectoryCustomizer</code> instances.</p>
-</div>
-<div class="paragraph">
-<p>When Cassandra stops, the directory will be destroyed by the <code>WorkingDirectoryDestroyer</code>.</p>
+<p>The working directory is the private copy of Cassandra used by an instance (its <code>$CASSANDRA_HOME</code>).
+See <a href="#concepts-working-directory">Working Directory</a> for details.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">workingDirectory</span><span class="o">(()</span> <span class="o">-&gt;</span> <span class="nc">Files</span><span class="o">.</span><span class="na">createTempDirectory</span><span class="o">(</span><span class="s">"apache-cassandra-"</span><span class="o">))</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">workingDirectory</span><span class="o">(()</span> <span class="o">-&gt;</span> <span class="nc">Files</span><span class="o">.</span><span class="na">createTempDirectory</span><span class="o">(</span><span class="s">"apache-cassandra-"</span><span class="o">)).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>The supplier is invoked once per <code>build()</code> call.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -1033,132 +1832,240 @@ Defaults to <code>Files.createTempDirectory("")</code>.
 </div>
 </div>
 <div class="sect2">
-<h3 id="working-directory-customizer"><a class="anchor" href="#working-directory-customizer"></a>2.8. Working Directory Customizer</h3>
+<h3 id="configuration-working-directory-initializer"><a class="anchor" href="#configuration-working-directory-initializer"></a>3.9. Working Directory Initializer</h3>
 <div class="paragraph">
-<p>A callback interface to customize the working directory.
-These customizations happen before Cassandra starts.
-For example, you can add specific files.</p>
+<p>A <code>WorkingDirectoryInitializer</code> fills the working directory with Cassandra&#8217;s files before Cassandra starts.
+After <code>init(&#8230;&#8203;)</code> returns, the working directory must contain a complete Cassandra installation.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addWorkingDirectoryCustomizers</span><span class="o">(</span><span class="k">new</span> <span class="nc">WorkingDirectoryCustomizer</span><span class="o">()</span> <span class="o">{</span>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">WorkingDirectoryInitializer</span><span class="o">()</span> <span class="o">{</span>
 
-            <span class="nd">@Override</span>
-            <span class="kd">public</span> <span class="kt">void</span> <span class="nf">customize</span><span class="o">(</span><span class="nc">Path</span> <span class="n">workingDirectory</span><span class="o">,</span> <span class="nc">Version</span> <span class="n">version</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">IOException</span> <span class="o">{</span>
-                <span class="c1">//Custom logic</span>
-            <span class="o">}</span>
-        <span class="o">}).</span><span class="na">build</span><span class="o">();</span></code></pre>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">init</span><span class="o">(</span><span class="nc">Path</span> <span class="n">workingDirectory</span><span class="o">,</span> <span class="nc">Version</span> <span class="n">version</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">IOException</span> <span class="o">{</span>
+        <span class="c1">// Custom logic</span>
+    <span class="o">}</span>
+<span class="o">}).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
-</div>
-<div class="sect2">
-<h3 id="working-directory-initializer"><a class="anchor" href="#working-directory-initializer"></a>2.9. Working Directory Initializer</h3>
 <div class="paragraph">
-<p>A strategy interface for initializing the working directory.
-After the <code>init</code> method is invoked, the working directory must contain all necessary Cassandra files.</p>
+<p>The default implementation, <code>DefaultWorkingDirectoryInitializer</code>, gets a Cassandra distribution from a
+<a href="#configuration-cassandra-directory-provider"><code>CassandraDirectoryProvider</code></a> and copies it into the working directory.
+The <code>javadoc</code>, <code>doc</code> and <code>licenses</code> directories are skipped because Cassandra does not need them.</p>
+</div>
+<div class="paragraph">
+<p>How existing files are handled is controlled by a <code>CopyStrategy</code>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>CopyStrategy.REPLACE_EXISTING</code> (default)&#8201;&#8212;&#8201;existing files are overwritten.</p>
+</li>
+<li>
+<p><code>CopyStrategy.SKIP_EXISTING</code>&#8201;&#8212;&#8201;existing files are kept.
+This is useful when the working directory is reused, or when it is pre-populated with your own files.</p>
+</li>
+</ul>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">WorkingDirectoryInitializer</span><span class="o">()</span> <span class="o">{</span>
-
-            <span class="nd">@Override</span>
-            <span class="kd">public</span> <span class="kt">void</span> <span class="nf">init</span><span class="o">(</span><span class="nc">Path</span> <span class="n">workingDirectory</span><span class="o">,</span> <span class="nc">Version</span> <span class="n">version</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">IOException</span> <span class="o">{</span>
-                <span class="c1">//Custom logic</span>
-            <span class="o">}</span>
-        <span class="o">})</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The default implementation, <code>DefaultWorkingDirectoryInitializer</code>, retrieves the Cassandra directory from the <code>CassandraDirectoryProvider</code> and copies all files into the working directory, except <strong>javadoc</strong>, <strong>doc</strong>, and <strong>licenses</strong> directories.</p>
-</div>
-<div class="paragraph">
-<p>By default, <code>DefaultWorkingDirectoryInitializer</code> replaces any existing files in the working directory.
-To avoid replacing files, use a <code>CopyStrategy</code>.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">WebCassandraDirectoryProvider</span><span class="o">(),</span>
-                <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">.</span><span class="na">CopyStrategy</span><span class="o">.</span><span class="na">SKIP_EXISTING</span><span class="o">))</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+    <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">WebCassandraDirectoryProvider</span><span class="o">(),</span>
+            <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">.</span><span class="na">CopyStrategy</span><span class="o">.</span><span class="na">SKIP_EXISTING</span><span class="o">))</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="sect3">
-<h4 id="cassandra-directory-provider"><a class="anchor" href="#cassandra-directory-provider"></a>2.9.1. Cassandra Directory Provider</h4>
+<h4 id="configuration-cassandra-directory-provider"><a class="anchor" href="#configuration-cassandra-directory-provider"></a>3.9.1. Cassandra Directory Provider</h4>
 <div class="paragraph">
-<p>The <code>DefaultWorkingDirectoryInitializer</code> can be configured with a <code>CassandraDirectoryProvider</code> implementation.</p>
-</div>
-<div class="paragraph">
-<p>A <code>CassandraDirectoryProvider</code> supplies the path to the Cassandra directory based on the version.</p>
+<p>A <code>CassandraDirectoryProvider</code> answers a single question: "where is the Cassandra distribution for version <em>X</em>?".</p>
 </div>
 <div class="paragraph">
-<p>The default implementation is <code>WebCassandraDirectoryProvider</code>.
-It downloads and extracts Cassandra archives from known URLs into the download directory.
-If the archive has already been extracted, then the existing directory is used, skipping the download and extraction steps.</p>
+<p>The default implementation, <code>WebCassandraDirectoryProvider</code>, works as follows:</p>
 </div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>It looks for <code>&lt;download directory&gt;/.embedded-cassandra/&lt;version&gt;/apache-cassandra-&lt;version&gt;</code>.
+If the directory exists and was fully extracted, it is returned immediately.</p>
+</li>
+<li>
+<p>Otherwise, it downloads <code>apache-cassandra-&lt;version&gt;-bin.tar.gz</code> from <code><a href="https://downloads.apache.org/cassandra/" class="bare">downloads.apache.org/cassandra/</a></code>, and
+falls back to <code><a href="https://archive.apache.org/dist/cassandra/" class="bare">archive.apache.org/dist/cassandra/</a></code> (older versions are only available there).</p>
+</li>
+<li>
+<p>The archive&#8217;s checksum is verified, the archive is extracted, and the directory is marked as complete.</p>
+</li>
+</ol>
 </div>
-</div>
-<div class="sect2">
-<h3 id="working-directory-destroyer"><a class="anchor" href="#working-directory-destroyer"></a>2.10. Working Directory Destroyer</h3>
 <div class="paragraph">
-<p>A strategy interface for destroying the working directory.</p>
+<p>A file lock ensures that only one process downloads a given version at a time, so parallel builds are safe.
+The download directory defaults to the user&#8217;s home directory (<code>user.home</code>).</p>
+</div>
+<div class="paragraph">
+<p>To use a different download directory:</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">workingDirectoryDestroyer</span><span class="o">(</span><span class="k">new</span> <span class="nc">WorkingDirectoryDestroyer</span><span class="o">()</span> <span class="o">{</span>
+    <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">(</span>
+            <span class="k">new</span> <span class="nf">WebCassandraDirectoryProvider</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"/opt/cassandra-downloads"</span><span class="o">))))</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To use a custom HTTP client (for example, with a specific proxy):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
+    <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">(</span>
+            <span class="k">new</span> <span class="nf">WebCassandraDirectoryProvider</span><span class="o">(</span><span class="k">new</span> <span class="nc">JdkHttpClient</span><span class="o">(</span><span class="nc">Proxy</span><span class="o">.</span><span class="na">NO_PROXY</span><span class="o">))))</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Since <code>CassandraDirectoryProvider</code> has a single method, you can also implement it with a lambda, for example,
+to use a distribution that is already installed. See <a href="#howto-local-distribution">Use an Already Installed Cassandra Distribution</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="configuration-working-directory-customizer"><a class="anchor" href="#configuration-working-directory-customizer"></a>3.10. Working Directory Customizer</h3>
+<div class="paragraph">
+<p>A <code>WorkingDirectoryCustomizer</code> is a callback that can modify the working directory after it has been initialized and
+before Cassandra starts.
+For example, it can add or replace files.
+Customizers are invoked in the order they were added.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addWorkingDirectoryCustomizers</span><span class="o">(</span><span class="k">new</span> <span class="nc">WorkingDirectoryCustomizer</span><span class="o">()</span> <span class="o">{</span>
 
-            <span class="nd">@Override</span>
-            <span class="kd">public</span> <span class="kt">void</span> <span class="nf">destroy</span><span class="o">(</span><span class="nc">Path</span> <span class="n">workingDirectory</span><span class="o">,</span> <span class="nc">Version</span> <span class="n">version</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">IOException</span> <span class="o">{</span>
-                <span class="c1">//Custom logic</span>
-            <span class="o">}</span>
-        <span class="o">})</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">customize</span><span class="o">(</span><span class="nc">Path</span> <span class="n">workingDirectory</span><span class="o">,</span> <span class="nc">Version</span> <span class="n">version</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">IOException</span> <span class="o">{</span>
+        <span class="c1">// Custom logic</span>
+    <span class="o">}</span>
+<span class="o">}).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
+<div class="sect3">
+<h4 id="configuration-working-directory-resources"><a class="anchor" href="#configuration-working-directory-resources"></a>3.10.1. Working Directory Resources</h4>
 <div class="paragraph">
-<p>By default, the entire working directory is deleted.</p>
-</div>
-<div class="paragraph">
-<p>To preserve the working directory, use the following approach:</p>
+<p>The most common customization is copying a file into the working directory, e.g., <code>cassandra-rackdc.properties</code>,
+<code>cassandra-topology.properties</code>, certificates, or additional jars.
+<code>addWorkingDirectoryResource(&#8230;&#8203;)</code> does exactly that:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">workingDirectoryDestroyer</span><span class="o">(</span><span class="nc">WorkingDirectoryDestroyer</span><span class="o">.</span><span class="na">doNothing</span><span class="o">())</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addWorkingDirectoryResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"cassandra-rackdc.properties"</span><span class="o">),</span>
+        <span class="s">"conf/cassandra-rackdc.properties"</span><span class="o">);</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The resource is copied to the given path, relative to the working directory.
+Missing parent directories are created, and an existing file is replaced.
+The target path must be a file inside the working directory.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<code>addWorkingDirectoryResource(resource, path)</code> is a shortcut for
+<code>addWorkingDirectoryCustomizers(WorkingDirectoryCustomizer.addResource(resource, path))</code>.
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="working-directory-resources"><a class="anchor" href="#working-directory-resources"></a>2.11. Working Directory Resources</h3>
+<h3 id="configuration-working-directory-destroyer"><a class="anchor" href="#configuration-working-directory-destroyer"></a>3.11. Working Directory Destroyer</h3>
 <div class="paragraph">
-<p>To add additional files (e.g., <code>cassandra-rackdc.properties</code>, <code>cassandra-topology.properties</code>, certificates, etc.) to the working directory, use this method:</p>
+<p>A <code>WorkingDirectoryDestroyer</code> cleans up the working directory after Cassandra has stopped (or failed to start).</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">workingDirectoryDestroyer</span><span class="o">(</span><span class="k">new</span> <span class="nc">WorkingDirectoryDestroyer</span><span class="o">()</span> <span class="o">{</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">destroy</span><span class="o">(</span><span class="nc">Path</span> <span class="n">workingDirectory</span><span class="o">,</span> <span class="nc">Version</span> <span class="n">version</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">IOException</span> <span class="o">{</span>
+        <span class="c1">// Custom logic</span>
+    <span class="o">}</span>
+<span class="o">}).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The following implementations are available out of the box:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Destroyer</th>
+<th class="tableblock halign-left valign-top">Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryDestroyer.deleteAll()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deletes the whole working directory. <strong>This is the default.</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryDestroyer.deleteOnly(paths&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deletes only the given paths, relative to the working directory.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryDestroyer.doNothing()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keeps the working directory as it is.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Keeping the working directory is useful to inspect the logs (<code>logs/system.log</code>) or the generated configuration after
+a failure:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">workingDirectoryDestroyer</span><span class="o">(</span><span class="nc">WorkingDirectoryDestroyer</span><span class="o">.</span><span class="na">doNothing</span><span class="o">()).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Or delete just the data, but keep everything else:</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addWorkingDirectoryResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"cassandra-rackdc.properties"</span><span class="o">),</span>
-                <span class="s">"conf/cassandra-rackdc.properties"</span><span class="o">);</span></code></pre>
+    <span class="o">.</span><span class="na">workingDirectoryDestroyer</span><span class="o">(</span><span class="nc">WorkingDirectoryDestroyer</span><span class="o">.</span><span class="na">deleteOnly</span><span class="o">(</span><span class="s">"data"</span><span class="o">,</span> <span class="s">"commitlog"</span><span class="o">,</span> <span class="s">"logs"</span><span class="o">))</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
-</div>
-<div class="paragraph">
-<p>In the example above, the <code>ClassPathResource</code> is copied to the working directory at the specified path.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="startup-timeout"><a class="anchor" href="#startup-timeout"></a>2.12. Startup Timeout</h3>
+<h3 id="configuration-startup-timeout"><a class="anchor" href="#configuration-startup-timeout"></a>3.12. Startup Timeout</h3>
 <div class="paragraph">
-<p>Set the duration to wait until Cassandra is ready to accept connections.</p>
+<p>The maximum time <code>start()</code> waits for Cassandra to become ready, that is, until Cassandra reports that startup is
+complete and the CQL native transport is listening.
+If Cassandra is not ready in time, it is stopped and a <code>CassandraException</code> is thrown.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">startupTimeout</span><span class="o">(</span><span class="nc">Duration</span><span class="o">.</span><span class="na">ofMinutes</span><span class="o">(</span><span class="mi">1</span><span class="o">))</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">startupTimeout</span><span class="o">(</span><span class="nc">Duration</span><span class="o">.</span><span class="na">ofMinutes</span><span class="o">(</span><span class="mi">1</span><span class="o">)).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -1169,21 +2076,22 @@ If the archive has already been extracted, then the existing directory is used, 
 </td>
 <td class="content">
 Defaults to <strong>2 minutes</strong>.
+The time spent downloading Cassandra is <strong>not</strong> included.
 </td>
 </tr>
 </table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="shutdown-hook"><a class="anchor" href="#shutdown-hook"></a>2.13. Shutdown Hook</h3>
+<h3 id="configuration-shutdown-hook"><a class="anchor" href="#configuration-shutdown-hook"></a>3.13. Shutdown Hook</h3>
 <div class="paragraph">
-<p>Registers a shutdown hook for the created Cassandra instance.</p>
+<p>When enabled, a JVM shutdown hook stops Cassandra when your application (or test run) exits, even if <code>stop()</code> was
+never called.
+This prevents orphaned Cassandra processes.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">registerShutdownHook</span><span class="o">(</span><span class="kc">true</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">registerShutdownHook</span><span class="o">(</span><span class="kc">true</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -1200,15 +2108,14 @@ Defaults to <strong>true</strong>.
 </div>
 </div>
 <div class="sect2">
-<h3 id="logger"><a class="anchor" href="#logger"></a>2.14. Logger</h3>
+<h3 id="configuration-logger"><a class="anchor" href="#configuration-logger"></a>3.14. Logger</h3>
 <div class="paragraph">
-<p>Configure a logger to consume Cassandra&#8217;s <code>STDOUT</code> and <code>STDERR</code> outputs.</p>
+<p>Cassandra&#8217;s console output is forwarded to an SLF4J logger: <code>STDOUT</code> is logged at <code>INFO</code> level and <code>STDERR</code> at
+<code>ERROR</code> level.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">logger</span><span class="o">(</span><span class="nc">LoggerFactory</span><span class="o">.</span><span class="na">getLogger</span><span class="o">(</span><span class="s">"Cassandra"</span><span class="o">))</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">logger</span><span class="o">(</span><span class="nc">LoggerFactory</span><span class="o">.</span><span class="na">getLogger</span><span class="o">(</span><span class="s">"Cassandra"</span><span class="o">)).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -1223,39 +2130,190 @@ Defaults to <code>LoggerFactory.getLogger(Cassandra.class)</code>.
 </tr>
 </table>
 </div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+Cassandra is very verbose.
+Set the level of this logger to <code>WARN</code> in your logging configuration to keep test output clean.
+Cassandra&#8217;s own log files are still written to the <code>logs</code> directory.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="configuration-configurator"><a class="anchor" href="#configuration-configurator"></a>3.15. Reusable Configuration</h3>
+<div class="paragraph">
+<p>A <code>CassandraBuilderConfigurator</code> packages a set of builder calls into a reusable object.
+Apply it with <code>configure(&#8230;&#8203;)</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="nc">CassandraBuilderConfigurator</span> <span class="n">smallHeap</span> <span class="o">=</span> <span class="n">builder</span> <span class="o">-&gt;</span> <span class="n">builder</span><span class="o">.</span><span class="na">addJvmOptions</span><span class="o">(</span><span class="s">"-Xms256m"</span><span class="o">,</span> <span class="s">"-Xmx512m"</span><span class="o">);</span>
+
+<span class="k">new</span> <span class="nf">CassandraBuilder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">configure</span><span class="o">(</span><span class="n">smallHeap</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>SimpleSeedProviderConfigurator</code> is a built-in configurator; see <a href="#howto-seeds">Configure Seeds</a>.</p>
+</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="how-to"><a class="anchor" href="#how-to"></a>3. How-to?</h2>
+<h2 id="how-to-guides"><a class="anchor" href="#how-to-guides"></a>4. How-to Guides</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This section provides answers to some common ‘how do I do that&#8230;&#8203;’ questions
-that often arise while using Embedded Cassandra.</p>
+<p>This section provides answers to common &#8220;how do I do that&#8230;&#8203;&#8221; questions that arise while using Embedded Cassandra.</p>
 </div>
 <div class="sect2">
-<h3 id="client-encryption-options"><a class="anchor" href="#client-encryption-options"></a>3.1. Client Encryption Options</h3>
+<h3 id="howto-random-ports"><a class="anchor" href="#howto-random-ports"></a>4.1. Use Random Ports</h3>
 <div class="paragraph">
-<p>To enable client SSL communication, you need to configure <code>client_encryption_options</code>:</p>
+<p>Fixed ports cause conflicts when several Cassandra instances (or several builds on the same CI agent) run at the same
+time.
+Set a port to <code>0</code> to let Embedded Cassandra pick a free port before Cassandra starts:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.native_transport_port"</span><span class="o">,</span> <span class="mi">0</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.storage_port"</span><span class="o">,</span> <span class="mi">0</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.jmx.local.port"</span><span class="o">,</span> <span class="mi">0</span><span class="o">)</span>
+    <span class="c1">// for Cassandra 4.x.x</span>
+    <span class="o">.</span><span class="na">configure</span><span class="o">(</span><span class="k">new</span> <span class="nc">SimpleSeedProviderConfigurator</span><span class="o">(</span><span class="s">"localhost:0"</span><span class="o">))</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then read the actual port from the <code>Settings</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="nc">Settings</span> <span class="n">settings</span> <span class="o">=</span> <span class="n">cassandra</span><span class="o">.</span><span class="na">getSettings</span><span class="o">();</span>
+<span class="nc">InetSocketAddress</span> <span class="n">contactPoint</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="n">settings</span><span class="o">.</span><span class="na">getAddress</span><span class="o">(),</span> <span class="n">settings</span><span class="o">.</span><span class="na">getPort</span><span class="o">());</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The value <code>0</code> is recognized for the following ports, both as system properties and as config properties
+(including in a custom configuration file):</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">System property</th>
+<th class="tableblock halign-left valign-top">Config property (<code>cassandra.yaml</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cassandra.native_transport_port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>native_transport_port</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cassandra.storage_port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>storage_port</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cassandra.ssl_storage_port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ssl_storage_port</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cassandra.rpc_port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>rpc_port</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cassandra.jmx.local.port</code>, <code>cassandra.jmx.remote.port</code>, <code>com.sun.management.jmxremote.rmi.port</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">&#8201;&#8212;&#8201;</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>native_transport_port_ssl</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Since Cassandra 4.0, seed addresses include the storage port (<code>host:port</code>).
+When the storage port is random, use <code>SimpleSeedProviderConfigurator</code> with port <code>0</code>, as shown above, so the seed points
+to the same random port.
+See <a href="#howto-seeds">Configure Seeds</a>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="howto-seeds"><a class="anchor" href="#howto-seeds"></a>4.2. Configure Seeds</h3>
+<div class="paragraph">
+<p>Seeds are the nodes a Cassandra node contacts first to join the cluster.
+For a single embedded node, the seed is the node itself.
+<code>SimpleSeedProviderConfigurator</code> configures <code>org.apache.cassandra.locator.SimpleSeedProvider</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">configure</span><span class="o">(</span><span class="k">new</span> <span class="nc">SimpleSeedProviderConfigurator</span><span class="o">().</span><span class="na">addSeeds</span><span class="o">(</span><span class="s">"localhost"</span><span class="o">,</span> <span class="s">"127.0.0.1"</span><span class="o">)</span>
+    <span class="c1">// for Cassandra &gt;= 4.x.x</span>
+    <span class="o">.</span><span class="na">addSeed</span><span class="o">(</span><span class="s">"localhost"</span><span class="o">,</span> <span class="mi">7199</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addSeed</span><span class="o">(</span><span class="s">"localhost"</span><span class="o">,</span> <span class="mi">0</span><span class="o">))</span> <i class="conum" data-value="1"></i><b>(1)</b>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Port <code>0</code> is replaced with the node&#8217;s storage port: the <code>cassandra.storage_port</code> system property if set,
+otherwise the <code>storage_port</code> config property, otherwise <code>7000</code>.</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="howto-client-encryption"><a class="anchor" href="#howto-client-encryption"></a>4.3. Enable Client Encryption (SSL/TLS)</h3>
+<div class="paragraph">
+<p>To encrypt connections between clients and Cassandra, copy a keystore and a truststore into the working directory and
+configure <code>client_encryption_options</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="nc">ClassPathResource</span> <span class="n">keystore</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"server.keystore"</span><span class="o">);</span>
 <span class="nc">ClassPathResource</span> <span class="n">truststore</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"server.truststore"</span><span class="o">);</span>
-<span class="k">new</span> <span class="nf">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addWorkingDirectoryResource</span><span class="o">(</span><span class="n">keystore</span><span class="o">,</span> <span class="s">"conf/server.keystore"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addWorkingDirectoryResource</span><span class="o">(</span><span class="n">truststore</span><span class="o">,</span> <span class="s">"conf/server.truststore"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.enabled"</span><span class="o">,</span> <span class="kc">true</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.require_client_auth"</span><span class="o">,</span> <span class="kc">true</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.optional"</span><span class="o">,</span> <span class="kc">false</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.keystore"</span><span class="o">,</span> <span class="s">"conf/server.keystore"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.truststore"</span><span class="o">,</span> <span class="s">"conf/server.truststore"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.keystore_password"</span><span class="o">,</span> <span class="s">"123456"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.truststore_password"</span><span class="o">,</span> <span class="s">"123456"</span><span class="o">)</span>
-        <span class="c1">// Use a dedicated SSL port if necessary</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"native_transport_port_ssl"</span><span class="o">,</span> <span class="mi">9142</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<span class="k">new</span> <span class="nf">CassandraBuilder</span><span class="o">().</span><span class="na">addWorkingDirectoryResource</span><span class="o">(</span><span class="n">keystore</span><span class="o">,</span> <span class="s">"conf/server.keystore"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addWorkingDirectoryResource</span><span class="o">(</span><span class="n">truststore</span><span class="o">,</span> <span class="s">"conf/server.truststore"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.enabled"</span><span class="o">,</span> <span class="kc">true</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.require_client_auth"</span><span class="o">,</span> <span class="kc">true</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.optional"</span><span class="o">,</span> <span class="kc">false</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.keystore"</span><span class="o">,</span> <span class="s">"conf/server.keystore"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.truststore"</span><span class="o">,</span> <span class="s">"conf/server.truststore"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.keystore_password"</span><span class="o">,</span> <span class="s">"123456"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"client_encryption_options.truststore_password"</span><span class="o">,</span> <span class="s">"123456"</span><span class="o">)</span>
+    <span class="c1">// Use a dedicated SSL port if necessary</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"native_transport_port_ssl"</span><span class="o">,</span> <span class="mi">9142</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Relative paths such as <code>conf/server.keystore</code> are resolved against the working directory, because Cassandra is
+started from it.</p>
+</div>
+<div class="paragraph">
+<p>When <code>native_transport_port_ssl</code> is set, encrypted connections are accepted on that port, and the regular port stays
+unencrypted.
+The SSL port is available via <code>Settings.getSslPort()</code>.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -1264,30 +2322,43 @@ that often arise while using Embedded Cassandra.</p>
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-See <a href="https://cassandra.apache.org/doc/latest/operating/security.html#tls-ssl-encryption" class="bare">cassandra.apache.org/doc/latest/operating/security.html#tls-ssl-encryption</a>
+See <a href="https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html" class="bare">cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html</a> for details.
 </td>
 </tr>
 </table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="authorization-and-authentication"><a class="anchor" href="#authorization-and-authentication"></a>3.2. Authorization and Authentication</h3>
+<h3 id="howto-authentication"><a class="anchor" href="#howto-authentication"></a>4.4. Enable Authentication and Authorization</h3>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"authenticator"</span><span class="o">,</span> <span class="s">"PasswordAuthenticator"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"authorizer"</span><span class="o">,</span> <span class="s">"CassandraAuthorizer"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.superuser_setup_delay_ms"</span><span class="o">,</span> <span class="mi">0</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"authenticator"</span><span class="o">,</span> <span class="s">"PasswordAuthenticator"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addConfigProperty</span><span class="o">(</span><span class="s">"authorizer"</span><span class="o">,</span> <span class="s">"CassandraAuthorizer"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.superuser_setup_delay_ms"</span><span class="o">,</span> <span class="mi">0</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="colist arabic">
 <table>
 <tr>
 <td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Creates a superuser immediately.</td>
+<td>By default, Cassandra waits several seconds after startup before creating the default superuser.
+Setting the delay to <code>0</code> creates it immediately, so you can log in as soon as <code>start()</code> returns.</td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>The default superuser credentials are:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>user: <strong>cassandra</strong></p>
+</li>
+<li>
+<p>password: <strong>cassandra</strong></p>
+</li>
+</ul>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -1296,94 +2367,28 @@ See <a href="https://cassandra.apache.org/doc/latest/operating/security.html#tls
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The default superuser credentials are <em>user</em>: <strong>cassandra</strong> and <em>password</em>: <strong>cassandra</strong>.
-</td>
-</tr>
-</table>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-See <a href="https://cassandra.apache.org/doc/latest/operating/security.html#authentication" class="bare">cassandra.apache.org/doc/latest/operating/security.html#authentication</a>
+See <a href="https://cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html" class="bare">cassandra.apache.org/doc/latest/cassandra/managing/operating/security.html</a> for details.
 </td>
 </tr>
 </table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="random-ports"><a class="anchor" href="#random-ports"></a>3.3. Random Ports</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.native_transport_port"</span><span class="o">,</span> <span class="mi">0</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.storage_port"</span><span class="o">,</span> <span class="mi">0</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.jmx.local.port"</span><span class="o">,</span> <span class="mi">0</span><span class="o">)</span>
-        <span class="c1">//for Cassandra 4.x.x</span>
-        <span class="o">.</span><span class="na">configure</span><span class="o">(</span><span class="k">new</span> <span class="nc">SimpleSeedProviderConfigurator</span><span class="o">(</span><span class="s">"localhost:0"</span><span class="o">))</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-A port number of <strong>0</strong> means that the port number is automatically allocated, typically from an ephemeral port range.
-NOTE: The <strong>0</strong> port number can also be used in the configuration file.
-</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect2">
-<h3 id="simple-seed-provider"><a class="anchor" href="#simple-seed-provider"></a>3.4. Simple Seed Provider</h3>
+<h3 id="howto-classpath"><a class="anchor" href="#howto-classpath"></a>4.5. Add Libraries to Cassandra&#8217;s Class Path</h3>
 <div class="paragraph">
-<p>You can configure <code>org.apache.cassandra.locator.SimpleSeedProvider</code> using
-<code>SimpleSeedProviderConfigurator</code>.</p>
+<p>Cassandra loads every jar from the <code>lib</code> directory of the working directory.
+To add a custom library, for example, a trigger, a custom authenticator or a JDBC driver, copy it there:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">configure</span><span class="o">(</span><span class="k">new</span> <span class="nc">SimpleSeedProviderConfigurator</span><span class="o">()</span>
-                <span class="o">.</span><span class="na">addSeeds</span><span class="o">(</span><span class="s">"localhost"</span><span class="o">,</span> <span class="s">"127.0.0.1"</span><span class="o">)</span>
-                <span class="c1">//for Cassandra &gt;= 4.x.x</span>
-                <span class="o">.</span><span class="na">addSeed</span><span class="o">(</span><span class="s">"localhost"</span><span class="o">,</span> <span class="mi">7199</span><span class="o">)</span>
-                <span class="o">.</span><span class="na">addSeed</span><span class="o">(</span><span class="s">"localhost"</span><span class="o">,</span> <span class="mi">0</span><span class="o">))</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>A port number of <strong>0</strong> means that the port number is replaced by either <code>cassandra.storage_port</code> or <code>storage_port</code>.</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect2">
-<h3 id="add-libraries-to-classpath"><a class="anchor" href="#add-libraries-to-classpath"></a>3.5. Add Libraries to Classpath</h3>
-<div class="paragraph">
-<p>If you want to include custom libraries in Cassandra&#8217;s classpath, you can add them using:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addWorkingDirectoryResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"lib.jar"</span><span class="o">),</span> <span class="s">"lib/lib.jar"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addWorkingDirectoryResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"lib.jar"</span><span class="o">),</span> <span class="s">"lib/lib.jar"</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="load-cql-statements"><a class="anchor" href="#load-cql-statements"></a>3.6. Load CQL Statements</h3>
+<h3 id="howto-cql"><a class="anchor" href="#howto-cql"></a>4.6. Load CQL Statements</h3>
 <div class="paragraph">
-<p>To load CQL statements from various sources, you can use either <code>CqlScript</code> or <code>CqlDataSet</code>.</p>
+<p>Use <code>CqlScript</code> for a single source of statements and <code>CqlDataSet</code> for several sources that should be executed in order:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1393,24 +2398,53 @@ NOTE: The <strong>0</strong> port number can also be used in the configuration f
 
 <span class="nc">CqlScript</span><span class="o">.</span><span class="na">ofResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">FileSystemResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"schema.cql"</span><span class="o">))).</span><span class="na">forEachStatement</span><span class="o">(</span><span class="nl">session:</span><span class="o">:</span><span class="n">execute</span><span class="o">);</span>
 
-<span class="nc">CqlDataSet</span><span class="o">.</span><span class="na">ofResources</span><span class="o">(</span><span class="k">new</span> <span class="nc">FileSystemResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"schema.cql"</span><span class="o">)),</span>
-        <span class="k">new</span> <span class="nf">FileSystemResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"V1__table.cql"</span><span class="o">))).</span><span class="na">forEachStatement</span><span class="o">(</span><span class="nl">session:</span><span class="o">:</span><span class="n">execute</span><span class="o">);</span></code></pre>
+<span class="nc">CqlDataSet</span>
+    <span class="o">.</span><span class="na">ofResources</span><span class="o">(</span><span class="k">new</span> <span class="nc">FileSystemResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"schema.cql"</span><span class="o">)),</span>
+            <span class="k">new</span> <span class="nf">FileSystemResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"V1__table.cql"</span><span class="o">)))</span>
+    <span class="o">.</span><span class="na">forEachStatement</span><span class="o">(</span><span class="nl">session:</span><span class="o">:</span><span class="n">execute</span><span class="o">);</span></code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>To combine different kinds of sources, use <code>CqlDataSet.builder()</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="nc">CqlDataSet</span> <span class="n">dataSet</span> <span class="o">=</span> <span class="nc">CqlDataSet</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+    <span class="o">.</span><span class="na">addResource</span><span class="o">(</span><span class="k">new</span> <span class="nc">ClassPathResource</span><span class="o">(</span><span class="s">"schema.cql"</span><span class="o">))</span>
+    <span class="o">.</span><span class="na">addScript</span><span class="o">(</span><span class="s">"CREATE TABLE IF NOT EXISTS test.users (id int PRIMARY KEY, name text)"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">addStatements</span><span class="o">(</span><span class="s">"INSERT INTO test.users (id, name) VALUES (1, 'Alice')"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+<span class="n">dataSet</span><span class="o">.</span><span class="na">forEachStatement</span><span class="o">(</span><span class="nl">session:</span><span class="o">:</span><span class="n">execute</span><span class="o">);</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+<code>forEachStatement(&#8230;&#8203;)</code> executes the statements one by one, because most drivers do not accept several
+statements in a single request.
+</td>
+</tr>
+</table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="shared-cassandra"><a class="anchor" href="#shared-cassandra"></a>3.7. Shared Cassandra</h3>
+<h3 id="howto-shared-cassandra"><a class="anchor" href="#howto-shared-cassandra"></a>4.7. Share One Cassandra Instance Between Tests</h3>
 <div class="paragraph">
-<p>To use a shared Cassandra instance across all your tests (test classes), you can use the following class:</p>
+<p>Starting Cassandra takes several seconds.
+To start it only once for the whole test run (across all test classes), keep the instance in a static holder:</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="kd">public</span> <span class="kd">final</span> <span class="kd">class</span> <span class="nc">SharedCassandra</span> <span class="o">{</span>
 
     <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">Cassandra</span> <span class="no">CASSANDRA</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-            <span class="c1">//          ... additional configuration</span>
-            <span class="o">.</span><span class="na">registerShutdownHook</span><span class="o">(</span><span class="kc">true</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
-            <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+        <span class="c1">// ... additional configuration</span>
+        <span class="o">.</span><span class="na">registerShutdownHook</span><span class="o">(</span><span class="kc">true</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
 
     <span class="kd">private</span> <span class="nf">SharedCassandra</span><span class="o">()</span> <span class="o">{</span>
     <span class="o">}</span>
@@ -1438,10 +2472,12 @@ NOTE: The <strong>0</strong> port number can also be used in the configuration f
 <table>
 <tr>
 <td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>A shutdown hook is needed for stopping Cassandra after all tests.
-In your tests, you only need to start <code>Cassandra</code> before all tests:</td>
+<td>The shutdown hook stops Cassandra when the test JVM exits.</td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>Each test class then starts Cassandra before its tests:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1451,81 +2487,159 @@ In your tests, you only need to start <code>Cassandra</code> before all tests:</
 <span class="o">}</span></code></pre>
 </div>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-You don&#8217;t need to explicitly stop Cassandra because the shutdown hook handles this at the end.
-</td>
-</tr>
-</table>
+<div class="paragraph">
+<p>Calling <code>start()</code> on an already started instance has no effect, so only the first test class actually starts
+Cassandra.
+You do not need to stop it explicitly: the shutdown hook takes care of that at the end of the test run.</p>
 </div>
-<div class="admonitionblock note">
+<div class="admonitionblock tip">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-note" title="Note"></i>
+<i class="fa icon-tip" title="Tip"></i>
 </td>
 <td class="content">
-Calling the <code>Cassandra.start()</code> method on an already started Cassandra has no effect.
+Because the data is shared, make your tests independent of each other, e.g., use a separate keyspace per test
+class, or truncate tables before each test.
 </td>
 </tr>
 </table>
 </div>
 </div>
 <div class="sect2">
-<h3 id="jdk21-and-security-manager"><a class="anchor" href="#jdk21-and-security-manager"></a>3.8. JDK21 and Security Manager</h3>
+<h3 id="howto-local-distribution"><a class="anchor" href="#howto-local-distribution"></a>4.8. Use an Already Installed Cassandra Distribution</h3>
 <div class="paragraph">
-<p>If you encounter issues using <code>JDK21</code>, such as the following error:</p>
+<p>If Cassandra is already available on the machine (for example, in a Docker image, or on a machine without internet
+access), skip the download by providing the directory yourself:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="no">ERROR</span> <span class="o">[</span><span class="n">main</span><span class="o">]</span> <span class="mi">2024</span><span class="o">-</span><span class="mo">02</span><span class="o">-</span><span class="mi">27</span> <span class="mi">20</span><span class="o">:</span><span class="mi">08</span><span class="o">:</span><span class="mi">26</span><span class="o">,</span><span class="mi">984</span> <span class="nc">CassandraDaemon</span><span class="o">.</span><span class="na">java</span><span class="o">:</span><span class="mi">897</span> <span class="o">-</span> <span class="nc">Exception</span> <span class="n">encountered</span> <span class="n">during</span> <span class="n">startup</span>
-<span class="n">java</span><span class="o">.</span><span class="na">lang</span><span class="o">.</span><span class="na">UnsupportedOperationException</span><span class="o">:</span> <span class="nc">The</span> <span class="nc">Security</span> <span class="nc">Manager</span> <span class="n">is</span> <span class="n">deprecated</span> <span class="n">and</span> <span class="n">will</span> <span class="n">be</span> <span class="n">removed</span> <span class="n">in</span> <span class="n">a</span> <span class="n">future</span> <span class="n">release</span>
-    <span class="n">at</span> <span class="n">java</span><span class="o">.</span><span class="na">base</span><span class="o">/</span><span class="n">java</span><span class="o">.</span><span class="na">lang</span><span class="o">.</span><span class="na">System</span><span class="o">.</span><span class="na">setSecurityManager</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">java</span><span class="o">:</span><span class="mi">429</span><span class="o">)</span>
-    <span class="n">at</span> <span class="n">org</span><span class="o">.</span><span class="na">apache</span><span class="o">.</span><span class="na">cassandra</span><span class="o">.</span><span class="na">security</span><span class="o">.</span><span class="na">ThreadAwareSecurityManager</span><span class="o">.</span><span class="na">install</span><span class="o">(</span><span class="nc">ThreadAwareSecurityManager</span><span class="o">.</span><span class="na">java</span><span class="o">:</span><span class="mi">96</span><span class="o">)</span>
-    <span class="n">at</span> <span class="n">org</span><span class="o">.</span><span class="na">apache</span><span class="o">.</span><span class="na">cassandra</span><span class="o">.</span><span class="na">service</span><span class="o">.</span><span class="na">CassandraDaemon</span><span class="o">.</span><span class="na">setup</span><span class="o">(</span><span class="nc">CassandraDaemon</span><span class="o">.</span><span class="na">java</span><span class="o">:</span><span class="mi">248</span><span class="o">)</span>
-    <span class="n">at</span> <span class="n">org</span><span class="o">.</span><span class="na">apache</span><span class="o">.</span><span class="na">cassandra</span><span class="o">.</span><span class="na">service</span><span class="o">.</span><span class="na">CassandraDaemon</span><span class="o">.</span><span class="na">activate</span><span class="o">(</span><span class="nc">CassandraDaemon</span><span class="o">.</span><span class="na">java</span><span class="o">:</span><span class="mi">751</span><span class="o">)</span>
-    <span class="n">at</span> <span class="n">org</span><span class="o">.</span><span class="na">apache</span><span class="o">.</span><span class="na">cassandra</span><span class="o">.</span><span class="na">service</span><span class="o">.</span><span class="na">CassandraDaemon</span><span class="o">.</span><span class="na">main</span><span class="o">(</span><span class="nc">CassandraDaemon</span><span class="o">.</span><span class="na">java</span><span class="o">:</span><span class="mi">875</span><span class="o">)</span>
-    <span class="n">at</span> <span class="n">com</span><span class="o">.</span><span class="na">github</span><span class="o">.</span><span class="na">nosan</span><span class="o">.</span><span class="na">embedded</span><span class="o">.</span><span class="na">cassandra</span><span class="o">.</span><span class="na">DefaultCassandra</span><span class="o">.</span><span class="na">await</span><span class="o">(</span><span class="nc">DefaultCassandra</span><span class="o">.</span><span class="na">java</span><span class="o">:</span><span class="mi">261</span><span class="o">)</span>
-    <span class="n">at</span> <span class="n">com</span><span class="o">.</span><span class="na">github</span><span class="o">.</span><span class="na">nosan</span><span class="o">.</span><span class="na">embedded</span><span class="o">.</span><span class="na">cassandra</span><span class="o">.</span><span class="na">DefaultCassandra</span><span class="o">.</span><span class="na">start</span><span class="o">(</span><span class="nc">DefaultCassandra</span><span class="o">.</span><span class="na">java</span><span class="o">:</span><span class="mi">97</span><span class="o">)</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">version</span><span class="o">(</span><span class="s">"5.0.9"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span>
+            <span class="k">new</span> <span class="nf">DefaultWorkingDirectoryInitializer</span><span class="o">(</span><span class="n">version</span> <span class="o">-&gt;</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"/opt/apache-cassandra-"</span> <span class="o">+</span> <span class="n">version</span><span class="o">)))</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Add the following property to <code>CassandraBuilder</code>:</p>
+<p>The directory is copied into the working directory, so the original installation is never modified.</p>
+</div>
+<div class="paragraph">
+<p>Alternatively, cache the <code>~/.embedded-cassandra</code> directory on your CI server: once a version has been downloaded,
+it is reused without network access.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="howto-debug-startup"><a class="anchor" href="#howto-debug-startup"></a>4.9. Troubleshoot Startup Failures</h3>
+<div class="paragraph">
+<p>If Cassandra fails to start, <code>start()</code> throws a <code>CassandraException</code>.
+Its message contains the errors and the output that Cassandra printed.
+For more details:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Keep the working directory by using <code>WorkingDirectoryDestroyer.doNothing()</code> (see
+<a href="#configuration-working-directory-destroyer">Working Directory Destroyer</a>), and use <code>workingDirectory(&#8230;&#8203;)</code> to choose a location that is easy to
+find.</p>
+</li>
+<li>
+<p>Inspect <code>logs/system.log</code> and the generated configuration file in <code>conf/</code>.</p>
+</li>
+<li>
+<p>Make sure that the JDK used to run Cassandra is supported by that Cassandra version (see <a href="#faq-java-version">Which Java version is used to run Cassandra?</a>).</p>
+</li>
+<li>
+<p>If the startup is slow (for example, on a busy CI server), increase the
+<a href="#configuration-startup-timeout">startup timeout</a>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="howto-jdk-security-manager"><a class="anchor" href="#howto-jdk-security-manager"></a>4.10. Run Cassandra on JDK 21 or Newer</h3>
+<div class="paragraph">
+<p>The Security Manager is deprecated since JDK 17, and starting with JDK 18 it cannot be installed at runtime unless
+explicitly allowed.
+Some Cassandra versions still install it, which fails with an error like this:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"java.security.manager"</span><span class="o">,</span> <span class="s">"allow"</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="text">ERROR [main] 2024-02-27 20:08:26,984 CassandraDaemon.java:897 - Exception encountered during startup
+java.lang.UnsupportedOperationException: The Security Manager is deprecated and will be removed in a future release
+    at java.base/java.lang.System.setSecurityManager(System.java:429)
+    at org.apache.cassandra.security.ThreadAwareSecurityManager.install(ThreadAwareSecurityManager.java:96)
+    at org.apache.cassandra.service.CassandraDaemon.setup(CassandraDaemon.java:248)
+    at org.apache.cassandra.service.CassandraDaemon.activate(CassandraDaemon.java:751)
+    at org.apache.cassandra.service.CassandraDaemon.main(CassandraDaemon.java:875)</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Allow it with the following system property:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"java.security.manager"</span><span class="o">,</span> <span class="s">"allow"</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+A cleaner solution is to run Cassandra on a JDK it officially supports by setting the <code>JAVA_HOME</code>
+<a href="#configuration-environment-variables">environment variable</a>.
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="f-a-q"><a class="anchor" href="#f-a-q"></a>4. F.A.Q</h2>
+<h2 id="frequently-asked-questions"><a class="anchor" href="#frequently-asked-questions"></a>5. Frequently Asked Questions</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="what-operating-systems-are-supported-by-embedded-cassandra"><a class="anchor" href="#what-operating-systems-are-supported-by-embedded-cassandra"></a>4.1. What operating systems are supported by Embedded Cassandra?</h3>
+<h3 id="faq-os"><a class="anchor" href="#faq-os"></a>5.1. Which operating systems are supported?</h3>
 <div class="paragraph">
-<p>Embedded Cassandra is tested on the <code>ubuntu-latest</code> and <code>macos-latest</code> platforms.</p>
+<p>Linux and macOS.
+Embedded Cassandra is tested on the <code>ubuntu-latest</code> and <code>macos-latest</code> GitHub Actions runners.</p>
+</div>
+<div class="paragraph">
+<p>Windows is not supported natively, because Apache Cassandra 4.0 and newer no longer ship Windows start scripts.
+Use WSL (Windows Subsystem for Linux) instead.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="what-versions-are-supported-by-embedded-cassandra"><a class="anchor" href="#what-versions-are-supported-by-embedded-cassandra"></a>4.2. What versions are supported by Embedded Cassandra?</h3>
+<h3 id="faq-versions"><a class="anchor" href="#faq-versions"></a>5.2. Which Cassandra versions are supported?</h3>
 <div class="paragraph">
-<p>The Embedded Cassandra project is tested with Cassandra versions <code>&gt;= 4.x.x</code>.</p>
+<p>Embedded Cassandra is tested with Apache Cassandra <code>4.x</code> and <code>5.x</code>.
+The default version is <code>5.0.9</code>.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="what-are-the-compile-dependencies-used-by-embedded-cassandra"><a class="anchor" href="#what-are-the-compile-dependencies-used-by-embedded-cassandra"></a>4.3. What are the compile dependencies used by Embedded Cassandra?</h3>
+<h3 id="faq-java-version"><a class="anchor" href="#faq-java-version"></a>5.3. Which Java version is used to run Cassandra?</h3>
 <div class="paragraph">
-<p>Embedded Cassandra has the following compile dependencies:</p>
+<p>Cassandra runs in a separate process.
+By default, that process uses the same JDK as your application (the <code>java.home</code> system property), passed to
+Cassandra via the <code>JAVA_HOME</code> environment variable.</p>
 </div>
+<div class="paragraph">
+<p>Every Cassandra version supports only certain Java versions (for example, Cassandra 4.x supports Java 8 and 11, and
+Cassandra 5.0 supports Java 11 and 17).
+If your application runs on a different JDK, point <code>JAVA_HOME</code> to a supported one:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">addEnvironmentVariable</span><span class="o">(</span><span class="s">"JAVA_HOME"</span><span class="o">,</span> <span class="s">"/path/to/jdk-17"</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="faq-dependencies"><a class="anchor" href="#faq-dependencies"></a>5.4. What are the compile dependencies of Embedded Cassandra?</h3>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="xml"><span class="nt">&lt;dependencies&gt;</span>
@@ -1537,39 +2651,82 @@ Calling the <code>Cassandra.start()</code> method on an already started Cassandr
     <span class="nt">&lt;dependency&gt;</span>
         <span class="nt">&lt;groupId&gt;</span>org.yaml<span class="nt">&lt;/groupId&gt;</span>
         <span class="nt">&lt;artifactId&gt;</span>snakeyaml<span class="nt">&lt;/artifactId&gt;</span>
-        <span class="nt">&lt;version&gt;</span>2.5<span class="nt">&lt;/version&gt;</span>
+        <span class="nt">&lt;version&gt;</span>2.7<span class="nt">&lt;/version&gt;</span>
     <span class="nt">&lt;/dependency&gt;</span>
     <span class="nt">&lt;dependency&gt;</span>
         <span class="nt">&lt;groupId&gt;</span>ch.qos.logback<span class="nt">&lt;/groupId&gt;</span>
         <span class="nt">&lt;artifactId&gt;</span>logback-classic<span class="nt">&lt;/artifactId&gt;</span>
-        <span class="nt">&lt;version&gt;</span>1.5.21<span class="nt">&lt;/version&gt;</span>
+        <span class="nt">&lt;version&gt;</span>1.6.8<span class="nt">&lt;/version&gt;</span>
     <span class="nt">&lt;/dependency&gt;</span>
 <span class="nt">&lt;/dependencies&gt;</span></code></pre>
 </div>
 </div>
-</div>
-<div class="sect2">
-<h3 id="is-it-possible-to-start-more-than-one-cassandra-instance"><a class="anchor" href="#is-it-possible-to-start-more-than-one-cassandra-instance"></a>4.4. Is it possible to start more than one Cassandra instance?</h3>
-<div class="paragraph">
-<p>Yes, it is possible. Both instances must be started on different ports.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="what-are-the-urls-used-for-downloading-apache-cassandra"><a class="anchor" href="#what-are-the-urls-used-for-downloading-apache-cassandra"></a>4.5. What are the URLs used for downloading Apache Cassandra?</h3>
-<div class="paragraph">
-<p>The URLs depend on the version.
-For the latest releases, it will be downloaded from:
-<a href="https://downloads.apache.org/cassandra/" class="bare">downloads.apache.org/cassandra/</a>.
-For older versions, the following URL is used: <a href="https://archive.apache.org/dist/cassandra/" class="bare">archive.apache.org/dist/cassandra/</a>.</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>commons-compress</code> extracts the downloaded Cassandra archive.</p>
+</li>
+<li>
+<p><code>snakeyaml</code> reads and writes <code>cassandra.yaml</code>.</p>
+</li>
+<li>
+<p><code>logback-classic</code> provides the SLF4J API used for logging.</p>
+</li>
+</ul>
 </div>
 </div>
 <div class="sect2">
-<h3 id="where-are-the-files-downloaded"><a class="anchor" href="#where-are-the-files-downloaded"></a>4.6. Where are the files downloaded?</h3>
+<h3 id="faq-multiple-instances"><a class="anchor" href="#faq-multiple-instances"></a>5.5. Can I start more than one Cassandra instance?</h3>
 <div class="paragraph">
-<p>By default, files are downloaded into the <strong>~/.embedded-cassandra/</strong> directory.</p>
+<p>Yes.
+Every instance has its own working directory, so instances never share data.
+However, they must listen on different ports.
+The easiest way is to use <a href="#howto-random-ports">random ports</a>.</p>
+</div>
+<div class="paragraph">
+<p>Note that every instance is a separate JVM and needs its own memory; consider
+<a href="#configuration-jvm-options">limiting the heap</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="faq-download-urls"><a class="anchor" href="#faq-download-urls"></a>5.6. Where is Apache Cassandra downloaded from?</h3>
+<div class="paragraph">
+<p>From the official Apache servers:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><a href="https://downloads.apache.org/cassandra/&#8201;&#8212;&#8201;the" class="bare">downloads.apache.org/cassandra/&#8201;&#8212;&#8201;the</a> current releases.</p>
+</li>
+<li>
+<p><a href="https://archive.apache.org/dist/cassandra/&#8201;&#8212;&#8201;all" class="bare">archive.apache.org/dist/cassandra/&#8201;&#8212;&#8201;all</a> releases, used if the first location does not have the requested
+version.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>See <a href="#configuration-cassandra-directory-provider">Cassandra Directory Provider</a> to change this behavior, for example, to use a proxy.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="faq-download-location"><a class="anchor" href="#faq-download-location"></a>5.7. Where are the downloaded files stored?</h3>
+<div class="paragraph">
+<p>In <code>~/.embedded-cassandra/&lt;version&gt;/</code>.
+Every version is downloaded only once and then reused by all projects on the machine.
+To free up disk space, simply delete that directory.</p>
+</div>
+<div class="paragraph">
+<p>See <a href="#configuration-cassandra-directory-provider">Cassandra Directory Provider</a> to use a different directory.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="faq-first-start-slow"><a class="anchor" href="#faq-first-start-slow"></a>5.8. Why is the first start so slow?</h3>
+<div class="paragraph">
+<p>On the first start, the Cassandra distribution (tens of megabytes) is downloaded and extracted.
+Subsequent starts reuse it and only copy it into a new working directory.</p>
 </div>
 <div class="paragraph text-right">
-<p>Copyright &#169; 2026</p>
+<p>Copyright &#169; 2020-2026</p>
 </div>
 </div>
 </div>
@@ -1578,7 +2735,7 @@ For older versions, the following URL is used: <a href="https://archive.apache.o
 <div id="footer">
 <div id="footer-text">
 Version 5.0.5-SNAPSHOT<br>
-Last updated 2026-11-19 18:54:59 UTC
+Last updated 2026-12-01 08:06:33 UTC
 </div>
 </div>
 </body>
