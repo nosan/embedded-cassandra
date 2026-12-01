@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Dmytro Nosan
  */
-@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
+@EmbeddedCassandra(configurator = RandomPortsConfigurator.class, scope = EmbeddedCassandra.Scope.SESSION)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ScopeIsolationIntegrationTests {
 

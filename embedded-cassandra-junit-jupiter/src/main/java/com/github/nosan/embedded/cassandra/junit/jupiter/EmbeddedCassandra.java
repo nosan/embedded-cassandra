@@ -53,10 +53,10 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * method, the annotation takes precedence over the one on its class, and Cassandra is
  * started for that method only.
  * <p>
- * Cassandra instances are identified by their {@link #configurator() configurator}: test
- * classes with the same configurator share Cassandra (in the {@link Scope#SESSION
- * session} scope), and different configurators start separate instances, which can run at
- * the same time if they use different ports.
+ * Cassandra instances are identified by their scope and {@link #configurator()
+ * configurator}: in the {@link Scope#SESSION session} scope, test classes with the same
+ * configurator share Cassandra. Different configurators start separate instances, which
+ * can run at the same time if they use different ports.
  * <p>
  * The annotation is inherited by subclasses and {@code @Nested} test classes, and can be
  * used as a meta-annotation, to define a composed annotation for a preconfigured
@@ -83,14 +83,14 @@ public @interface EmbeddedCassandra {
 
 	/**
 	 * The lifecycle of Cassandra: when it is started and stopped, and which tests share
-	 * it. Defaults to {@link Scope#SESSION}.
+	 * it. Defaults to {@link Scope#CLASS}.
 	 * <p>
 	 * The scope is only used when the annotation is on a test class. On a test method,
 	 * Cassandra is always started before that method and stopped after it, like with
 	 * {@link Scope#METHOD}.
 	 * @return the lifecycle of Cassandra
 	 */
-	Scope scope() default Scope.SESSION;
+	Scope scope() default Scope.CLASS;
 
 	/**
 	 * The lifecycle of Cassandra.
@@ -99,7 +99,7 @@ public @interface EmbeddedCassandra {
 
 		/**
 		 * Cassandra is started before the first test of the class, shared by all tests of
-		 * the class, and stopped after the last one.
+		 * the class, and stopped after the last one. This is the default.
 		 */
 		CLASS,
 

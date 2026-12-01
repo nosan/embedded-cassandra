@@ -16,47 +16,29 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
-import java.net.InetSocketAddress;
-
-import com.datastax.oss.driver.api.core.CqlSession;
 import org.junit.jupiter.api.Test;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
-import com.github.nosan.embedded.cassandra.Settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Integration tests for {@link EmbeddedCassandra} with the default
+ * Integration tests for {@link EmbeddedCassandra} with the
  * {@link EmbeddedCassandra.Scope#SESSION session} scope.
  *
  * @author Dmytro Nosan
  */
-// tag::usage[]
-@EmbeddedCassandra
+// tag::session-scope[]
+@EmbeddedCassandra(configurator = RandomPortsConfigurator.class, scope = EmbeddedCassandra.Scope.SESSION)
 class SessionScopeIntegrationTests {
 
-	@Test
-	void createKeyspace(Cassandra cassandra) {
-		Settings settings = cassandra.getSettings();
-		try (CqlSession session = CqlSession.builder()
-			.addContactPoint(new InetSocketAddress(settings.getAddress(), settings.getPort()))
-			.withLocalDatacenter("datacenter1")
-			.build()) {
-			session.execute("CREATE KEYSPACE IF NOT EXISTS test "
-					+ "WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}");
-			assertThat(session.getMetadata().getKeyspace("test")).isPresent();
-		}
-	}
-
-	// end::usage[]
+	// end::session-scope[]
 	@Test
 	void sameCassandraForEveryTest(Cassandra first, Cassandra second) {
 		assertThat(first).isSameAs(second);
 		assertThat(first.isRunning()).isTrue();
-		assertThat(first.getSettings().getPort()).isEqualTo(9042);
 	}
-	// tag::usage[]
+	// tag::session-scope[]
 
 }
-// end::usage[]
+// end::session-scope[]

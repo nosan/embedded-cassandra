@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dmytro Nosan
  */
 // tag::class-scope[]
-@EmbeddedCassandra(configurator = RandomPortsConfigurator.class, scope = EmbeddedCassandra.Scope.CLASS)
+@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
 // end::class-scope[]
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 // tag::class-scope[]
