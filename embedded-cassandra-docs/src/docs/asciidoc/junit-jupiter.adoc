@@ -1,13 +1,12 @@
-:github-repo: nosan/embedded-cassandra
-:maven-central-jupiter: https://central.sonatype.com/artifact/com.github.nosan/embedded-cassandra-junit-jupiter/{revnumber}
 :source-highlighter: rouge
 :jupiter-sources: ../../../../embedded-cassandra-junit-jupiter/src/test/java/com/github/nosan/embedded/cassandra/junit/jupiter
 
 [[junit-jupiter]]
 = JUnit Jupiter
 
-The `embedded-cassandra-junit-jupiter` module integrates Embedded Cassandra with JUnit Jupiter: annotate a test class
-with `@EmbeddedCassandra`, and Cassandra is started before its tests and stopped when it is no longer needed.
+The `embedded-cassandra-junit-jupiter` module starts and stops Cassandra for your tests, so you don't have to do it
+in every test class: put `@EmbeddedCassandra` on a test class, and
+Cassandra is running before the first test.
 
 [[junit-jupiter-installation]]
 == Installation
@@ -29,67 +28,52 @@ with `@EmbeddedCassandra`, and Cassandra is started before its tests and stopped
 testImplementation 'com.github.nosan:embedded-cassandra-junit-jupiter:{revnumber}'
 ----
 
-The module depends on `embedded-cassandra`, so you do not need to declare it separately.
-It requires JUnit Jupiter 5.13 or newer, and also works with JUnit 6.
+It brings `embedded-cassandra` with it, and works with JUnit Jupiter 5.13.3 or newer, including JUnit 6.
 
 [[junit-jupiter-usage]]
 == Usage
 
-Annotate the test class, and declare a `Settings` (or `Cassandra`) parameter wherever you need to connect:
+Annotate the class, and add a `Cassandra` parameter to any test that needs it:
 
 [source,java,indent=0]
 ----
 include::{jupiter-sources}/SessionScopeIntegrationTests.java[tag=usage]
 ----
 
-By default, Cassandra is started once and shared by all test classes with the same configuration, and stopped when
-the test run ends.
-Because the data is shared, make your tests independent of each other, e.g., use a separate keyspace per test class,
-or truncate tables before each test.
+By default, Cassandra starts once and is shared by every test class in the run that uses the same configuration.
+It stops when all tests have finished.
+That's the fastest option, because Cassandra takes a few seconds to start.
+However, tests then see each other's data, so give each test class its own keyspace, or clean up your
+tables before each test.
 
 [[junit-jupiter-scopes]]
 == Scopes
 
-The `scope` defines how long Cassandra lives:
+If sharing isn't what you want, pick a different `scope`:
 
-[cols="1,3",options="header"]
-|===
-| Scope | Lifecycle
-
-| `SESSION` (default)
-| Started once, shared by all test classes with the same configuration, and stopped when the test run (the JUnit
-launcher session) ends.
-
-| `CLASS`
-| Started before the test class, and stopped after it.
-
-| `METHOD`
-| Started before each test method, and stopped after it.
-Use it only when every test needs a fresh Cassandra, because every test then waits for Cassandra to start.
-|===
+* `SESSION` (the default): one Cassandra for the whole test run, shared by all classes with the same configuration.
+* `CLASS`: a fresh Cassandra for each test class, stopped after its last test.
+* `METHOD`: a fresh Cassandra for every single test. Every test waits for Cassandra to start, so use it only when
+you really need a clean database each time.
 
 [[junit-jupiter-configuration]]
 == Configuration
 
-To configure Cassandra, implement a `CassandraBuilderConfigurator` with a no-argument constructor, and reference it
-from the annotation.
-For example, the following configurator makes Cassandra use random ports:
+To configure Cassandra, write a `CassandraBuilderConfigurator`, a class that gets the `CassandraBuilder` and can
+change anything on it, and point the annotation at it.
+It needs a no-argument constructor.
+Here's one that makes Cassandra use random ports:
 
 [source,java,indent=0]
 ----
 include::{jupiter-sources}/RandomPortsConfigurator.java[tag=configurator]
 ----
 
-[source,java,indent=0]
-----
-include::{jupiter-sources}/ClassScopeIntegrationTests.java[tag=class-scope]
-----
+The configurator is also how Cassandra instances are told apart.
+Test classes with the same configurator share one Cassandra, and a different configurator starts a separate one.
+Separate instances may run at the same time, so they can't all listen on the same ports; random ports solve that.
 
-Cassandra instances are identified by their configurator: test classes with the same configurator share Cassandra,
-and different configurators start separate instances.
-Instances with different configurators can run at the same time, so all but one of them must use other ports, e.g.,
-random ports as above.
-Configurators can be combined with `CassandraBuilder.configure(...)`:
+Configurators can build on each other:
 
 [source,java,indent=0]
 ----
@@ -99,31 +83,38 @@ include::{jupiter-sources}/CustomConfigurator.java[tag=configurator]
 [[junit-jupiter-test-methods]]
 == Test Methods
 
-`@EmbeddedCassandra` can also be placed on a test method.
-Cassandra is then started for that method only, and the annotation takes precedence over the one on its class (the
-`scope` is ignored):
+Sometimes one test needs a differently configured Cassandra than the rest of its class.
+Put `@EmbeddedCassandra` on that method: it gets its own Cassandra, started before the method and stopped after it.
+Meanwhile, the class's Cassandra keeps running for the other tests:
 
 [source,java,indent=0]
 ----
-include::{jupiter-sources}/ClassScopeIntegrationTests.java[tag=method]
+include::{jupiter-sources}/ClassScopeIntegrationTests.java[tag=class-scope]
 ----
+
+On a method, the `scope` doesn't matter: Cassandra always lives just for that method.
 
 [[junit-jupiter-composed-annotations]]
 == Composed Annotations
 
-To reuse a configuration, use `@EmbeddedCassandra` as a meta-annotation:
+If you keep writing the same `@EmbeddedCassandra(configurator = ...)`, give it a name of your own:
 
 [source,java,indent=0]
 ----
 include::{jupiter-sources}/CustomCassandra.java[tag=composed-annotation]
 ----
 
-The composed annotation can be placed on test classes and test methods, like `@EmbeddedCassandra` itself.
+Then use it like `@EmbeddedCassandra`, on classes or methods:
+
+[source,java,indent=0]
+----
+include::{jupiter-sources}/ClassScopeIntegrationTests.java[tag=composed-annotation]
+----
 
 [[junit-jupiter-inheritance]]
 == Base Classes
 
-`@EmbeddedCassandra` is inherited, so it can be declared once on a base class:
+The annotation is inherited, so you can declare it once on a base class:
 
 [source,java,indent=0]
 ----
@@ -134,3 +125,15 @@ include::{jupiter-sources}/AbstractCassandraIntegrationTests.java[tag=base-class
 ----
 include::{jupiter-sources}/InheritedAnnotationIntegrationTests.java[tag=subclass]
 ----
+
+[[junit-jupiter-nested]]
+== Nested Classes
+
+A `@Nested` class uses the Cassandra of the class around it:
+
+[source,java,indent=0]
+----
+include::{jupiter-sources}/NestedClassIntegrationTests.java[tag=nested]
+----
+
+If the nested class has its own annotation, that one wins.
