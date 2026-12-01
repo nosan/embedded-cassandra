@@ -30,64 +30,64 @@ class VersionTests {
 
 	@Test
 	void testEquals() {
-		Version version = Version.parse("3.11.6");
+		Version version = Version.parse("4.1.12");
 		assertThat(version).isEqualTo(version);
-		assertThat(version).isEqualTo(Version.parse("3.11.6"));
+		assertThat(version).isEqualTo(Version.parse("4.1.12"));
 		assertThat(version).isNotEqualTo("");
 	}
 
 	@Test
 	void testHashCode() {
-		assertThat(Version.parse("3.11.6")).hasSameHashCodeAs("3.11.6");
+		assertThat(Version.parse("4.1.12")).hasSameHashCodeAs("4.1.12");
 	}
 
 	@Test
 	void testToString() {
-		assertThat(Version.parse("3.11.6-beta2")).hasToString("3.11.6-beta2");
+		assertThat(Version.parse("5.0.0-beta2")).hasToString("5.0.0-beta2");
 	}
 
 	@Test
 	void shouldParseMajorMinorPatch() {
-		Version version = Version.parse("3.11.6");
-		assertThat(version).isEqualTo(of(3, 11, 6));
+		Version version = Version.parse("4.1.12");
+		assertThat(version).isEqualTo(of(4, 1, 12));
 		assertThat(version).isEqualTo(version);
-		assertThat(version).isEqualByComparingTo(of(3, 11, 6));
-		assertThat(version).isNotEqualByComparingTo(of(3, 12));
-		assertThat(version).isNotEqualByComparingTo(of(3, 11, 2));
-		assertThat(version.getMajor()).isEqualTo(3);
-		assertThat(version.getMinor()).isEqualTo(11);
-		assertThat(version.getPatch()).hasValue(6);
-		assertThat(version.toString()).isEqualTo("3.11.6");
+		assertThat(version).isEqualByComparingTo(of(4, 1, 12));
+		assertThat(version).isNotEqualByComparingTo(of(4, 2));
+		assertThat(version).isNotEqualByComparingTo(of(4, 1, 2));
+		assertThat(version.getMajor()).isEqualTo(4);
+		assertThat(version.getMinor()).isEqualTo(1);
+		assertThat(version.getPatch()).hasValue(12);
+		assertThat(version.toString()).isEqualTo("4.1.12");
 	}
 
 	@Test
 	void shouldParseMajorMinor() {
-		Version version = Version.parse("3.11");
-		assertThat(version).isEqualTo(of(3, 11));
+		Version version = Version.parse("4.1");
+		assertThat(version).isEqualTo(of(4, 1));
 		assertThat(version).isEqualTo(version);
-		assertThat(version).isEqualByComparingTo(of(3, 11));
-		assertThat(version).isNotEqualByComparingTo(of(3, 12));
-		assertThat(version).isNotEqualByComparingTo(of(3, 11, 2));
-		assertThat(version).isNotEqualByComparingTo(of(3, 12, 2));
-		assertThat(version.getMajor()).isEqualTo(3);
-		assertThat(version.getMinor()).isEqualTo(11);
+		assertThat(version).isEqualByComparingTo(of(4, 1));
+		assertThat(version).isNotEqualByComparingTo(of(4, 2));
+		assertThat(version).isNotEqualByComparingTo(of(4, 1, 2));
+		assertThat(version).isNotEqualByComparingTo(of(4, 2, 2));
+		assertThat(version.getMajor()).isEqualTo(4);
+		assertThat(version.getMinor()).isEqualTo(1);
 		assertThat(version.getPatch()).isEmpty();
-		assertThat(version.toString()).isEqualTo("3.11");
+		assertThat(version.toString()).isEqualTo("4.1");
 	}
 
 	@Test
 	void shouldParseBetaVersion() {
-		String v = "1.1.0-beta1";
+		String v = "5.1.0-beta1";
 		Version version = Version.parse(v);
 		assertThat(version).isEqualTo(Version.parse(v));
 		assertThat(version).isEqualTo(version);
 		assertThat(version).isEqualByComparingTo(Version.parse(v));
-		assertThat(version).isNotEqualByComparingTo(of(1, 1, 0));
-		assertThat(version).isNotEqualByComparingTo(of(1, 1, 1));
-		assertThat(version).isNotEqualByComparingTo(of(1, 1));
-		assertThat(version).isNotEqualByComparingTo(of(1, 1, 0, "beta2"));
-		assertThat(version).isNotEqualByComparingTo(of(1, 1, "beta2"));
-		assertThat(version.getMajor()).isEqualTo(1);
+		assertThat(version).isNotEqualByComparingTo(of(5, 1, 0));
+		assertThat(version).isNotEqualByComparingTo(of(5, 1, 1));
+		assertThat(version).isNotEqualByComparingTo(of(5, 1));
+		assertThat(version).isNotEqualByComparingTo(of(5, 1, 0, "beta2"));
+		assertThat(version).isNotEqualByComparingTo(of(5, 1, "beta2"));
+		assertThat(version.getMajor()).isEqualTo(5);
 		assertThat(version.getMinor()).isEqualTo(1);
 		assertThat(version.getPatch()).hasValue(0);
 		assertThat(version.getLabel()).hasValue("beta1");
@@ -96,7 +96,7 @@ class VersionTests {
 
 	@Test
 	void shouldNotParseInvalid() {
-		assertThatThrownBy(() -> Version.parse("3.")).hasStackTraceContaining("is invalid")
+		assertThatThrownBy(() -> Version.parse("4.")).hasStackTraceContaining("is invalid")
 			.isInstanceOf(IllegalArgumentException.class);
 	}
 

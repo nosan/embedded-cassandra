@@ -67,9 +67,9 @@ class CassandraBuilderTests {
 	@Test
 	void version() {
 		assertThat(this.builder.getVersion()).isEqualTo(CassandraBuilder.DEFAULT_VERSION);
-		Cassandra cassandra = this.builder.version("3.11.11").build();
-		assertThat(cassandra).hasFieldOrPropertyWithValue("version", Version.parse("3.11.11"));
-		assertThat(this.builder.getVersion()).isEqualTo(Version.parse("3.11.11"));
+		Cassandra cassandra = this.builder.version("4.1.12").build();
+		assertThat(cassandra).hasFieldOrPropertyWithValue("version", Version.parse("4.1.12"));
+		assertThat(this.builder.getVersion()).isEqualTo(Version.parse("4.1.12"));
 	}
 
 	@Test

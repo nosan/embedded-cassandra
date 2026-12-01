@@ -100,7 +100,7 @@ class DefaultCassandraDatabaseFactory implements CassandraDatabaseFactory {
 		// order matters: random ports must be resolved before the seeds refer to
 		// the storage port
 		return List.of(new ConfigPropertiesMergeProcessor(this.configProperties, this.converter),
-				new RandomPortProcessor(), new SeedPortProcessor(this.version));
+				new RandomPortProcessor(), new SeedPortProcessor());
 	}
 
 	private Map<String, String> getSystemProperties() throws IOException {

@@ -59,13 +59,11 @@ final class NativeTransportListener implements Consumer<String> {
 
 	/**
 	 * Creates a new {@link NativeTransportListener}.
-	 * @param version the Cassandra version
 	 * @param expectedSslPort the configured dedicated SSL port
 	 * ({@code native_transport_port_ssl}), or {@code null}
 	 */
-	NativeTransportListener(Version version, Integer expectedSslPort) {
+	NativeTransportListener(Integer expectedSslPort) {
 		this.expectedSslPort = expectedSslPort;
-		this.disabled = version.getMajor() < 2;
 	}
 
 	@Override

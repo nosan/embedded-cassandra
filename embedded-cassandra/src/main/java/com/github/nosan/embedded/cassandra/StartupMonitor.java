@@ -49,7 +49,7 @@ final class StartupMonitor implements AutoCloseable {
 	 */
 	StartupMonitor(CassandraDatabase database) {
 		Object sslPort = database.getConfigProperties().get("native_transport_port_ssl");
-		this.nativeTransport = new NativeTransportListener(database.getVersion(),
+		this.nativeTransport = new NativeTransportListener(
 				(sslPort != null) ? Integer.parseInt(sslPort.toString()) : null);
 	}
 

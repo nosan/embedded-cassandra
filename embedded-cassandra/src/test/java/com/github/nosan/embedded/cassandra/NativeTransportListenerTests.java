@@ -31,8 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class NativeTransportListenerTests {
 
-	private final NativeTransportListener listener = new NativeTransportListener(CassandraBuilder.DEFAULT_VERSION,
-			null);
+	private final NativeTransportListener listener = new NativeTransportListener(null);
 
 	@Test
 	void shouldFailAddressInvalid() {
@@ -61,20 +60,13 @@ class NativeTransportListenerTests {
 
 	@Test
 	void shouldWaitForDedicatedSslPort() {
-		NativeTransportListener listener = new NativeTransportListener(CassandraBuilder.DEFAULT_VERSION, 9142);
+		NativeTransportListener listener = new NativeTransportListener(9142);
 		listener.accept("Starting listening for CQL clients on localhost/127.0.0.1:9042 (unencrypted)");
 		assertThat(listener.isStarted()).isFalse();
 		listener.accept("Starting listening for CQL clients on localhost/127.0.0.1:9142 (encrypted)");
 		assertThat(listener.isStarted()).isTrue();
 		assertThat(listener.getPort()).isEqualTo(9042);
 		assertThat(listener.getSslPort()).isEqualTo(9142);
-	}
-
-	@Test
-	void shouldBeCompleteForOldVersions() {
-		NativeTransportListener listener = new NativeTransportListener(Version.parse("1.0.0"), null);
-		assertThat(listener.isStarted()).isFalse();
-		assertThat(listener.isComplete()).isTrue();
 	}
 
 	@Test

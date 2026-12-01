@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
  * Since Cassandra 4.0, seeds have the {@code host:port} format. A seed such as
  * {@code localhost:0} means "this node's storage port", which is resolved from the
  * {@code cassandra.storage_port} system property, the {@code storage_port} config
- * property, or {@code 7000} (in that order). Older versions are left untouched.
+ * property, or {@code 7000} (in that order).
  * <p>
  * Must run after {@link RandomPortProcessor}, so that a random storage port is already
  * known.
@@ -42,20 +42,10 @@ final class SeedPortProcessor implements CassandraConfigurationProcessor {
 
 	private static final String DEFAULT_STORAGE_PORT = "7000";
 
-	private final Version version;
-
-	/**
-	 * Creates a new {@link SeedPortProcessor}.
-	 * @param version the Cassandra version
-	 */
-	SeedPortProcessor(Version version) {
-		this.version = version;
-	}
-
 	@Override
 	public CassandraConfiguration process(CassandraConfiguration configuration) {
 		Object seedProviders = configuration.getConfigProperties().get("seed_provider");
-		if (this.version.getMajor() < 4 || !(seedProviders instanceof List)) {
+		if (!(seedProviders instanceof List)) {
 			return configuration;
 		}
 		String storagePort = getStoragePort(configuration);

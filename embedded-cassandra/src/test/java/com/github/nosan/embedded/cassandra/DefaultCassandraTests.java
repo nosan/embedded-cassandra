@@ -72,8 +72,8 @@ class DefaultCassandraTests {
 
 	@Test
 	void getVersion() {
-		Cassandra cassandra = this.builder.version("3.11.11").build();
-		assertThat(cassandra.getVersion()).isEqualTo(Version.parse("3.11.11"));
+		Cassandra cassandra = this.builder.version("4.1.12").build();
+		assertThat(cassandra.getVersion()).isEqualTo(Version.parse("4.1.12"));
 	}
 
 	@Test

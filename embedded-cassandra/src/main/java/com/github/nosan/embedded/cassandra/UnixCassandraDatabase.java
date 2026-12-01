@@ -61,9 +61,7 @@ class UnixCassandraDatabase extends AbstractCassandraDatabase {
 		setExecutable(executable);
 		List<String> command = new ArrayList<>();
 		command.add(executable.toString());
-		if (getVersion().compareTo(Version.parse("3.1")) > 0) {
-			command.add("-R");
-		}
+		command.add("-R");
 		command.add("-f");
 		return start(getName(), processBuilder.command(command));
 	}
