@@ -16,11 +16,15 @@
 
 package com.github.nosan.embedded.cassandra;
 
+import java.util.Objects;
+
 /**
  * A reusable piece of {@link CassandraBuilder} configuration, applied with
  * {@link CassandraBuilder#configure(CassandraBuilderConfigurator)}.
  *
  * @author Dmytro Nosan
+ * @see TestCassandraConfigurator
+ * @see RandomPortsCassandraConfigurator
  * @see SimpleSeedProviderConfigurator
  * @see CassandraBuilder#configure(CassandraBuilderConfigurator)
  * @since 4.0.0
@@ -32,5 +36,24 @@ public interface CassandraBuilderConfigurator {
 	 * @param builder the builder to configure
 	 */
 	void configure(CassandraBuilder builder);
+
+	/**
+	 * Returns a composed configurator that applies this configurator and then the given
+	 * one, so the given configurator can override what this one sets.
+	 * <p>
+	 * For example, {@code configurator.andThen(new SimpleSeedProviderConfigurator())}
+	 * applies {@code configurator} first, and then the seed provider.
+	 * @param after the configurator to apply after this one
+	 * @return A new configurator that applies this configurator and then the given one
+	 * @throws NullPointerException If the given configurator is {@code null}
+	 * @since 5.1.0
+	 */
+	default CassandraBuilderConfigurator andThen(CassandraBuilderConfigurator after) {
+		Objects.requireNonNull(after, "Cassandra Builder Configurator must not be null");
+		return (builder) -> {
+			configure(builder);
+			after.configure(builder);
+		};
+	}
 
 }
