@@ -23,8 +23,9 @@ import java.net.ServerSocket;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 import com.datastax.oss.driver.api.core.ConsistencyLevel;
 import com.datastax.oss.driver.api.core.CqlSession;
@@ -32,6 +33,10 @@ import com.datastax.oss.driver.api.core.config.DefaultDriverOption;
 import com.datastax.oss.driver.api.core.config.DriverConfigLoader;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.datastax.oss.driver.api.core.cql.SimpleStatement;
+import com.datastax.oss.driver.api.core.metadata.Node;
+import com.datastax.oss.driver.api.core.metadata.NodeState;
+import com.datastax.oss.driver.api.core.metadata.NodeStateListener;
+import com.datastax.oss.driver.api.core.metadata.NodeStateListenerBase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
@@ -69,9 +74,14 @@ class CassandraClusterIntegrationTests {
 		Cassandra node1 = startNode("node1", seedStoragePort, seedStoragePort);
 		Cassandra node2 = startNode("node2", 0, seedStoragePort);
 
-		try (CqlSession session1 = connect(node1.getSettings()); CqlSession session2 = connect(node2.getSettings())) {
-			awaitPeers(session1, 1);
-			awaitPeers(session2, 1);
+		NodeStateMonitor monitor1 = new NodeStateMonitor();
+		NodeStateMonitor monitor2 = new NodeStateMonitor();
+		try (CqlSession session1 = connect(node1.getSettings(), monitor1);
+				CqlSession session2 = connect(node2.getSettings(), monitor2)) {
+			// each node must see the other one as UP before data can be written to and
+			// read from both replicas
+			monitor1.awaitNodesUp(session1, 2);
+			monitor2.awaitNodesUp(session2, 2);
 
 			session1.execute("CREATE KEYSPACE cluster_test WITH replication = "
 					+ "{'class': 'SimpleStrategy', 'replication_factor': 2}");
@@ -98,9 +108,8 @@ class CassandraClusterIntegrationTests {
 			.addConfigProperty("storage_port", storagePort)
 			.addConfigProperty("native_transport_port", 0)
 			.addSystemProperty("cassandra.jmx.local.port", 0)
-			// the node does not need to stream data from its peers, and it does not need
-			// to
-			// wait for the ring to settle
+			// the node does not need to stream data from its peers or wait for the ring
+			// to settle
 			.addConfigProperty("auto_bootstrap", false)
 			.addSystemProperty("cassandra.ring_delay_ms", 1000)
 			.addSystemProperty("cassandra.skip_wait_for_gossip_to_settle", 0)
@@ -112,9 +121,10 @@ class CassandraClusterIntegrationTests {
 		return node;
 	}
 
-	private static CqlSession connect(Settings settings) {
+	private static CqlSession connect(Settings settings, NodeStateListener listener) {
 		return CqlSession.builder()
 			.addContactPoint(new InetSocketAddress(settings.getAddress(), settings.getPort()))
+			.withNodeStateListener(listener)
 			.withLocalDatacenter("datacenter1")
 			.withConfigLoader(DriverConfigLoader.programmaticBuilder()
 				.withDuration(DefaultDriverOption.REQUEST_TIMEOUT, Duration.ofSeconds(30))
@@ -123,28 +133,52 @@ class CassandraClusterIntegrationTests {
 			.build();
 	}
 
-	private static void awaitPeers(CqlSession session, int expected) throws InterruptedException {
-		long deadline = System.nanoTime() + Duration.ofMinutes(2).toNanos();
-		Set<InetSocketAddress> peers = getPeers(session);
-		while (peers.size() < expected && System.nanoTime() < deadline) {
-			Thread.sleep(500);
-			peers = getPeers(session);
-		}
-		assertThat(peers).hasSize(expected);
-	}
-
-	private static Set<InetSocketAddress> getPeers(CqlSession session) {
-		return session.execute("SELECT peer, peer_port FROM system.peers_v2")
-			.all()
-			.stream()
-			.map((row) -> new InetSocketAddress(row.get("peer", InetAddress.class), row.getInt("peer_port")))
-			.collect(Collectors.toSet());
-	}
-
 	private static int getFreePort() throws IOException {
 		try (ServerSocket serverSocket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
 			return serverSocket.getLocalPort();
 		}
+	}
+
+	/**
+	 * Waits until the driver sees the expected number of nodes as {@link NodeState#UP}.
+	 * The session metadata is the source of truth; the {@link NodeStateListener} events
+	 * only wake up the waiting thread, so nodes that were already up when the session was
+	 * created are counted as well.
+	 */
+	private static final class NodeStateMonitor extends NodeStateListenerBase {
+
+		private final BlockingQueue<Node> events = new LinkedBlockingQueue<>();
+
+		@Override
+		public void onAdd(Node node) {
+			this.events.add(node);
+		}
+
+		@Override
+		public void onUp(Node node) {
+			this.events.add(node);
+		}
+
+		void awaitNodesUp(CqlSession session, int expected) throws InterruptedException {
+			long deadline = System.nanoTime() + Duration.ofMinutes(2).toNanos();
+			while (countNodesUp(session) < expected) {
+				long remaining = deadline - System.nanoTime();
+				if (remaining <= 0 || this.events.poll(remaining, TimeUnit.NANOSECONDS) == null) {
+					break;
+				}
+			}
+			assertThat(countNodesUp(session)).as("Nodes that are UP").isEqualTo(expected);
+		}
+
+		private static long countNodesUp(CqlSession session) {
+			return session.getMetadata()
+				.getNodes()
+				.values()
+				.stream()
+				.filter((node) -> node.getState() == NodeState.UP)
+				.count();
+		}
+
 	}
 
 }
