@@ -103,6 +103,13 @@ class CassandraBuilderTests {
 	}
 
 	@Test
+	void relativeWorkingDirectoryIsAbsoluteAndNormalized() {
+		Cassandra cassandra = this.builder.workingDirectory(() -> Paths.get("../build/./cassandra")).build();
+		assertThat(cassandra.getWorkingDirectory())
+			.isEqualTo(Paths.get("").toAbsolutePath().getParent().resolve("build").resolve("cassandra"));
+	}
+
+	@Test
 	void invalidWorkingDirectory() {
 		assertThatThrownBy(() -> this.builder.workingDirectory(() -> {
 			throw new IOException("");

@@ -162,7 +162,7 @@ public class CassandraBuilder {
 		Map<String, Object> configProperties = new LinkedHashMap<>(this.configProperties);
 		CassandraDatabaseFactory databaseFactory = new DefaultCassandraDatabaseFactory(name, version,
 				environmentVariables, configProperties, systemProperties, jvmOptions);
-		return new DefaultCassandra(name, version, workingDirectory.normalize().toAbsolutePath(),
+		return new DefaultCassandra(name, version, workingDirectory.toAbsolutePath().normalize(),
 				this.registerShutdownHook, workingDirectoryInitializer, workingDirectoryDestroyer, startupTimeout,
 				workingDirectoryCustomizers, databaseFactory, logger);
 	}
