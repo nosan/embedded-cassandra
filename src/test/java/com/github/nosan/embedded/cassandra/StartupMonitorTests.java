@@ -20,9 +20,9 @@ import java.util.Collections;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
@@ -99,7 +99,7 @@ class StartupMonitorTests {
 	}
 
 	private static CassandraDatabase database(Map<String, Object> configProperties) {
-		CassandraDatabase database = Mockito.mock(CassandraDatabase.class);
+		CassandraDatabase database = mock(CassandraDatabase.class);
 		when(database.getVersion()).thenReturn(CassandraBuilder.DEFAULT_VERSION);
 		when(database.getConfigProperties()).thenReturn(configProperties);
 		return database;
