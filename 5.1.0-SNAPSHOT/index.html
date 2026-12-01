@@ -739,7 +739,7 @@ pre.rouge {
 <div class="details">
 <span id="author" class="author">Dmytro Nosan</span><br>
 <span id="revnumber">version 5.1.0-SNAPSHOT,</span>
-<span id="revdate">2026-12-01T23:20:36Z</span>
+<span id="revdate">2026-12-01T23:38:48Z</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1063,7 +1063,8 @@ Cassandra is running before the first test.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>It brings <code>embedded-cassandra</code> with it, and works with JUnit Jupiter 5.13.3 or newer, including JUnit 6.</p>
+<p>It brings <code>embedded-cassandra</code> with it, but not JUnit: it uses the JUnit Jupiter of your project, 5.13.3 or newer,
+including JUnit 6.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1867,15 +1868,15 @@ Then several Cassandras never clash, e.g., the ones of builds that run at the sa
 <a href="#howto-random-ports">Use Random Ports</a>).</p>
 </div>
 <div class="paragraph">
-<p>A configurator listed after them wins, so to change a default, set it again there:</p>
+<p>A configurator listed after them wins, so to change one of their settings, set it again there, e.g.:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>a fixed client port: <code>addConfigProperty("native_transport_port", 9042)</code>;</p>
+<p>another heap: <code>jvmOptions("-Xms1g", "-Xmx1g")</code>, which replaces the heap options of <code>TestCassandraConfigurator</code>;</p>
 </li>
 <li>
-<p>another heap: <code>jvmOptions("-Xms1g", "-Xmx1g")</code>, which replaces the heap options of the defaults.</p>
+<p>a fixed client port despite <code>RandomPortsCassandraConfigurator</code>: <code>addConfigProperty("native_transport_port", 9042)</code>.</p>
 </li>
 </ul>
 </div>
@@ -2608,7 +2609,7 @@ See <a href="#howto-cql">Run CQL Scripts</a>.</p>
 <div id="footer">
 <div id="footer-text">
 Version 5.1.0-SNAPSHOT<br>
-Last updated 2026-12-01 23:20:28 UTC
+Last updated 2026-12-01 23:38:38 UTC
 </div>
 </div>
 </body>
