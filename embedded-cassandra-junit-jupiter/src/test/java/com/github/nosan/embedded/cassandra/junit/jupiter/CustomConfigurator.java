@@ -29,7 +29,7 @@ public class CustomConfigurator implements CassandraBuilderConfigurator {
 
 	@Override
 	public void configure(CassandraBuilder builder) {
-		builder.configure(new RandomPortsConfigurator()).name("custom");
+		builder.configure(new TestCassandraConfigurator()).name("custom");
 	}
 
 }

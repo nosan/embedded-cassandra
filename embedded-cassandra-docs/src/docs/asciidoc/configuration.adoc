@@ -127,8 +127,10 @@ Options for Cassandra's JVM: memory, garbage collection, debugging.
 include::{sources}/CassandraExamples.java[tag=jvm-options]
 ----
 
-By default, Cassandra sizes its heap from the machine's memory, which is often too much for tests and CI, so it's
-worth setting a limit.
+By default, Cassandra sizes its heap from the machine's memory, e.g., about 8 GB on a CI machine with 16 GB, which is
+often too much for tests and CI, so it's worth setting a limit.
+Several instances, e.g., the ones that tests run at the same time, can otherwise use up all the memory of the machine,
+which then stalls instead of failing.
 
 [[configuration-working-directory]]
 == Working Directory

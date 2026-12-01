@@ -75,8 +75,7 @@ feature and may change in a future JUnit release.
 To configure Cassandra, write a `CassandraBuilderConfigurator`, a class that gets the `CassandraBuilder` and can
 change anything on it, and point the annotation at it.
 It needs a no-argument constructor.
-Here's one that makes Cassandra use random ports, and start in seconds instead of about half a minute (see
-<<howto-faster-startup>>):
+Here's one that makes Cassandra use random ports:
 
 [source,java,indent=0]
 ----
@@ -91,8 +90,19 @@ To share one Cassandra, use the same configurator class, e.g., through a
 <<junit-jupiter-composed-annotations,composed annotation>>.
 Several instances may run at the same time, e.g., a session one and a class one, or the ones of a class and of its
 `@Nested` class, so they can't all listen on the same ports; random ports solve that.
+Each instance is also a separate JVM, which by default takes a large heap, so a few of them can use up the memory of
+a CI machine: limit the heap (see <<configuration-jvm-options>>).
 
-Configurators can build on each other:
+Configurators can build on each other.
+This one adds a small heap, and a short ring delay, so that Cassandra starts in seconds instead of about half a minute
+(see <<howto-faster-startup>>):
+
+[source,java,indent=0]
+----
+include::{jupiter-sources}/TestCassandraConfigurator.java[tag=configurator]
+----
+
+And this one builds on it to give Cassandra a name:
 
 [source,java,indent=0]
 ----

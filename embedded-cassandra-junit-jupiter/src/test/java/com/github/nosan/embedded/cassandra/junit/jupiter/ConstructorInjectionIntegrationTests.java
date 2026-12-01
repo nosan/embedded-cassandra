@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Dmytro Nosan
  */
-@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
+@EmbeddedCassandra(configurator = TestCassandraConfigurator.class)
 class ConstructorInjectionIntegrationTests {
 
 	private final Cassandra cassandra;
@@ -62,7 +62,7 @@ class ConstructorInjectionIntegrationTests {
 	}
 
 	@Nested
-	@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
+	@EmbeddedCassandra(configurator = TestCassandraConfigurator.class)
 	class AnnotatedNestedTests {
 
 		private final Cassandra annotatedCassandra;
@@ -82,7 +82,7 @@ class ConstructorInjectionIntegrationTests {
 
 	@Nested
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-	@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
+	@EmbeddedCassandra(configurator = TestCassandraConfigurator.class)
 	class PerClassTests {
 
 		private final Cassandra perClassCassandra;

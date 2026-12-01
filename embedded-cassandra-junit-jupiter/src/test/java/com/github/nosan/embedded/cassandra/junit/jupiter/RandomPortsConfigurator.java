@@ -21,8 +21,7 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
 import com.github.nosan.embedded.cassandra.SimpleSeedProviderConfigurator;
 
 /**
- * Configures random ports, so that Cassandra can run next to other instances, and a short
- * ring delay, so that it starts faster.
+ * Configures random ports, so that Cassandra can run next to other instances.
  *
  * @author Dmytro Nosan
  */
@@ -34,7 +33,6 @@ public class RandomPortsConfigurator implements CassandraBuilderConfigurator {
 		builder.addSystemProperty("cassandra.native_transport_port", 0)
 			.addSystemProperty("cassandra.storage_port", 0)
 			.addSystemProperty("cassandra.jmx.local.port", 0)
-			.addSystemProperty("cassandra.ring_delay_ms", 1000)
 			.configure(new SimpleSeedProviderConfigurator("localhost:0"));
 	}
 

@@ -70,7 +70,7 @@ class StoreKeyIntegrationTests {
 
 		@Override
 		public void configure(CassandraBuilder builder) {
-			builder.configure(new RandomPortsConfigurator());
+			builder.configure(new TestCassandraConfigurator());
 		}
 
 		@Test

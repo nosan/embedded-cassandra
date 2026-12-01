@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dmytro Nosan
  */
 // tag::nested[]
-@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
+@EmbeddedCassandra(configurator = TestCassandraConfigurator.class)
 class NestedClassIntegrationTests {
 
 	// end::nested[]
@@ -70,7 +70,7 @@ class NestedClassIntegrationTests {
 	}
 
 	@Nested
-	@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
+	@EmbeddedCassandra(configurator = TestCassandraConfigurator.class)
 	class SameAnnotationNestedTests {
 
 		@Test
