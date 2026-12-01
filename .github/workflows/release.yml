@@ -97,6 +97,9 @@ jobs:
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           MAVEN_CENTRAL_TOKEN: ${{ secrets.OSSRH_TOKEN }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      - name: Upload Test Results
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-test-results
       - name: Prepare Documentation
         env:
           VERSION: ${{ steps.versions.outputs.release }}

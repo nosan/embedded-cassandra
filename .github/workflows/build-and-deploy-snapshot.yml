@@ -46,6 +46,9 @@ jobs:
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           MAVEN_CENTRAL_TOKEN: ${{ secrets.OSSRH_TOKEN }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      - name: Upload Test Results
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-test-results
       - name: Publish Documentation
         if: ${{ endsWith(steps.get_version.outputs.version, '-SNAPSHOT') }}
         uses: peaceiris/actions-gh-pages@v4

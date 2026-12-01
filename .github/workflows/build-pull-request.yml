@@ -16,3 +16,6 @@ jobs:
           distribution: 'liberica'
       - name: Build
         run: ./mvnw -B clean verify
+      - name: Upload Test Results
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-test-results
