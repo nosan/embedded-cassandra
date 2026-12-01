@@ -78,4 +78,5 @@ Deleting the folder is safe; it's downloaded again the next time it's needed.
 == Why is the first start so slow?
 
 The first time, Cassandra is downloaded and unpacked, which is tens of megabytes.
-After that, starting only copies the files, and takes a few seconds.
+After that, the files are only copied, which takes a few seconds, but Cassandra itself still needs about half a
+minute to start.

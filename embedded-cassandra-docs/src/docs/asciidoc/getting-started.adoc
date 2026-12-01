@@ -75,8 +75,6 @@ while; later starts reuse the download. It returns once Cassandra is ready for c
 * `stop()` shuts Cassandra down and deletes its files. Put it in `finally`, so a failing test doesn't leave Cassandra
 running.
 
-NOTE: The first `start()` downloads Cassandra, which can take a minute. Later starts reuse the download.
-
 WARNING: Cassandra uses its standard ports by default: `9042` for clients, `7000` between nodes, and `7199` for JMX.
 If something else may already use them, for example another build on the same CI machine, use
 <<howto-random-ports,random ports>>.
