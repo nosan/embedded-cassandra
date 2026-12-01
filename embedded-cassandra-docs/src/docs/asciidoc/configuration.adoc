@@ -15,8 +15,8 @@ without `add` replace it.
 [[configuration-test-defaults]]
 == Defaults for Tests
 
-`@EmbeddedCassandra` configures its Cassandra for tests with two configurators, `TestCassandraConfigurator` and
-`RandomPortsCassandraConfigurator` (see <<junit-jupiter-configuration>>).
+`@EmbeddedCassandra` configures its Cassandra for tests with `TestCassandraConfigurator`, and you can add
+`RandomPortsCassandraConfigurator` for free ports (see <<junit-jupiter-configuration>>).
 This section describes what they set.
 
 `TestCassandraConfigurator` is for a single node in tests, whose data is deleted when it stops:
@@ -46,8 +46,7 @@ times faster. Data is lost only if the machine crashes, which doesn't matter for
 Then several Cassandras never clash, e.g., the ones of builds that run at the same time on one CI machine (see
 <<howto-random-ports>>).
 
-A configurator of your own replaces both of them, unless it applies `EmbeddedCassandra.Defaults` first.
-Whatever it configures after that wins, so to change a default, set it again:
+A configurator listed after them wins, so to change a default, set it again there:
 
 * a fixed client port: `addConfigProperty("native_transport_port", 9042)`;
 * another heap: `jvmOptions("-Xms1g", "-Xmx1g")`, which replaces the heap options of the defaults.

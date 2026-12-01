@@ -69,8 +69,8 @@ WARNING: Cassandra uses its standard ports: `9042` for clients, `7000` between n
 If something else may already use them, for example another build on the same CI machine, use random ports (see
 <<howto-random-ports>>).
 
-TIP: With JUnit Jupiter, `@EmbeddedCassandra` configures Cassandra for tests for you: a 512 MB heap, a faster startup,
-and free ports (see <<junit-jupiter>> and <<configuration-test-defaults>>).
+TIP: With JUnit Jupiter, `@EmbeddedCassandra` configures Cassandra for tests for you: a 512 MB heap and a faster
+startup (see <<junit-jupiter>> and <<configuration-test-defaults>>).
 
 [[getting-started-requirements]]
 == Requirements

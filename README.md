@@ -41,7 +41,7 @@ public class CassandraExample {
 ```
 
 With JUnit Jupiter, the `embedded-cassandra-junit-jupiter` module starts Cassandra for your tests with
-`@EmbeddedCassandra`, configured for tests: a smaller heap, a faster startup and free ports.
+`@EmbeddedCassandra`, configured for tests: a smaller heap and a faster startup.
 
 ## Documentation
 

@@ -13,7 +13,8 @@ Recipes for things people commonly need.
 
 Two Cassandras can't listen on the same port.
 If you run several of them, or several builds share a CI machine, let each one pick free ports with
-`RandomPortsCassandraConfigurator`; `@EmbeddedCassandra` does that by default:
+`RandomPortsCassandraConfigurator` (with `@EmbeddedCassandra`, list it in `configurators`; see
+<<junit-jupiter-configuration>>):
 
 [source,java,indent=0]
 ----
@@ -79,7 +80,7 @@ instead of about 11.
 
 Starting Cassandra takes a while (see <<howto-faster-startup>>), so you don't want to do it for every test class.
 With JUnit Jupiter, use `@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)`: all test classes with
-the same configurator then share one Cassandra across the whole test run.
+the same configurators then share one Cassandra across the whole test run.
 See <<junit-jupiter-scopes>>.
 
 [[howto-cql]]

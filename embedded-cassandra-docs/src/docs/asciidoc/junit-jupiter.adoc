@@ -41,9 +41,10 @@ include::{jupiter-sources}/UsageIntegrationTests.java[tag=usage]
 ----
 
 Cassandra starts before the first test of the class, and stops after the last one.
-By default, it's a disposable node on random ports (see <<configuration-test-defaults>>): a 512 MB heap, a faster
-startup, and no snapshots or `fsync` that slow down `TRUNCATE`, `DROP` and schema changes.
-So you connect through the `Settings` of the injected `Cassandra`, never to a fixed port.
+By default, it's configured for tests by `TestCassandraConfigurator` (see <<configuration-test-defaults>>): a 512 MB
+heap, a faster startup, and no snapshots or `fsync` that slow down `TRUNCATE`, `DROP` and schema changes.
+It listens on the standard ports, but connect through the `Settings` of the injected `Cassandra` anyway, so your tests
+keep working with <<junit-jupiter-configuration,random ports>>.
 
 Besides test methods, you can inject `Cassandra` into the test constructor and into `@BeforeEach`, `@AfterEach`,
 `@BeforeAll` and `@AfterAll` methods.
@@ -57,7 +58,7 @@ Make them independent, e.g., by cleaning up your tables before each test.
 The `scope` decides how long Cassandra lives:
 
 * `TEST_CLASS` (the default): a fresh Cassandra for each test class, stopped after its last test.
-* `LAUNCHER_SESSION`: one Cassandra for the whole test run, shared by all test classes with the same configurator.
+* `LAUNCHER_SESSION`: one Cassandra for the whole test run, shared by all test classes with the same configurators.
 
 `LAUNCHER_SESSION` is the fastest, because Cassandra starts only once, no matter how many test classes use it:
 
@@ -69,42 +70,56 @@ include::{jupiter-sources}/SessionScopeIntegrationTests.java[tag=session-scope]
 All test classes with this annotation share the same Cassandra, and it stops when all tests have finished.
 Give each test class its own keyspace, so they don't see each other's data.
 
-CAUTION: `LAUNCHER_SESSION` relies on the launcher session store of JUnit Jupiter, which is an experimental JUnit
-feature and may change in a future JUnit release.
+IMPORTANT: The shared Cassandra keeps running while the Cassandras of other test classes start, so it uses random
+ports here, and so should the others (see <<junit-jupiter-configuration>>).
+
+CAUTION: `LAUNCHER_SESSION` relies on the launcher session store of JUnit Jupiter, which is experimental in JUnit 6
+and may change in a future JUnit release.
 
 [[junit-jupiter-configuration]]
 == Configuration
 
-To configure Cassandra, write a `CassandraBuilderConfigurator`, a class that gets the `CassandraBuilder` and can
-change anything on it, and point the annotation at it.
-It needs a no-argument constructor.
-It replaces the defaults, `EmbeddedCassandra.Defaults`, so to keep them, apply them first and then change only what's
-different (see <<configuration-test-defaults>>).
-Here's one that keeps the defaults and gives Cassandra a name:
+`configurators` lists the `CassandraBuilderConfigurator` classes that configure Cassandra, applied in order, so a later
+one can override what an earlier one sets.
+The default is `TestCassandraConfigurator` alone (see <<configuration-test-defaults>>).
+Listing configurators replaces the default, so list `TestCassandraConfigurator` too to keep it.
+
+For example, to use random ports (see <<howto-random-ports>>):
+
+[source,java]
+----
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class })
+----
+
+For anything else, write a configurator of your own: a class with a no-argument constructor that gets the
+`CassandraBuilder` and can change anything on it.
+This one gives Cassandra a name:
 
 [source,java,indent=0]
 ----
 include::{jupiter-sources}/CustomConfigurator.java[tag=configurator]
 ----
 
-With the `LAUNCHER_SESSION` scope, the configurator also tells Cassandra instances apart: test classes with the same
-configurator share one Cassandra, and a different configurator starts a separate one.
-Configurators are compared by their class: two configurator classes start two instances, even if they configure
-Cassandra the same way.
-To share one Cassandra, use the same configurator class, e.g., through a
-<<junit-jupiter-composed-annotations,composed annotation>>.
+[source,java]
+----
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, CustomConfigurator.class })
+----
 
 Several instances may run at the same time, e.g., a session one and a class one, or the ones of a class and of its
-`@Nested` class. That's why the defaults keep them apart, and you should too when you override them:
+`@Nested` class with its own annotation.
+They can't all listen on the same ports, so add `RandomPortsCassandraConfigurator` to each of them.
+Keep `TestCassandraConfigurator` as well: its limited heap stops a few instances from using up the memory of a CI
+machine.
 
-* random ports, because they can't all listen on the same ports;
-* a limited heap (see <<configuration-jvm-options>>), because each instance is a separate JVM, which would otherwise
-take a large heap, so a few of them could use up the memory of a CI machine.
+With the `LAUNCHER_SESSION` scope, the configurators also tell Cassandra instances apart: test classes with the same
+configurators, in the same order, share one Cassandra, and different ones start a separate one.
+To share one Cassandra, keep the configurators in one place, e.g., in a
+<<junit-jupiter-composed-annotations,composed annotation>>.
 
 [[junit-jupiter-composed-annotations]]
 == Composed Annotations
 
-If you keep writing the same `@EmbeddedCassandra(configurator = ...)`, give it a name of your own:
+If you keep writing the same `@EmbeddedCassandra(configurators = ...)`, give it a name of your own:
 
 [source,java,indent=0]
 ----
@@ -145,7 +160,7 @@ A `@Nested` class uses the Cassandra of the class around it:
 include::{jupiter-sources}/NestedClassIntegrationTests.java[tag=nested]
 ----
 
-If the nested class has its own annotation, it gets its own Cassandra, even with the same configurator as the class
+If the nested class has its own annotation, it gets its own Cassandra, even with the same configurators as the class
 around it (see <<junit-jupiter-different-cassandra>>).
 
 [[junit-jupiter-different-cassandra]]
