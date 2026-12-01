@@ -79,6 +79,39 @@ class CassandraIntegrationTests {
 	}
 
 	@Test
+	void restart() {
+		Cassandra cassandra = this.builder.build();
+		try {
+			cassandra.start();
+			Settings first = cassandra.getSettings();
+			cassandra.stop();
+			assertThat(cassandra.isRunning()).isFalse();
+			cassandra.start();
+			assertThat(cassandra.isRunning()).isTrue();
+			assertThat(cassandra.getSettings()).isNotSameAs(first);
+			runScripts(SessionFactory.of(cassandra.getSettings().getAddress(), cassandra.getSettings().getPort()));
+		}
+		finally {
+			cassandra.stop();
+		}
+	}
+
+	@Test
+	void startTwoInstancesWithRandomPorts() {
+		this.builder.addConfigProperty("native_transport_port", 0)
+			.addConfigProperty("storage_port", 0)
+			.addSystemProperty("cassandra.jmx.local.port", 0)
+			.configure(new SimpleSeedProviderConfigurator("localhost:0"));
+		run((first) -> run((second) -> {
+			Settings firstSettings = first.getSettings();
+			Settings secondSettings = second.getSettings();
+			assertThat(firstSettings.getPort()).isNotEqualTo(secondSettings.getPort()).isNotEqualTo(9042);
+			runScripts(SessionFactory.of(firstSettings.getAddress(), firstSettings.getPort()));
+			runScripts(SessionFactory.of(secondSettings.getAddress(), secondSettings.getPort()));
+		}));
+	}
+
+	@Test
 	void startWithDefaults() {
 		run((cassandra) -> {
 			assertRunning(cassandra);
