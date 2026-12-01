@@ -2,7 +2,6 @@
 :github-repo: nosan/embedded-cassandra
 :github-code: https://github.com/{github-repo}/tree/master
 :github-issues: https://github.com/{github-repo}/issues/
-:maven-central: https://central.sonatype.com/artifact/com.github.nosan/embedded-cassandra/{revnumber}
 :source-highlighter: rouge
 :sources: ../../../../embedded-cassandra/src/test/java/examples
 :resources: ../../../../embedded-cassandra/src/test/resources
@@ -10,45 +9,23 @@
 [[getting-started]]
 = Getting Started
 
-Embedded Cassandra provides an easy way to start and stop {apache-cassandra-ref}[Apache Cassandra] from Java code.
-
-Unlike in-memory fakes, Embedded Cassandra runs the *real* Apache Cassandra distribution in a separate
-operating-system process.
-Your tests therefore talk to exactly the same database you run in production, using any Cassandra driver.
-
-The library takes care of the tedious parts:
-
-* downloading the requested Cassandra version (once, then it is cached);
-* preparing a private, disposable copy of Cassandra for every instance;
-* generating `cassandra.yaml` from your settings;
-* starting the process, waiting until it accepts connections, and shutting it down cleanly;
-* deleting all temporary files afterwards.
+Embedded Cassandra is not a fake or an in-memory imitation.
+It downloads the real Apache Cassandra, runs it as a separate process, and waits until it accepts connections.
+When you stop it, the process is shut down and its files are deleted.
+You connect to it with any Cassandra driver, exactly as you would in production.
 
 [[getting-started-requirements]]
 == Requirements
 
-[cols="1,3",options="header"]
-|===
-| Requirement | Details
-
-| Java
-| Java 11 or newer to run the library.
-The *same* JDK is also used to run Cassandra (unless you set `JAVA_HOME`), so it must be a JDK supported by the
-Cassandra version you start.
-See <<faq-java-version>>.
-
-| Operating system
-| Linux or macOS.
-Windows is not supported natively; use WSL instead.
-
-| Apache Cassandra
-| Version 4.0 or newer.
-|===
+* *Java 11 or newer.*
+Cassandra runs on the same JDK as your code, so that JDK must also be supported by the Cassandra version you start.
+For example, Cassandra 5.0 supports Java 11 and 17. See <<faq-java-version>> if they don't match.
+* *Linux or macOS.*
+Cassandra 4.0 and newer don't ship Windows scripts, so on Windows use WSL.
+* *Apache Cassandra 4.0 or newer.*
 
 [[getting-started-installation]]
 == Installation
-
-Embedded Cassandra is published to Maven Central.
 
 .Maven
 [source,xml,indent=0,subs="verbatim,quotes,attributes"]
@@ -67,19 +44,16 @@ Embedded Cassandra is published to Maven Central.
 testImplementation 'com.github.nosan:embedded-cassandra:{revnumber}'
 ----
 
-TIP: Remove `<scope>test</scope>` (or use `implementation` in Gradle) if you need Cassandra outside of tests.
-Snippets for other build tools are available on {maven-central}[Maven Central].
+If you write JUnit Jupiter tests, take a look at the `embedded-cassandra-junit-jupiter` module instead: it starts
+Cassandra for you with a single annotation. See <<junit-jupiter>>.
 
-For JUnit Jupiter tests, use the `embedded-cassandra-junit-jupiter` module instead, which starts Cassandra for
-annotated test classes; see <<junit-jupiter>>.
-
-Embedded Cassandra does not include a Cassandra driver.
-The examples in this guide use the DataStax Java driver (`com.datastax.oss:java-driver-core`), but any driver works.
+The library does not bring a Cassandra driver with it.
+The examples here use the DataStax Java driver (`com.datastax.oss:java-driver-core`), but any driver works.
 
 [[getting-started-quick-start]]
 == Quick Start
 
-The following example starts Cassandra, connects to it, executes a CQL script, and stops Cassandra:
+Here is a complete example: start Cassandra, create a schema from a CQL file, and stop Cassandra.
 
 [source,java,indent=0]
 ----
@@ -92,63 +66,24 @@ include::{sources}/CassandraExamples.java[tag=quick-start]
 include::{resources}/schema.cql[]
 ----
 
-Let's go through it step by step:
+What happens here:
 
-. `new CassandraBuilder().build()` creates a `Cassandra` instance with default settings.
-Nothing is started yet; building is cheap.
-. `cassandra.start()` does the heavy lifting.
-On the very first run, it downloads Apache Cassandra into `~/.embedded-cassandra`, which can take a while.
-It then copies Cassandra into a temporary working directory, starts the process, and *blocks until Cassandra is
-ready to accept client connections*.
-. `cassandra.getSettings()` returns the runtime `Settings`, such as the address and the port the node actually
-listens on.
-Use them to configure your driver instead of hard-coding `localhost:9042`.
-. `CqlScript.ofClassPath("schema.cql")` reads a CQL file from the class path and splits it into individual
-statements, which are then executed one by one.
-. `cassandra.stop()` stops the process and deletes the working directory.
-Always call it in a `finally` block (or rely on the shutdown hook, see <<configuration-shutdown-hook>>).
+* `new CassandraBuilder().build()` only describes the Cassandra you want. Nothing runs yet.
+* `start()` starts Cassandra. The first time, it downloads Cassandra into `~/.embedded-cassandra`, which takes a
+while; later starts reuse the download. It returns once Cassandra is ready for clients.
+* `getSettings()` tells you where Cassandra listens. Use it instead of hard-coding `localhost:9042`.
+* `stop()` shuts Cassandra down and deletes its files. Put it in `finally`, so a failing test doesn't leave Cassandra
+running.
 
-NOTE: By default, Cassandra listens on the standard ports (`9042` for CQL, `7000` for internode communication, and
-`7199` for JMX).
-If these ports may be busy on your machine or CI server, use <<howto-random-ports,random ports>>.
+Cassandra uses its standard ports by default: `9042` for clients, `7000` between nodes, and `7199` for JMX.
+If something else may already use them, for example another build on the same CI machine, use
+<<howto-random-ports,random ports>>.
 
 [[getting-started-project-information]]
 == Project Information
 
-[[getting-started-help]]
-=== Getting Help
-
-Ask Embedded Cassandra-related questions on
-https://stackoverflow.com/questions/tagged/embedded-cassandra[Stack Overflow] using the `embedded-cassandra` tag.
-
-[[getting-started-issues]]
-=== Reporting Issues
-
-Embedded Cassandra uses GitHub's issue tracker for bug reports and feature requests.
-To raise an issue, please follow this {github-issues}[link].
-
-[[getting-started-license]]
-=== License
-
-Embedded Cassandra is released under the https://www.apache.org/licenses/LICENSE-2.0[Apache License 2.0].
-
-[[getting-started-source]]
-=== Source Code
-
-The source code is available on {github-code}[GitHub].
-
-[[getting-started-build]]
-=== Building from Source
-
-Embedded Cassandra is built with the https://github.com/takari/maven-wrapper[Maven Wrapper] and requires `JDK 11`:
-
-[source,bash]
-----
-$ ./mvnw clean verify
-----
-
-[[getting-started-contributing]]
-=== Contributing
-
-Embedded Cassandra welcomes contributions from everyone.
-Please submit contributions as GitHub pull requests.
+* Questions: https://stackoverflow.com/questions/tagged/embedded-cassandra[Stack Overflow], tag `embedded-cassandra`.
+* Bugs and feature requests: {github-issues}[GitHub issues].
+* Source code: {github-code}[GitHub]. Build it with `./mvnw clean verify` on JDK 11.
+* Contributions are welcome as GitHub pull requests.
+* License: https://www.apache.org/licenses/LICENSE-2.0[Apache License 2.0].
