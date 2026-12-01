@@ -59,9 +59,10 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * different ports.
  * <p>
  * The annotation is inherited by subclasses, and a {@code @Nested} test class without its
- * own annotation uses the Cassandra of its enclosing class. The annotation can also be
- * used as a meta-annotation, to define a composed annotation for a preconfigured
- * Cassandra.
+ * own annotation uses the Cassandra of its enclosing class. It can also be declared on an
+ * interface that test classes implement: with the launcher session scope, all of them
+ * then share one Cassandra. The annotation can also be used as a meta-annotation, to
+ * define a composed annotation for a preconfigured Cassandra.
  *
  * @author Dmytro Nosan
  * @see CassandraExtension
