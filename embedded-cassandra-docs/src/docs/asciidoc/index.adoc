@@ -21,17 +21,15 @@
 
 = Embedded Cassandra Reference Documentation
 
-Embedded Cassandra is a small Java library that downloads, configures, starts and stops a real
-{apache-cassandra-ref}[Apache Cassandra] node from your code.
-It is designed primarily for integration tests, but works anywhere you need a throw-away Cassandra instance.
+Embedded Cassandra starts a real {apache-cassandra-ref}[Apache Cassandra] from your Java code and stops it when you
+are done.
+It is mostly used in integration tests, so your tests talk to the same database you run in production.
 
-This guide is organized as follows:
-
-* <<getting-started>> -- requirements, installation and a first working example.
-* <<core-concepts>> -- the building blocks of the library and what happens when Cassandra starts and stops.
-* <<configuration>> -- every option of `CassandraBuilder`, explained one by one.
-* <<junit-jupiter>> -- the `@EmbeddedCassandra` annotation for JUnit Jupiter tests.
-* <<how-to-guides>> -- recipes for common tasks (SSL, authentication, random ports, and more).
+* <<getting-started>> -- add the dependency and start your first Cassandra.
+* <<core-concepts>> -- what happens when Cassandra starts and stops.
+* <<configuration>> -- how to change the version, ports, `cassandra.yaml` and everything else.
+* <<junit-jupiter>> -- start Cassandra for your JUnit tests with one annotation.
+* <<how-to-guides>> -- recipes: random ports, SSL, authentication, CQL scripts, and more.
 * <<frequently-asked-questions>> -- short answers to common questions.
 
 include::getting-started.adoc[leveloffset=+1]
