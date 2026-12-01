@@ -97,6 +97,15 @@ class CassandraIntegrationTests {
 	}
 
 	@Test
+	void startWithLatestConfigFile() {
+		this.builder.configFile(new ClassPathResource("cassandra_latest.yaml"));
+		run((cassandra) -> {
+			assertRunning(cassandra);
+			runScripts(SessionFactory.of(cassandra.getSettings().getAddress(), cassandra.getSettings().getPort()));
+		});
+	}
+
+	@Test
 	void startWithNativeTransportDisabled() {
 		this.builder.addConfigProperty("start_native_transport", false);
 		run((cassandra) -> {
