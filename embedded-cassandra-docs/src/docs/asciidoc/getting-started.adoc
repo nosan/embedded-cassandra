@@ -70,6 +70,9 @@ testImplementation 'com.github.nosan:embedded-cassandra:{revnumber}'
 TIP: Remove `<scope>test</scope>` (or use `implementation` in Gradle) if you need Cassandra outside of tests.
 Snippets for other build tools are available on {maven-central}[Maven Central].
 
+For JUnit Jupiter tests, use the `embedded-cassandra-junit-jupiter` module instead, which starts Cassandra for
+annotated test classes; see <<junit-jupiter>>.
+
 Embedded Cassandra does not include a Cassandra driver.
 The examples in this guide use the DataStax Java driver (`com.datastax.oss:java-driver-core`), but any driver works.
 

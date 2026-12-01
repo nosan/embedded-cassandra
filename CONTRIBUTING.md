@@ -33,6 +33,7 @@ The project consists of these modules:
 | Module | Published | Contents |
 |---|---|---|
 | [`embedded-cassandra`](embedded-cassandra) | yes | The library. |
+| [`embedded-cassandra-junit-jupiter`](embedded-cassandra-junit-jupiter) | yes | The JUnit Jupiter extension. |
 | [`embedded-cassandra-docs`](embedded-cassandra-docs) | no | The reference documentation. |
 
 The parent `pom.xml` holds the shared configuration: dependency and plugin versions, formatting, Checkstyle, and

@@ -136,56 +136,9 @@ statements in a single request.
 == Share One Cassandra Instance Between Tests
 
 Starting Cassandra takes several seconds.
-To start it only once for the whole test run (across all test classes), write a small JUnit 5 extension that keeps
-the instance in an `ExtensionContext.Store`, and an annotation to register it.
-
-The annotation names the `CassandraBuilderConfigurator` to apply, and how long Cassandra lives:
-
-[source,java,indent=0]
-----
-include::{sources}/EmbeddedCassandra.java[tag=annotation]
-----
-
-The extension starts one Cassandra per configurator:
-
-[source,java,indent=0]
-----
-include::{sources}/CassandraExtension.java[tag=extension]
-----
-
-* With the `SESSION` scope, Cassandra is kept in the launcher session store (JUnit 5.13 or later). Every test class
-with the same configurator shares it, and JUnit stops it at the end of the test run by closing the stored
-`AutoCloseable` value. No shutdown hook is needed.
-* With the `CLASS` scope, Cassandra is kept in the store of the test class, and stopped after the class.
-* With the `METHOD` scope, Cassandra is kept in the store of the test method, and stopped after the method.
-Use it only when a test needs a fresh Cassandra, because every test then waits for Cassandra to start.
-* On a test method, the annotation takes precedence over the one on its class, and Cassandra is started for that
-method only (the scope is ignored).
-
-Annotate the test classes, and declare a `Settings` (or `Cassandra`) parameter wherever you need to connect:
-
-[source,java,indent=0]
-----
-include::{sources}/CassandraExtensionIntegrationTests.java[tag=usage]
-----
-
-A configurator is an ordinary class with a no-argument constructor, for example:
-
-[source,java,indent=0]
-----
-include::{sources}/RandomPortsConfigurator.java[tag=configurator]
-----
-
-[source,java,indent=0]
-----
-include::{sources}/CassandraExtensionClassScopeIntegrationTests.java[tag=usage]
-----
-
-NOTE: Instances with different configurators can run at the same time, so all but one of them must use other (e.g.,
-random) ports.
-
-TIP: Because the data is shared, make your tests independent of each other, e.g., use a separate keyspace per test
-class, or truncate tables before each test.
+With JUnit Jupiter, annotate the test classes with `@EmbeddedCassandra`: by default, Cassandra is started once and
+shared by all of them until the test run ends.
+See <<junit-jupiter>>.
 
 [[howto-local-distribution]]
 == Use an Already Installed Cassandra Distribution
