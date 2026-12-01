@@ -657,7 +657,7 @@ pre.rouge {
 <div class="details">
 <span id="author" class="author">Dmytro Nosan</span><br>
 <span id="revnumber">version 5.0.5-SNAPSHOT,</span>
-<span id="revdate">2026-12-01T08:46:06Z</span>
+<span id="revdate">2026-12-01T09:35:11Z</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -749,8 +749,9 @@ pre.rouge {
 <li><a href="#faq-dependencies">5.4. What are the compile dependencies of Embedded Cassandra?</a></li>
 <li><a href="#faq-multiple-instances">5.5. Can I start more than one Cassandra instance?</a></li>
 <li><a href="#faq-download-urls">5.6. Where is Apache Cassandra downloaded from?</a></li>
-<li><a href="#faq-download-location">5.7. Where are the downloaded files stored?</a></li>
-<li><a href="#faq-first-start-slow">5.8. Why is the first start so slow?</a></li>
+<li><a href="#faq-checksum">5.7. Why does the download fail with "Could not download any checksum"?</a></li>
+<li><a href="#faq-download-location">5.8. Where are the downloaded files stored?</a></li>
+<li><a href="#faq-first-start-slow">5.9. Why is the first start so slow?</a></li>
 </ul>
 </li>
 </ul>
@@ -1127,7 +1128,10 @@ JVM options and system properties are passed via the <code>JVM_EXTRA_OPTS</code>
 Cassandra&#8217;s output is forwarded to the configured logger and parsed.
 <code>start()</code> returns once Cassandra reports that startup is complete and the native transport (CQL port) is listening.
 If the process dies, or the <a href="#configuration-startup-timeout">startup timeout</a> expires, Cassandra is stopped and a
-<code>CassandraException</code> is thrown.</p>
+<code>CassandraException</code> is thrown.
+The working directory is cleaned up as on a normal stop, unless you use
+<a href="#configuration-working-directory-destroyer"><code>WorkingDirectoryDestroyer.keepOnFailure()</code></a>, which keeps it for
+troubleshooting.</p>
 </li>
 </ol>
 </div>
@@ -1142,7 +1146,10 @@ If it does not exit within 10 seconds, it is killed (<code>SIGKILL</code>).</p>
 </li>
 <li>
 <p>The working directory is cleaned up by the <code>WorkingDirectoryDestroyer</code> (deleted completely by default).
-See <a href="#configuration-working-directory-destroyer">Working Directory Destroyer</a>.</p>
+The destroyer is told whether Cassandra failed, so it can keep the directory after a failure.
+See <a href="#configuration-working-directory-destroyer">Working Directory Destroyer</a>.
+If the process exits on its own (for example, it crashes), the same cleanup happens automatically, and the exit is
+treated as a failure.</p>
 </li>
 <li>
 <p>The shutdown hook (if any) is removed.</p>
@@ -1914,6 +1921,23 @@ The download directory defaults to the user&#8217;s home directory (<code>user.h
 </div>
 </div>
 <div class="paragraph">
+<p>The checksum is checked against the first checksum file that can be downloaded (<code>.sha512</code>, <code>.sha256</code>, <code>.sha1</code>, then
+<code>.md5</code>).
+A mismatch always fails the download.
+If none of the checksum files can be downloaded, the download fails as well, because a missing checksum is
+indistinguishable from a broken or tampered mirror.
+If you download from a location that does not publish checksums, you can make verification optional; a warning is
+logged instead:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
+    <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">WebCassandraDirectoryProvider</span><span class="o">(</span>
+            <span class="k">new</span> <span class="nf">JdkHttpClient</span><span class="o">(),</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">getProperty</span><span class="o">(</span><span class="s">"user.home"</span><span class="o">)),</span> <span class="kc">false</span><span class="o">)))</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
 <p>To use a custom HTTP client (for example, with a specific proxy):</p>
 </div>
 <div class="listingblock">
@@ -2034,11 +2058,29 @@ The target path must be a file inside the working directory.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryDestroyer.doNothing()</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Keeps the working directory as it is.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryDestroyer.keepOnFailure()</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Keeps the working directory if Cassandra failed (it could not be initialized or started, or it exited
+unexpectedly); otherwise, deletes it like <code>deleteAll()</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>WorkingDirectoryDestroyer.keepOnFailure(destroyer)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Like <code>keepOnFailure()</code>, but uses the given destroyer (for example, <code>deleteOnly(&#8230;&#8203;)</code>) when Cassandra did not fail.</p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
 <p>Keeping the working directory is useful to inspect the logs (<code>logs/system.log</code>) or the generated configuration after
-a failure:</p>
+a failure.
+To keep it only when something goes wrong, and still clean up after a normal stop:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">workingDirectoryDestroyer</span><span class="o">(</span><span class="nc">WorkingDirectoryDestroyer</span><span class="o">.</span><span class="na">keepOnFailure</span><span class="o">()).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To keep the working directory in any case:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -2143,6 +2185,28 @@ Cassandra&#8217;s own log files are still written to the <code>logs</code> direc
 </td>
 </tr>
 </table>
+</div>
+<div class="paragraph">
+<p>Embedded Cassandra itself logs under the <code>com.github.nosan.embedded.cassandra</code> category, so these messages are not
+affected by the level of the Cassandra output logger.
+At <code>INFO</code> level, it logs:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>when Cassandra starts, how long the startup took, and where Cassandra listens for CQL clients, for example,
+<code>Cassandra 'cassandra-0' started in 12.3 s. Listening for CQL clients on 127.0.0.1:9042</code>;</p>
+</li>
+<li>
+<p>when Cassandra stops, and (at <code>WARN</code> level) when the process exits unexpectedly or has to be killed;</p>
+</li>
+<li>
+<p>the commands that are executed, and the download progress of Apache Cassandra.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Set <code>com.github.nosan.embedded.cassandra</code> to <code>DEBUG</code> to also see where the working directory is copied from.</p>
 </div>
 </div>
 <div class="sect2">
@@ -2538,9 +2602,9 @@ For more details:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Keep the working directory by using <code>WorkingDirectoryDestroyer.doNothing()</code> (see
-<a href="#configuration-working-directory-destroyer">Working Directory Destroyer</a>), and use <code>workingDirectory(&#8230;&#8203;)</code> to choose a location that is easy to
-find.</p>
+<p>Keep the working directory after a failure by using <code>WorkingDirectoryDestroyer.keepOnFailure()</code> (see
+<a href="#configuration-working-directory-destroyer">Working Directory Destroyer</a>); after a normal stop, it is still deleted.
+Use <code>workingDirectory(&#8230;&#8203;)</code> to choose a location that is easy to find.</p>
 </li>
 <li>
 <p>Inspect <code>logs/system.log</code> and the generated configuration file in <code>conf/</code>.</p>
@@ -2709,7 +2773,19 @@ version.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="faq-download-location"><a class="anchor" href="#faq-download-location"></a>5.7. Where are the downloaded files stored?</h3>
+<h3 id="faq-checksum"><a class="anchor" href="#faq-checksum"></a>5.7. Why does the download fail with "Could not download any checksum"?</h3>
+<div class="paragraph">
+<p>Every downloaded archive is verified against the checksum file published next to it (<code>.sha512</code>, <code>.sha256</code>, <code>.sha1</code>
+or <code>.md5</code>).
+If none of them can be downloaded, the archive is rejected, because it cannot be told apart from a broken or tampered
+download.
+This usually means that a proxy or a mirror blocks or does not provide the checksum files.
+If you trust the download location, make the verification optional, see
+<a href="#configuration-cassandra-directory-provider">Cassandra Directory Provider</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="faq-download-location"><a class="anchor" href="#faq-download-location"></a>5.8. Where are the downloaded files stored?</h3>
 <div class="paragraph">
 <p>In <code>~/.embedded-cassandra/&lt;version&gt;/</code>.
 Every version is downloaded only once and then reused by all projects on the machine.
@@ -2720,7 +2796,7 @@ To free up disk space, simply delete that directory.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="faq-first-start-slow"><a class="anchor" href="#faq-first-start-slow"></a>5.8. Why is the first start so slow?</h3>
+<h3 id="faq-first-start-slow"><a class="anchor" href="#faq-first-start-slow"></a>5.9. Why is the first start so slow?</h3>
 <div class="paragraph">
 <p>On the first start, the Cassandra distribution (tens of megabytes) is downloaded and extracted.
 Subsequent starts reuse it and only copy it into a new working directory.</p>
@@ -2735,7 +2811,7 @@ Subsequent starts reuse it and only copy it into a new working directory.</p>
 <div id="footer">
 <div id="footer-text">
 Version 5.0.5-SNAPSHOT<br>
-Last updated 2026-12-01 08:45:55 UTC
+Last updated 2026-12-01 09:35:04 UTC
 </div>
 </div>
 </body>
