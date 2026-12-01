@@ -14,7 +14,10 @@ Linux and macOS work, and both are tested on every build.
 == Which Cassandra versions can I use?
 
 4.0 and newer.
-The library is tested with 4.x and 5.x, and defaults to 5.0.9.
+The library is tested with the latest 4.0, 4.1 and 5.0 releases, and defaults to 5.0.9.
+
+NOTE: Cassandra 4.0 does not start on Macs with Apple Silicon, because the JNA library it bundles has no native code
+for them. Use Cassandra 4.1 or newer there.
 
 [[faq-java-version]]
 == Which Java does Cassandra run on?
