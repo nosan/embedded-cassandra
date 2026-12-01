@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 
 import com.datastax.oss.driver.api.core.ConsistencyLevel;
 import com.datastax.oss.driver.api.core.CqlSession;
+import com.datastax.oss.driver.api.core.DriverException;
 import com.datastax.oss.driver.api.core.config.DefaultDriverOption;
 import com.datastax.oss.driver.api.core.config.DriverConfigLoader;
 import com.datastax.oss.driver.api.core.cql.Row;
@@ -43,6 +44,7 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Integration tests that start several {@link Cassandra} nodes forming a single cluster.
@@ -67,7 +69,7 @@ class CassandraClusterIntegrationTests {
 	}
 
 	@Test
-	void twoNodesFormClusterAndReplicateData() throws Exception {
+	void twoNodesFormClusterReplicateDataAndSurviveNodeLoss() throws Exception {
 		// the seed must be known before the first node starts, so its storage port is
 		// fixed; all other ports are random
 		int seedStoragePort = getFreePort();
@@ -98,6 +100,15 @@ class CassandraClusterIntegrationTests {
 				.one();
 			assertThat(row).isNotNull();
 			assertThat(row.getString("name")).isEqualTo("Dmytro");
+
+			// the cluster survives the loss of a node: the remaining replica still serves
+			// reads with CL ONE, but CL ALL can no longer be satisfied
+			node2.stop();
+			SimpleStatement select = SimpleStatement.newInstance("SELECT name FROM cluster_test.users WHERE id = 1");
+			assertThat(session1.execute(select.setConsistencyLevel(ConsistencyLevel.ONE)).one().getString("name"))
+				.isEqualTo("Dmytro");
+			assertThatThrownBy(() -> session1.execute(select.setConsistencyLevel(ConsistencyLevel.ALL)))
+				.isInstanceOf(DriverException.class);
 		}
 	}
 
