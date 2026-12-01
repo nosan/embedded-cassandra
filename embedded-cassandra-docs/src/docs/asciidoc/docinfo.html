@@ -1,0 +1,76 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --accent: #1287b1;
+    --accent-dark: #0b5f7e;
+    --text: #1f2933;
+    --muted: #5f6b7a;
+    --border: #e3e8ee;
+    --code-bg: #f6f8fa;
+    --sidebar-bg: #f8fafc;
+  }
+
+  body, #content, #toc, #header, #footer, .paragraph, p, li, td, th {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text);
+  }
+
+  body { font-size: 16px; line-height: 1.65; }
+
+  h1, h2, h3, h4, h5, h6, #toctitle, .sect1 > h2, #header > h1:first-child {
+    font-family: "Inter", system-ui, sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  #header > h1:first-child { color: var(--accent-dark); }
+
+  .sect1 + .sect1 { border-top: 1px solid var(--border); }
+
+  a, a:visited { color: var(--accent); text-decoration: none; }
+  a:hover, a:focus { color: var(--accent-dark); text-decoration: underline; }
+
+  code, pre, kbd, .literalblock pre, .listingblock pre, :not(pre) > code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  :not(pre) > code {
+    background: var(--code-bg);
+    color: var(--accent-dark);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+
+  .listingblock pre, .literalblock pre, .listingblock pre.rouge {
+    background: var(--code-bg) !important;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85em;
+    line-height: 1.5;
+  }
+
+  .listingblock > .title, .exampleblock > .title, .tableblock > .title {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  #toc.toc2 { background: var(--sidebar-bg); border-right: 1px solid var(--border); }
+  #toc ul { font-family: "Inter", system-ui, sans-serif; }
+  #toc a { color: var(--text); }
+  #toc a:hover { color: var(--accent); text-decoration: none; }
+  #toctitle { color: var(--muted); text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.08em; }
+
+  .admonitionblock > table { border-left: 4px solid var(--accent); background: var(--sidebar-bg); border-radius: 0 6px 6px 0; }
+  .admonitionblock > table td.content { border-left: none; }
+
+  table.tableblock { border-radius: 6px; overflow: hidden; }
+  th.tableblock { background: var(--sidebar-bg); }
+
+  #footer { background: var(--text); }
+  #footer-text { color: #c8d1db; }
+</style>
