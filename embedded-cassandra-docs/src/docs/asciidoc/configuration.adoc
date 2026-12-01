@@ -95,7 +95,8 @@ Your config properties are still merged on top of it, and the file itself is nev
 == System Properties
 
 These are passed to Cassandra's JVM as `-Dname=value`.
-Cassandra reads many startup flags this way, for example to change ports or JMX.
+Cassandra reads many startup flags this way, for example to change ports or JMX, or to start faster (see
+<<howto-faster-startup>>).
 Don't add the `-D` yourself.
 
 [source,java,indent=0]

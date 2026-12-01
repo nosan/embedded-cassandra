@@ -38,8 +38,8 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * Cassandra is kept in an {@link ExtensionContext.Store} that matches its
  * {@link EmbeddedCassandra#scope() scope}, and is stopped when JUnit closes that store.
  * <p>
- * A {@code @Nested} test class uses the annotation of its enclosing class, unless it is
- * annotated itself.
+ * A {@code @Nested} test class uses the Cassandra of its enclosing class, unless it is
+ * annotated itself: then it gets its own Cassandra.
  *
  * @author Dmytro Nosan
  * @see EmbeddedCassandra

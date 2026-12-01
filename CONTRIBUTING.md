@@ -73,5 +73,6 @@ in the IDE.
     - the reference documentation lives in
       [`embedded-cassandra-docs/src/docs/asciidoc`](embedded-cassandra-docs/src/docs/asciidoc);
     - code snippets are included from
-      [`embedded-cassandra/src/test/java/examples`](embedded-cassandra/src/test/java/examples), so they are always
+      [`embedded-cassandra/src/test/java/examples`](embedded-cassandra/src/test/java/examples) and from the tests of
+      [`embedded-cassandra-junit-jupiter`](embedded-cassandra-junit-jupiter/src/test/java), so they are always
       compiled, and the documentation build fails if an included file or tag is missing.

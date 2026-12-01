@@ -58,7 +58,8 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * configurators start separate instances. Instances can run at the same time if they use
  * different ports.
  * <p>
- * The annotation is inherited by subclasses and {@code @Nested} test classes, and can be
+ * The annotation is inherited by subclasses, and a {@code @Nested} test class without its
+ * own annotation uses the Cassandra of its enclosing class. The annotation can also be
  * used as a meta-annotation, to define a composed annotation for a preconfigured
  * Cassandra.
  *

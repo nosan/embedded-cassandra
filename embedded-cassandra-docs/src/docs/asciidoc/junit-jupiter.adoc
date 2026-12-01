@@ -66,8 +66,8 @@ include::{jupiter-sources}/SessionScopeIntegrationTests.java[tag=session-scope]
 All test classes with this annotation share the same Cassandra, and it stops when all tests have finished.
 Give each test class its own keyspace, so they don't see each other's data.
 
-CAUTION: `LAUNCHER_SESSION` relies on the launcher session store of JUnit Jupiter, which is an experimental JUnit feature
-and may change in a future JUnit release.
+CAUTION: `LAUNCHER_SESSION` relies on the launcher session store of JUnit Jupiter, which is an experimental JUnit
+feature and may change in a future JUnit release.
 
 [[junit-jupiter-configuration]]
 == Configuration
@@ -129,7 +129,8 @@ include::{jupiter-sources}/ClassScopeIntegrationTests.java[tag=composed-annotati
 == Base Classes
 
 The annotation is inherited, so you can declare it once on a base class.
-With the default `TEST_CLASS` scope, each subclass still gets its own Cassandra; use `LAUNCHER_SESSION` to share one between them:
+With the default `TEST_CLASS` scope, each subclass still gets its own Cassandra; use `LAUNCHER_SESSION` to share one
+between them:
 
 [source,java,indent=0]
 ----

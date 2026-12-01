@@ -114,8 +114,8 @@ statements in one request.
 == Share One Cassandra Between Tests
 
 Starting Cassandra takes a while (see <<howto-faster-startup>>), so you don't want to do it for every test class.
-With JUnit Jupiter, use `@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)`: all test classes with the same
-configurator then share one Cassandra across the whole test run.
+With JUnit Jupiter, use `@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)`: all test classes with
+the same configurator then share one Cassandra across the whole test run.
 See <<junit-jupiter-scopes>>.
 
 [[howto-faster-startup]]
@@ -135,7 +135,7 @@ Cassandra then starts in a few seconds instead of about half a minute.
 CAUTION: Keep the default for a node that bootstraps into an existing cluster: with a short delay, it may join before
 it has learned about the other nodes.
 
-
+[[howto-local-distribution]]
 == Use a Cassandra You Already Have
 
 If the machine has no internet access, or Cassandra is already installed, for example in a Docker image, you can

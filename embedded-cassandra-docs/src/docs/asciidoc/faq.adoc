@@ -8,7 +8,7 @@
 
 Not directly.
 Cassandra 4.0 and newer no longer ship Windows start scripts, so use WSL.
-Linux and macOS work, and both are tested on every build.
+Linux and macOS work, and both are tested.
 
 [[faq-versions]]
 == Which Cassandra versions can I use?
