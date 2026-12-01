@@ -65,19 +65,25 @@ class CassandraIntegrationTests {
 	private final CassandraBuilder builder = new CassandraBuilder().configure(new TestCassandraBuilderConfigurator());
 
 	@Test
-	void isRunningAndGetSettings() {
+	void startAndStop() {
 		Cassandra cassandra = this.builder.build();
 		assertThat(cassandra.isRunning()).isFalse();
 		assertThatThrownBy(cassandra::getSettings)
 			.hasMessage("The getSettings() method was called but start() had not been called");
-		cassandra.start();
-		cassandra.start();
-		Settings settings = cassandra.getSettings();
-		assertThat(cassandra.isRunning()).isTrue();
-		cassandra.stop();
-		cassandra.stop();
-		assertThat(cassandra.isRunning()).isFalse();
-		assertThat(cassandra.getSettings()).isSameAs(settings);
+		try {
+			cassandra.start();
+			cassandra.start();
+			assertThat(cassandra.isRunning()).isTrue();
+			Settings settings = cassandra.getSettings();
+			runScripts(SessionFactory.of(settings.getAddress(), settings.getPort()));
+			cassandra.stop();
+			cassandra.stop();
+			assertThat(cassandra.isRunning()).isFalse();
+			assertThat(cassandra.getSettings()).isSameAs(settings);
+		}
+		finally {
+			cassandra.stop();
+		}
 	}
 
 	@Test
@@ -111,14 +117,6 @@ class CassandraIntegrationTests {
 			runScripts(SessionFactory.of(firstSettings.getAddress(), firstSettings.getPort()));
 			runScripts(SessionFactory.of(secondSettings.getAddress(), secondSettings.getPort()));
 		}));
-	}
-
-	@Test
-	void startWithDefaults() {
-		run((cassandra) -> {
-			assertRunning(cassandra);
-			runScripts(SessionFactory.of(cassandra.getSettings().getAddress(), cassandra.getSettings().getPort()));
-		});
 	}
 
 	@Test
