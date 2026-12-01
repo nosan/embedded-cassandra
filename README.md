@@ -6,10 +6,41 @@ Embedded Cassandra
 Embedded Cassandra starts and stops a real [Apache Cassandra](https://cassandra.apache.org) from Java code, typically
 for integration tests.
 
-| Module | Description |
-|---|---|
-| `com.github.nosan:embedded-cassandra` | The library: configure, start and stop Cassandra with `CassandraBuilder`. |
-| `com.github.nosan:embedded-cassandra-junit-jupiter` | `@EmbeddedCassandra` for JUnit Jupiter tests. |
+## Quick Start
+
+```java
+import java.net.InetSocketAddress;
+
+import com.datastax.oss.driver.api.core.CqlSession;
+
+import com.github.nosan.embedded.cassandra.Cassandra;
+import com.github.nosan.embedded.cassandra.CassandraBuilder;
+import com.github.nosan.embedded.cassandra.Settings;
+import com.github.nosan.embedded.cassandra.cql.CqlScript;
+
+public class CassandraExample {
+
+	public static void main(String[] args) {
+		Cassandra cassandra = new CassandraBuilder().build();
+		cassandra.start();
+		try {
+			Settings settings = cassandra.getSettings();
+			try (CqlSession session = CqlSession.builder()
+					.addContactPoint(new InetSocketAddress(settings.getAddress(), settings.getPort()))
+					.withLocalDatacenter("datacenter1")
+					.build()) {
+				CqlScript.ofClassPath("schema.cql").forEachStatement(session::execute);
+			}
+		}
+		finally {
+			cassandra.stop();
+		}
+	}
+
+}
+```
+
+> The first start downloads Apache Cassandra and may take a while. Subsequent starts reuse the download.
 
 ## Documentation
 
