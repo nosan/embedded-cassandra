@@ -133,4 +133,7 @@ jobs:
           gh release create "$VERSION" --title "$VERSION" --generate-notes --verify-tag \
             "embedded-cassandra/target/embedded-cassandra-$VERSION.jar" \
             "embedded-cassandra/target/embedded-cassandra-$VERSION-sources.jar" \
-            "embedded-cassandra/target/embedded-cassandra-$VERSION-javadoc.jar"
+            "embedded-cassandra/target/embedded-cassandra-$VERSION-javadoc.jar" \
+            "embedded-cassandra-junit-jupiter/target/embedded-cassandra-junit-jupiter-$VERSION.jar" \
+            "embedded-cassandra-junit-jupiter/target/embedded-cassandra-junit-jupiter-$VERSION-sources.jar" \
+            "embedded-cassandra-junit-jupiter/target/embedded-cassandra-junit-jupiter-$VERSION-javadoc.jar"
