@@ -46,10 +46,10 @@ times faster. Data is lost only if the machine crashes, which doesn't matter for
 Then several Cassandras never clash, e.g., the ones of builds that run at the same time on one CI machine (see
 <<howto-random-ports>>).
 
-A configurator listed after them wins, so to change a default, set it again there:
+A configurator listed after them wins, so to change one of their settings, set it again there, e.g.:
 
-* a fixed client port: `addConfigProperty("native_transport_port", 9042)`;
-* another heap: `jvmOptions("-Xms1g", "-Xmx1g")`, which replaces the heap options of the defaults.
+* another heap: `jvmOptions("-Xms1g", "-Xmx1g")`, which replaces the heap options of `TestCassandraConfigurator`;
+* a fixed client port despite `RandomPortsCassandraConfigurator`: `addConfigProperty("native_transport_port", 9042)`.
 
 CAUTION: Don't use `TestCassandraConfigurator` for a node whose data must survive a crash of the machine, or for a
 node that joins a cluster: with the short ring delay, the node may join before it has learned about the other nodes.
