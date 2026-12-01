@@ -102,7 +102,10 @@ final class Parser {
 						context = Context.DOUBLE_DOLLAR;
 					}
 					else if (c == ';') {
-						statements.add(statement.toString().trim());
+						// an empty statement, e.g. ";;", is not valid CQL
+						if (StringUtils.hasText(statement)) {
+							statements.add(statement.toString().trim());
+						}
 						statement.delete(0, statement.length());
 					}
 					else {

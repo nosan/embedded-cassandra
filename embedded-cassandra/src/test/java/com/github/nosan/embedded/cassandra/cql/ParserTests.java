@@ -175,6 +175,12 @@ class ParserTests {
 	}
 
 	@Test
+	void emptyStatementsAreSkipped() {
+		assertThat(parse("SELECT a FROM t;; ; -- comment\n;SELECT b FROM t;")).containsExactly("SELECT a FROM t",
+				"SELECT b FROM t");
+	}
+
+	@Test
 	void statementIsTrimmedBeforeDelimiter() {
 		assertThat(parse("SELECT a FROM t -- comment\n ;")).containsExactly("SELECT a FROM t");
 	}
