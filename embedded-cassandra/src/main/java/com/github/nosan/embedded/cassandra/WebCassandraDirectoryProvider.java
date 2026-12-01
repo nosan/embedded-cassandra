@@ -151,17 +151,17 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 		Objects.requireNonNull(version, "Version must not be null");
 		Path downloadDirectory = this.downloadDirectory.resolve(".embedded-cassandra").resolve(version.toString());
 
-		Path successFile = downloadDirectory.resolve(".success").normalize().toAbsolutePath();
+		Path successFile = downloadDirectory.resolve(".success").toAbsolutePath().normalize();
 		Path cassandraDirectory = downloadDirectory.resolve(String.format("apache-cassandra-%s", version))
-			.normalize()
-			.toAbsolutePath();
+			.toAbsolutePath()
+			.normalize();
 
 		if (Files.exists(successFile) && Files.exists(cassandraDirectory)) {
 			return cassandraDirectory;
 		}
 		log.info("Apache Cassandra {} is not found in '{}'. Initializing...", version, cassandraDirectory);
 		Files.createDirectories(downloadDirectory);
-		Path lockFile = downloadDirectory.resolve(".lock").normalize().toAbsolutePath();
+		Path lockFile = downloadDirectory.resolve(".lock").toAbsolutePath().normalize();
 
 		try (FileLock fileLock = FileLock.of(lockFile)) {
 			log.info("Acquiring lock on '{}'...", lockFile);
@@ -284,11 +284,12 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	 * @throws IOException an I/O error occurs
 	 */
 	protected void extract(Path archiveFile, Path destination) throws IOException {
+		Path directory = destination.toAbsolutePath().normalize();
 		try (ArchiveInputStream<? extends ArchiveEntry> archiveInputStream = createArchiveInputStream(archiveFile)) {
 			ArchiveEntry entry;
 			while ((entry = archiveInputStream.getNextEntry()) != null) {
-				Path entryPath = destination.resolve(entry.getName()).normalize().toAbsolutePath();
-				if (!entryPath.startsWith(destination)) {
+				Path entryPath = directory.resolve(entry.getName()).normalize();
+				if (!entryPath.startsWith(directory)) {
 					throw new IOException("Bad zip entry [" + entry.getName() + "]");
 				}
 				if (entry.isDirectory()) {
@@ -318,15 +319,15 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	private void downloadAndExtract(Version version, Path downloadDirectory, Path cassandraDirectory,
 			CassandraPackage cassandraPackage) throws IOException, NoSuchAlgorithmException {
 		Path downloadFile = Files.createTempFile(downloadDirectory, "", "-" + cassandraPackage.getName())
-			.normalize()
-			.toAbsolutePath();
+			.toAbsolutePath()
+			.normalize();
 		try (OutputStream outputStream = Files.newOutputStream(downloadFile, StandardOpenOption.WRITE)) {
 			download(this.httpClient, version, cassandraPackage.getUri(), outputStream);
 			verifyChecksums(this.httpClient, downloadFile, cassandraPackage);
 			Path extractDirectory = Files
 				.createTempDirectory(downloadDirectory, String.format("apache-cassandra-%s-", version))
-				.normalize()
-				.toAbsolutePath();
+				.toAbsolutePath()
+				.normalize();
 			try {
 				log.info("Extracting '{}'...", cassandraPackage.getName());
 				extract(downloadFile, extractDirectory);

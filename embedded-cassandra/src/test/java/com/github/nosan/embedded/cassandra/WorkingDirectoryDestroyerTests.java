@@ -70,6 +70,15 @@ class WorkingDirectoryDestroyerTests {
 	}
 
 	@Test
+	void deleteOnlyInDirectoryWithDotDot(@TempDir Path directory) throws IOException {
+		Files.createDirectories(directory.resolve("cassandra/logs"));
+		WorkingDirectoryDestroyer.deleteOnly("logs")
+			.destroy(directory.resolve("other/../cassandra"), CassandraBuilder.DEFAULT_VERSION);
+		assertThat(directory.resolve("cassandra")).exists();
+		assertThat(directory.resolve("cassandra/logs")).doesNotExist();
+	}
+
+	@Test
 	void shouldNotDeleteOutOfDirectory(@TempDir Path directory) {
 		assertThatThrownBy(
 				() -> WorkingDirectoryDestroyer.deleteOnly("/ttt").destroy(directory, CassandraBuilder.DEFAULT_VERSION))

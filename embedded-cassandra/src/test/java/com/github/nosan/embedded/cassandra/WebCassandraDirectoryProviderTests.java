@@ -409,6 +409,27 @@ class WebCassandraDirectoryProviderTests {
 	}
 
 	@Test
+	void downloadAndExtractToRelativeDirectory(@TempDir Path root) throws IOException {
+		// a relative path from the current directory to the temp directory starts with
+		// ".."
+		Path relativeRoot = Paths.get("").toAbsolutePath().relativize(root);
+		this.directoryProvider = spy(new WebCassandraDirectoryProvider(httpClient, relativeRoot));
+		Version version = Version.parse("4.0.1");
+		List<CassandraPackage> packages = new ArrayList<>();
+		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				Collections.emptyMap()));
+		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
+
+		Path directory = this.directoryProvider.getDirectory(version);
+
+		assertDirectory(directory);
+		assertThat(directory).isEqualTo(root.resolve(".embedded-cassandra")
+			.resolve(version.toString())
+			.resolve(String.format("apache-cassandra-%s", version)));
+	}
+
+	@Test
 	void directoryPresentJustReturn(@TempDir Path root) throws IOException {
 		this.directoryProvider = spy(new WebCassandraDirectoryProvider(httpClient, root));
 		Version version = Version.parse("4.0.1");

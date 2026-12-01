@@ -64,9 +64,10 @@ public interface WorkingDirectoryDestroyer {
 		return (workingDirectory, version) -> {
 			Objects.requireNonNull(workingDirectory, "Working directory must not be null");
 			Objects.requireNonNull(version, "Version must not be null");
+			Path directory = workingDirectory.toAbsolutePath().normalize();
 			for (String path : paths) {
-				Path normalizedPath = workingDirectory.resolve(path).normalize();
-				if (!normalizedPath.startsWith(workingDirectory)) {
+				Path normalizedPath = directory.resolve(path).normalize();
+				if (!normalizedPath.startsWith(directory)) {
 					throw new IllegalArgumentException(
 							"Path: '" + path + "' is outside the directory: '" + workingDirectory + "'");
 				}

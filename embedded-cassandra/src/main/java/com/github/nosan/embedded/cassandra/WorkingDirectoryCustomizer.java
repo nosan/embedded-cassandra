@@ -58,10 +58,11 @@ public interface WorkingDirectoryCustomizer {
 		return (workingDirectory, version) -> {
 			Objects.requireNonNull(workingDirectory, "Working directory must not be null");
 			Objects.requireNonNull(version, "Version must not be null");
-			Path normalizedPath = workingDirectory.resolve(path).normalize().toAbsolutePath();
-			if (!normalizedPath.startsWith(workingDirectory)) {
+			Path directory = workingDirectory.toAbsolutePath().normalize();
+			Path normalizedPath = directory.resolve(path).normalize();
+			if (!normalizedPath.startsWith(directory)) {
 				throw new IllegalArgumentException(
-						"Path: '" + normalizedPath + "' is out of the directory: '" + workingDirectory + "'");
+						"Path: '" + normalizedPath + "' is out of the directory: '" + directory + "'");
 			}
 			if (Files.isDirectory(normalizedPath)) {
 				throw new IllegalArgumentException("Path: '" + normalizedPath + "' is a directory");

@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -56,6 +57,17 @@ class WorkingDirectoryCustomizerTests {
 			assertThat(directory.resolve("bin/tools/schema.cql")).hasBinaryContent(expected);
 		}
 
+	}
+
+	@Test
+	void copyToRelativeDirectory(@TempDir Path directory) throws IOException {
+		// a relative path from the current directory to the temp directory starts with
+		// ".."
+		Path relativeDirectory = Paths.get("").toAbsolutePath().relativize(directory);
+		ClassPathResource resource = new ClassPathResource("schema.cql");
+		WorkingDirectoryCustomizer.addResource(resource, "conf/schema.cql")
+			.customize(relativeDirectory, CassandraBuilder.DEFAULT_VERSION);
+		assertThat(directory.resolve("conf/schema.cql")).exists();
 	}
 
 	@Test
