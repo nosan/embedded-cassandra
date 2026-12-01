@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
 
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.github.nosan</groupId>
-    <artifactId>embedded-cassandra</artifactId>
+    <artifactId>embedded-cassandra-parent</artifactId>
     <version>5.0.5-SNAPSHOT</version>
-    <packaging>jar</packaging>
+    <packaging>pom</packaging>
 
-    <description>Embedded Cassandra</description>
-    <name>Embedded Cassandra</name>
+    <description>Embedded Cassandra Parent</description>
+    <name>Embedded Cassandra Parent</name>
+
+    <modules>
+        <module>embedded-cassandra</module>
+        <module>embedded-cassandra-docs</module>
+    </modules>
 
     <licenses>
         <license>
@@ -32,7 +38,7 @@
 
     <url>https://github.com/nosan/embedded-cassandra</url>
 
-    <scm>
+    <scm child.scm.url.inherit.append.path="false">
         <url>https://github.com/nosan/embedded-cassandra</url>
     </scm>
 
@@ -120,53 +126,7 @@
         </dependencies>
     </dependencyManagement>
 
-    <dependencies>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-compress</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.yaml</groupId>
-            <artifactId>snakeyaml</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.cassandra</groupId>
-            <artifactId>java-driver-core</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-core</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
     <build>
-        <resources>
-            <resource>
-                <directory>src/main/resources</directory>
-            </resource>
-            <resource>
-                <directory>${project.basedir}</directory>
-                <targetPath>META-INF</targetPath>
-                <includes>
-                    <include>LICENSE</include>
-                </includes>
-            </resource>
-        </resources>
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -248,9 +208,9 @@
                         <id>checkstyle-validation</id>
                         <phase>validate</phase>
                         <configuration>
-                            <configLocation>src/checkstyle/checkstyle.xml</configLocation>
-                            <suppressionsLocation>src/checkstyle/checkstyle-suppressions.xml</suppressionsLocation>
-                            <headerLocation>src/checkstyle/checkstyle-header.txt</headerLocation>
+                            <configLocation>${maven.multiModuleProjectDirectory}/src/checkstyle/checkstyle.xml</configLocation>
+                            <suppressionsLocation>${maven.multiModuleProjectDirectory}/src/checkstyle/checkstyle-suppressions.xml</suppressionsLocation>
+                            <headerLocation>${maven.multiModuleProjectDirectory}/src/checkstyle/checkstyle-header.txt</headerLocation>
                             <consoleOutput>true</consoleOutput>
                             <failsOnError>true</failsOnError>
                             <includeTestSourceDirectory>true</includeTestSourceDirectory>
@@ -365,16 +325,6 @@
                 </configuration>
             </plugin>
             <plugin>
-                <artifactId>maven-jar-plugin</artifactId>
-                <configuration>
-                    <archive>
-                        <manifestEntries>
-                            <Automatic-Module-Name>com.github.nosan.embedded.cassandra</Automatic-Module-Name>
-                        </manifestEntries>
-                    </archive>
-                </configuration>
-            </plugin>
-            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>${maven-failsafe-plugin.version}</version>
@@ -433,59 +383,6 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.asciidoctor</groupId>
-                <artifactId>asciidoctor-maven-plugin</artifactId>
-                <version>${asciidoctor-maven-plugin.version}</version>
-                <configuration>
-                    <attributes>
-                        <revnumber>${project.version}</revnumber>
-                        <revdate>${maven.build.timestamp}</revdate>
-                        <commons-compress-version>${commons-compress.version}</commons-compress-version>
-                        <snakeyaml-version>${snakeyaml.version}</snakeyaml-version>
-                        <logback-classic-version>${logback-classic.version}</logback-classic-version>
-                    </attributes>
-                </configuration>
-                <executions>
-                    <execution>
-                        <id>generate-html-single-documentation</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>process-asciidoc</goal>
-                        </goals>
-                        <configuration>
-                            <backend>html5</backend>
-                            <sourceDocumentName>index.adoc</sourceDocumentName>
-                            <doctype>book</doctype>
-                            <outputDirectory>${project.build.directory}/generated-docs/${project.version}
-                            </outputDirectory>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-resources-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <!-- The GitHub Pages landing page that lists all documentation versions. -->
-                        <id>copy-documentation-site</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.build.directory}/generated-docs</outputDirectory>
-                            <resources>
-                                <resource>
-                                    <directory>src/docs/site</directory>
-                                    <filtering>false</filtering>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
                 <version>${flatten-maven-plugin.version}</version>
@@ -534,8 +431,13 @@
                 <artifactId>central-publishing-maven-plugin</artifactId>
                 <version>${central-publishing-maven-plugin.version}</version>
                 <configuration>
-                    <deploymentName>${project.name}</deploymentName>
+                    <deploymentName>Embedded Cassandra</deploymentName>
                     <autoPublish>true</autoPublish>
+                    <!-- only the libraries are published -->
+                    <excludeArtifacts>
+                        <excludeArtifact>embedded-cassandra-parent</excludeArtifact>
+                        <excludeArtifact>embedded-cassandra-docs</excludeArtifact>
+                    </excludeArtifacts>
                 </configuration>
                 <executions>
                     <execution>

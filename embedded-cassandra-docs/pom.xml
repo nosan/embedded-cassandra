@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.nosan</groupId>
+        <artifactId>embedded-cassandra-parent</artifactId>
+        <version>5.0.5-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>embedded-cassandra-docs</artifactId>
+    <packaging>pom</packaging>
+
+    <description>Embedded Cassandra Documentation</description>
+    <name>Embedded Cassandra Documentation</name>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.asciidoctor</groupId>
+                <artifactId>asciidoctor-maven-plugin</artifactId>
+                <version>${asciidoctor-maven-plugin.version}</version>
+                <configuration>
+                    <attributes>
+                        <revnumber>${project.version}</revnumber>
+                        <revdate>${maven.build.timestamp}</revdate>
+                        <commons-compress-version>${commons-compress.version}</commons-compress-version>
+                        <snakeyaml-version>${snakeyaml.version}</snakeyaml-version>
+                        <logback-classic-version>${logback-classic.version}</logback-classic-version>
+                    </attributes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-html-single-documentation</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>process-asciidoc</goal>
+                        </goals>
+                        <configuration>
+                            <backend>html5</backend>
+                            <sourceDocumentName>index.adoc</sourceDocumentName>
+                            <doctype>book</doctype>
+                            <outputDirectory>${project.build.directory}/generated-docs/${project.version}
+                            </outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <!-- The GitHub Pages landing page that lists all documentation versions. -->
+                        <id>copy-documentation-site</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/generated-docs</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>src/docs/site</directory>
+                                    <filtering>false</filtering>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

@@ -13,9 +13,9 @@ runs:
       with:
         name: ${{ inputs.name }}
         path: |
-          target/embedded-cassandra/*/logs/
-          target/embedded-cassandra/*/conf/
-          target/surefire-reports/
-          target/failsafe-reports/
+          */target/embedded-cassandra/*/logs/
+          */target/embedded-cassandra/*/conf/
+          */target/surefire-reports/
+          */target/failsafe-reports/
         if-no-files-found: ignore
         retention-days: 14

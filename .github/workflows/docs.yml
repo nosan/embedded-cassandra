@@ -32,14 +32,14 @@ jobs:
           VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
           if [[ "$VERSION" != *-SNAPSHOT ]]; then
             echo "::notice::Publishing $VERSION as /latest"
-            rm -rf target/generated-docs/latest
-            cp -R "target/generated-docs/$VERSION" target/generated-docs/latest
+            rm -rf embedded-cassandra-docs/target/generated-docs/latest
+            cp -R "embedded-cassandra-docs/target/generated-docs/$VERSION" embedded-cassandra-docs/target/generated-docs/latest
           fi
       - name: Push Docs
         uses: peaceiris/actions-gh-pages@v4
         with:
           publish_branch: gh-pages
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./target/generated-docs
+          publish_dir: ./embedded-cassandra-docs/target/generated-docs
           keep_files: true
           enable_jekyll: true

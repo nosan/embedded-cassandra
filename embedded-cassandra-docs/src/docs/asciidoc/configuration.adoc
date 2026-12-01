@@ -1,6 +1,6 @@
 :source-highlighter: rouge
-:sources: ../../test/java/examples
-:resources: ../../test/resources
+:sources: ../../../../embedded-cassandra/src/test/java/examples
+:resources: ../../../../embedded-cassandra/src/test/resources
 :apache-cassandra-ref: https://cassandra.apache.org
 
 [[configuration]]

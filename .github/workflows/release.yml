@@ -105,14 +105,14 @@ jobs:
           VERSION: ${{ steps.versions.outputs.release }}
         run: |
           # /latest always points to the most recent release; README.md links there.
-          rm -rf target/generated-docs/latest
-          cp -R "target/generated-docs/$VERSION" target/generated-docs/latest
+          rm -rf embedded-cassandra-docs/target/generated-docs/latest
+          cp -R "embedded-cassandra-docs/target/generated-docs/$VERSION" embedded-cassandra-docs/target/generated-docs/latest
       - name: Publish Documentation
         uses: peaceiris/actions-gh-pages@v4
         with:
           publish_branch: gh-pages
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./target/generated-docs
+          publish_dir: ./embedded-cassandra-docs/target/generated-docs
           keep_files: true
           enable_jekyll: true
       - name: Set Next Development Version
@@ -131,6 +131,6 @@ jobs:
           VERSION: ${{ steps.versions.outputs.release }}
         run: |
           gh release create "$VERSION" --title "$VERSION" --generate-notes --verify-tag \
-            "target/embedded-cassandra-$VERSION.jar" \
-            "target/embedded-cassandra-$VERSION-sources.jar" \
-            "target/embedded-cassandra-$VERSION-javadoc.jar"
+            "embedded-cassandra/target/embedded-cassandra-$VERSION.jar" \
+            "embedded-cassandra/target/embedded-cassandra-$VERSION-sources.jar" \
+            "embedded-cassandra/target/embedded-cassandra-$VERSION-javadoc.jar"

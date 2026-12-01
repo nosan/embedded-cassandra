@@ -26,7 +26,17 @@ You need `JDK 11` or newer. The project is built with the Maven Wrapper:
 ```
 
 This checks the formatting and [Checkstyle](src/checkstyle/checkstyle.xml) rules, compiles the code, runs the unit and
-integration tests, and generates the reference documentation into `target/generated-docs`.
+integration tests, and generates the reference documentation into `embedded-cassandra-docs/target/generated-docs`.
+
+The project consists of these modules:
+
+| Module | Published | Contents |
+|---|---|---|
+| [`embedded-cassandra`](embedded-cassandra) | yes | The library. |
+| [`embedded-cassandra-docs`](embedded-cassandra-docs) | no | The reference documentation. |
+
+The parent `pom.xml` holds the shared configuration: dependency and plugin versions, formatting, Checkstyle, and
+publishing.
 
 The integration tests start a real Apache Cassandra, so the first run downloads it into `~/.embedded-cassandra`.
 
@@ -58,5 +68,8 @@ in the IDE.
     - public types have Javadoc with an `@author` tag, and public API methods are documented;
     - imports are ordered: `java.*`, `javax.*`, others, then `com.github.nosan.*`.
 - Update the documentation when behavior changes:
-    - the reference documentation lives in [`src/docs/asciidoc`](src/docs/asciidoc);
-    - code snippets are included from [`src/test/java/examples`](src/test/java/examples), so they are always compiled.
+    - the reference documentation lives in
+      [`embedded-cassandra-docs/src/docs/asciidoc`](embedded-cassandra-docs/src/docs/asciidoc);
+    - code snippets are included from
+      [`embedded-cassandra/src/test/java/examples`](embedded-cassandra/src/test/java/examples), so they are always
+      compiled.
