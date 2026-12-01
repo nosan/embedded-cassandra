@@ -83,9 +83,11 @@ Here's one that makes Cassandra use random ports:
 include::{jupiter-sources}/RandomPortsConfigurator.java[tag=configurator]
 ----
 
-The configurator is also how Cassandra instances are told apart.
-Test classes with the same configurator share one Cassandra, and a different configurator starts a separate one.
-Separate instances may run at the same time, so they can't all listen on the same ports; random ports solve that.
+Together with the scope, the configurator also tells Cassandra instances apart.
+With the `SESSION` scope, test classes with the same configurator share one Cassandra, and a different configurator
+starts a separate one.
+Several instances may run at the same time, e.g., a session one and a class one, or a class one and a method one, so
+they can't all listen on the same ports; random ports solve that.
 
 Configurators can build on each other:
 
