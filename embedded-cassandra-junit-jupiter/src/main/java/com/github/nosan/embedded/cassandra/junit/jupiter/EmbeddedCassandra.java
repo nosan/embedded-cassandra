@@ -115,6 +115,10 @@ public @interface EmbeddedCassandra {
 		 * classes with the same configurator, and stopped when the test run (the JUnit
 		 * launcher session) ends. This is the fastest scope, because Cassandra starts
 		 * only once.
+		 * <p>
+		 * <strong>Note:</strong> this scope relies on
+		 * {@code ExtensionContext.StoreScope.LAUNCHER_SESSION}, which is an experimental
+		 * feature of JUnit Jupiter and may change in a future JUnit release.
 		 */
 		SESSION
 
