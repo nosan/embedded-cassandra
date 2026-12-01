@@ -1,5 +1,5 @@
 name: Upload Test Results
-description: Uploads the test reports and the logs and configuration of the Cassandra working directories kept by failed integration tests
+description: Uploads the test reports
 inputs:
   name:
     description: Name of the uploaded artifact
@@ -13,8 +13,6 @@ runs:
       with:
         name: ${{ inputs.name }}
         path: |
-          */target/embedded-cassandra/*/logs/
-          */target/embedded-cassandra/*/conf/
           */target/surefire-reports/
           */target/failsafe-reports/
         if-no-files-found: ignore
