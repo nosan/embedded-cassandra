@@ -65,8 +65,14 @@
   #toc a:hover { color: var(--accent); text-decoration: none; }
   #toctitle { color: var(--muted); text-transform: uppercase; font-size: 0.8em; letter-spacing: 0.08em; }
 
-  .admonitionblock > table { border-left: 4px solid var(--accent); background: var(--sidebar-bg); border-radius: 0 6px 6px 0; }
-  .admonitionblock > table td.content { border-left: none; }
+  .admonitionblock > table { border-left: 4px solid var(--admonition); background: var(--admonition-bg); border-radius: 0 6px 6px 0; }
+  .admonitionblock > table td.content { border-left: none; color: var(--text); }
+  .admonitionblock td.icon [class^="fa icon-"] { color: var(--admonition); text-shadow: none; }
+  .admonitionblock.note      { --admonition: #1287b1; --admonition-bg: #eef7fb; }
+  .admonitionblock.tip       { --admonition: #2f9e5b; --admonition-bg: #eefaf2; }
+  .admonitionblock.important { --admonition: #7b4fc9; --admonition-bg: #f4effc; }
+  .admonitionblock.warning   { --admonition: #d9822b; --admonition-bg: #fdf5ec; }
+  .admonitionblock.caution   { --admonition: #d1453b; --admonition-bg: #fdeeed; }
 
   table.tableblock { border-radius: 6px; overflow: hidden; }
   th.tableblock { background: var(--sidebar-bg); }
