@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class HttpRequestTests {
 
 	@Test
-	void construct() {
+	void createWithUri() {
 		URI uri = URI.create("http://localhost");
 		HttpRequest httpRequest = new HttpRequest(uri);
 		assertThat(httpRequest.getUri()).isEqualTo(uri);
@@ -40,7 +40,7 @@ class HttpRequestTests {
 	}
 
 	@Test
-	void construct2() {
+	void createWithUriAndMethod() {
 		URI uri = URI.create("http://localhost");
 		HttpRequest httpRequest = new HttpRequest(uri, "POST");
 		assertThat(httpRequest.getUri()).isEqualTo(uri);
@@ -50,7 +50,7 @@ class HttpRequestTests {
 	}
 
 	@Test
-	void construct3() {
+	void createWithUriMethodAndHeaders() {
 		URI uri = URI.create("http://localhost");
 		HttpHeaders headers = new HttpHeaders();
 		headers.add("Content-Type", "application/json");

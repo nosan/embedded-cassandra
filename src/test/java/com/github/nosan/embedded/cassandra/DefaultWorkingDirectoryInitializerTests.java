@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DefaultWorkingDirectoryInitializerTests {
 
 	@Test
-	void testConstruct() {
+	void createWithCopyStrategy() {
 		CassandraDirectoryProvider directoryProvider = Mockito.mock(CassandraDirectoryProvider.class);
 		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(directoryProvider,
 				DefaultWorkingDirectoryInitializer.CopyStrategy.SKIP_EXISTING);
@@ -44,7 +44,7 @@ class DefaultWorkingDirectoryInitializerTests {
 	}
 
 	@Test
-	void testConstruct1() {
+	void createWithDefaultCopyStrategy() {
 		CassandraDirectoryProvider directoryProvider = Mockito.mock(CassandraDirectoryProvider.class);
 		WorkingDirectoryInitializer initializer = new DefaultWorkingDirectoryInitializer(directoryProvider);
 		assertThat(initializer).hasFieldOrPropertyWithValue("cassandraDirectoryProvider", directoryProvider)

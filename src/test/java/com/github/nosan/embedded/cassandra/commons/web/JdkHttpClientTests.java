@@ -197,7 +197,7 @@ class JdkHttpClientTests {
 	}
 
 	@Test
-	void construct1() {
+	void createWithDefaults() {
 		JdkHttpClient jdkHttpClient = new JdkHttpClient();
 		assertThat(jdkHttpClient).hasFieldOrPropertyWithValue("readTimeout", null);
 		assertThat(jdkHttpClient).hasFieldOrPropertyWithValue("connectTimeout", null);
@@ -205,7 +205,7 @@ class JdkHttpClientTests {
 	}
 
 	@Test
-	void construct2() {
+	void createWithProxy() {
 		JdkHttpClient jdkHttpClient = new JdkHttpClient(Proxy.NO_PROXY);
 		assertThat(jdkHttpClient).hasFieldOrPropertyWithValue("readTimeout", null);
 		assertThat(jdkHttpClient).hasFieldOrPropertyWithValue("connectTimeout", null);
@@ -213,7 +213,7 @@ class JdkHttpClientTests {
 	}
 
 	@Test
-	void construct3() {
+	void createWithTimeouts() {
 		JdkHttpClient jdkHttpClient = new JdkHttpClient(Duration.ofSeconds(30), Duration.ofSeconds(10));
 		assertThat(jdkHttpClient).hasFieldOrPropertyWithValue("readTimeout", Duration.ofSeconds(10));
 		assertThat(jdkHttpClient).hasFieldOrPropertyWithValue("connectTimeout", Duration.ofSeconds(30));
@@ -221,7 +221,7 @@ class JdkHttpClientTests {
 	}
 
 	@Test
-	void construct4() {
+	void createWithTimeoutsAndProxy() {
 		JdkHttpClient jdkHttpClient = new JdkHttpClient(Duration.ofSeconds(30), Duration.ofSeconds(10), Proxy.NO_PROXY);
 		assertThat(jdkHttpClient).hasFieldOrPropertyWithValue("readTimeout", Duration.ofSeconds(10));
 		assertThat(jdkHttpClient).hasFieldOrPropertyWithValue("connectTimeout", Duration.ofSeconds(30));

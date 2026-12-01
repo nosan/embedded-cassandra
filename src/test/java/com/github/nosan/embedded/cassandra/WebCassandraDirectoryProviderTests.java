@@ -417,7 +417,7 @@ class WebCassandraDirectoryProviderTests {
 	}
 
 	@Test
-	void construct1() {
+	void createWithDefaults() {
 		WebCassandraDirectoryProvider wcdp = new WebCassandraDirectoryProvider();
 		assertThat(wcdp).extracting("httpClient").isInstanceOf(JdkHttpClient.class);
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.proxy", null);
@@ -428,7 +428,7 @@ class WebCassandraDirectoryProviderTests {
 	}
 
 	@Test
-	void construct2() {
+	void createWithHttpClient() {
 		JdkHttpClient httpClient = new JdkHttpClient();
 		WebCassandraDirectoryProvider wcdp = new WebCassandraDirectoryProvider(httpClient);
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient", httpClient);
@@ -436,7 +436,7 @@ class WebCassandraDirectoryProviderTests {
 	}
 
 	@Test
-	void construct3(@TempDir Path dir) {
+	void createWithDownloadDirectory(@TempDir Path dir) {
 		WebCassandraDirectoryProvider wcdp = new WebCassandraDirectoryProvider(dir);
 		assertThat(wcdp).extracting("httpClient").isInstanceOf(JdkHttpClient.class);
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.proxy", null);
@@ -447,7 +447,7 @@ class WebCassandraDirectoryProviderTests {
 	}
 
 	@Test
-	void construct4(@TempDir Path dir) {
+	void createWithChecksumNotRequired(@TempDir Path dir) {
 		JdkHttpClient httpClient = new JdkHttpClient();
 		WebCassandraDirectoryProvider wcdp = new WebCassandraDirectoryProvider(httpClient, dir, false);
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient", httpClient);
