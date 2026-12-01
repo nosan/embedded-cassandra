@@ -28,8 +28,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -112,6 +114,31 @@ class FileLockTests {
 			assertThat(success.get()).isTrue();
 		}
 
+	}
+
+	@Test
+	void closeDoesNotWaitForTryLockOfAnotherThread(@TempDir Path folder) throws Exception {
+		FileLock fileLock = FileLock.of(folder.resolve(LOCK_FILE));
+		assertThat(fileLock.tryLock(1, TimeUnit.SECONDS)).isTrue();
+		CountDownLatch started = new CountDownLatch(1);
+		Thread waiter = new Thread(() -> {
+			started.countDown();
+			try {
+				fileLock.tryLock(30, TimeUnit.SECONDS);
+			}
+			catch (IOException ex) {
+				// the lock is closed while waiting
+			}
+		});
+		waiter.start();
+		started.await();
+		// let the waiter start waiting for the lock
+		Thread.sleep(200);
+		long start = System.nanoTime();
+		fileLock.close();
+		assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(5));
+		waiter.join(TimeUnit.SECONDS.toMillis(5));
+		assertThat(waiter.isAlive()).isFalse();
 	}
 
 	@RepeatedTest(10)

@@ -108,8 +108,7 @@ public final class FileLock implements AutoCloseable {
 	 * @throws IOException if an I/O error occurs while trying to acquire the lock
 	 * @throws NullPointerException if {@code timeUnit} is {@code null}
 	 */
-	public synchronized boolean tryLock(long timeout, TimeUnit timeUnit)
-			throws FileLockInterruptionException, IOException {
+	public boolean tryLock(long timeout, TimeUnit timeUnit) throws FileLockInterruptionException, IOException {
 		Objects.requireNonNull(timeUnit, "TimeUnit must not be null");
 		if (timeout < 0) {
 			throw new IllegalArgumentException("Timeout must not be negative");
