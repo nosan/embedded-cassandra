@@ -16,41 +16,25 @@
 
 package examples;
 
-import com.github.nosan.embedded.cassandra.Cassandra;
 import com.github.nosan.embedded.cassandra.CassandraBuilder;
-import com.github.nosan.embedded.cassandra.Settings;
+import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
+import com.github.nosan.embedded.cassandra.SimpleSeedProviderConfigurator;
 
 /**
- * Global Cassandra Example.
+ * Configures Cassandra to use random ports, so that it can run next to other instances.
  *
  * @author Dmytro Nosan
  */
-// tag::shared-cassandra[]
-public final class SharedCassandra {
+// tag::configurator[]
+public final class RandomPortsConfigurator implements CassandraBuilderConfigurator {
 
-	private static final Cassandra CASSANDRA = new CassandraBuilder()
-		// ... additional configuration
-		.registerShutdownHook(true) // <1>
-		.build();
-
-	private SharedCassandra() {
-	}
-
-	public static synchronized void start() {
-		CASSANDRA.start();
-	}
-
-	public static synchronized void stop() {
-		CASSANDRA.stop();
-	}
-
-	public static synchronized boolean isRunning() {
-		return CASSANDRA.isRunning();
-	}
-
-	public static synchronized Settings getSettings() {
-		return CASSANDRA.getSettings();
+	@Override
+	public void configure(CassandraBuilder builder) {
+		builder.addSystemProperty("cassandra.native_transport_port", 0)
+			.addSystemProperty("cassandra.storage_port", 0)
+			.addSystemProperty("cassandra.jmx.local.port", 0)
+			.configure(new SimpleSeedProviderConfigurator("localhost:0"));
 	}
 
 }
-// end::shared-cassandra[]
+// end::configurator[]
