@@ -113,7 +113,7 @@ class CassandraClusterIntegrationTests {
 	}
 
 	private Cassandra startNode(String name, int storagePort, int seedStoragePort) {
-		Cassandra node = new CassandraBuilder().configure(new TestCassandraBuilderConfigurator())
+		Cassandra node = new CassandraBuilder().configure(new TestCassandraConfigurator())
 			.name(name)
 			.addConfigProperty("cluster_name", CLUSTER_NAME)
 			.addConfigProperty("storage_port", storagePort)

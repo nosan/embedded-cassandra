@@ -45,7 +45,7 @@ class CassandraVersionsIntegrationTests {
 		assumeFalse(
 				version.startsWith("4.0.") && OS.MAC.isCurrentOs() && "aarch64".equals(System.getProperty("os.arch")),
 				"Cassandra 4.0 does not start on Apple Silicon");
-		Cassandra cassandra = new CassandraBuilder().configure(new TestCassandraBuilderConfigurator())
+		Cassandra cassandra = new CassandraBuilder().configure(new TestCassandraConfigurator())
 			.version(version)
 			.build();
 		try {

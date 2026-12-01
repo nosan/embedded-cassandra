@@ -62,7 +62,7 @@ class CassandraIntegrationTests {
 
 	private static final String PASSWORD = "123456";
 
-	private final CassandraBuilder builder = new CassandraBuilder().configure(new TestCassandraBuilderConfigurator());
+	private final CassandraBuilder builder = new CassandraBuilder().configure(new TestCassandraConfigurator());
 
 	@Test
 	void startAndStop() {
