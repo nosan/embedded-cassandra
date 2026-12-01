@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.io.UncheckedIOException;
+import java.nio.channels.FileLockInterruptionException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,6 +64,18 @@ class FileLockTests {
 	void zeroTimeout(@TempDir Path folder) throws Exception {
 		try (FileLock fileLock = FileLock.of(folder.resolve(LOCK_FILE))) {
 			assertThat(fileLock.tryLock(0, TimeUnit.MINUTES)).isTrue();
+		}
+	}
+
+	@Test
+	void interruptedTryLockKeepsInterruptStatus(@TempDir Path folder) throws IOException {
+		Path lockFile = folder.resolve(LOCK_FILE);
+		try (FileLock owner = FileLock.of(lockFile); FileLock waiter = FileLock.of(lockFile)) {
+			assertThat(owner.tryLock(1, TimeUnit.SECONDS)).isTrue();
+			Thread.currentThread().interrupt();
+			assertThatThrownBy(() -> waiter.tryLock(1, TimeUnit.MINUTES))
+				.isInstanceOf(FileLockInterruptionException.class);
+			assertThat(Thread.interrupted()).isTrue();
 		}
 	}
 

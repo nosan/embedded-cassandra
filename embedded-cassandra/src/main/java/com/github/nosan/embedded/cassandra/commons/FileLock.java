@@ -131,6 +131,7 @@ public final class FileLock implements AutoCloseable {
 					Thread.sleep(Math.min(TimeUnit.NANOSECONDS.toMillis(rem) + 1, 100));
 				}
 				catch (InterruptedException ex) {
+					Thread.currentThread().interrupt();
 					throw new FileLockInterruptionException();
 				}
 			}
