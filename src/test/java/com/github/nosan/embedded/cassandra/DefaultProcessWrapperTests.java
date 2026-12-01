@@ -19,7 +19,6 @@ package com.github.nosan.embedded.cassandra;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -32,6 +31,8 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Tests for {@link DefaultProcessWrapper}.
@@ -178,51 +179,16 @@ class DefaultProcessWrapperTests {
 	@Timeout(10)
 	void attachDoesNotLoseFirstLines() throws InterruptedException {
 		for (int i = 0; i < 100; i++) {
-			DefaultProcessWrapper process = new DefaultProcessWrapper("fake", new FakeProcess("first\nsecond\n"));
+			Process mock = mock(Process.class);
+			when(mock.getInputStream())
+				.thenReturn(new ByteArrayInputStream("first\nsecond\n".getBytes(StandardCharsets.UTF_8)));
+			when(mock.getErrorStream()).thenReturn(InputStream.nullInputStream());
+			DefaultProcessWrapper process = new DefaultProcessWrapper("mock", mock);
 			List<String> lines = new CopyOnWriteArrayList<>();
 			process.getStdOut().attach(lines::add);
 			((Thread) process.getStdOut()).join();
 			assertThat(lines).containsExactly("first", "second");
 		}
-	}
-
-	private static final class FakeProcess extends Process {
-
-		private final InputStream stdout;
-
-		FakeProcess(String stdout) {
-			this.stdout = new ByteArrayInputStream(stdout.getBytes(StandardCharsets.UTF_8));
-		}
-
-		@Override
-		public OutputStream getOutputStream() {
-			return OutputStream.nullOutputStream();
-		}
-
-		@Override
-		public InputStream getInputStream() {
-			return this.stdout;
-		}
-
-		@Override
-		public InputStream getErrorStream() {
-			return InputStream.nullInputStream();
-		}
-
-		@Override
-		public int waitFor() {
-			return 0;
-		}
-
-		@Override
-		public int exitValue() {
-			return 0;
-		}
-
-		@Override
-		public void destroy() {
-		}
-
 	}
 
 }

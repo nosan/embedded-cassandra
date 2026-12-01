@@ -22,10 +22,8 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
@@ -34,6 +32,13 @@ import org.slf4j.LoggerFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Tests for {@link DefaultCassandra}.
@@ -71,26 +76,26 @@ class DefaultCassandraTests {
 	}
 
 	@Test
-	void exitOfPreviousProcessDoesNotStopRestartedCassandra(@TempDir Path workingDirectory) {
-		FakeDatabase first = new FakeDatabase(workingDirectory);
-		FakeDatabase second = new FakeDatabase(workingDirectory);
+	void exitOfPreviousProcessDoesNotStopRestartedCassandra(@TempDir Path workingDirectory) throws IOException {
+		CassandraDatabase first = mockDatabase(workingDirectory);
+		CassandraDatabase second = mockDatabase(workingDirectory);
 		Cassandra cassandra = createCassandra(workingDirectory, first, second);
 		cassandra.start();
 		cassandra.stop();
 		cassandra.start();
 		// the exit notification of the first process arrives late, after the restart
-		first.exit.complete(first);
-		assertThat(second.stopped).isFalse();
+		exit(first);
+		verify(second, never()).stop();
 		assertThat(cassandra.isRunning()).isTrue();
 		cassandra.stop();
-		assertThat(second.stopped).isTrue();
+		verify(second).stop();
 	}
 
 	@Test
-	void startupDetectedFromLinesReadBeforeLaterConsumersAttach(@TempDir Path workingDirectory) {
-		// FakeOutput delivers the startup lines only to the first consumer, as a running
-		// reader thread would
-		FakeDatabase database = new FakeDatabase(workingDirectory);
+	void startupDetectedFromLinesReadBeforeLaterConsumersAttach(@TempDir Path workingDirectory) throws IOException {
+		// the startup lines are delivered only to the first attached consumer, as a
+		// running reader thread would
+		CassandraDatabase database = mockDatabase(workingDirectory);
 		Cassandra cassandra = createCassandra(workingDirectory, database);
 		cassandra.start();
 		assertThat(cassandra.isRunning()).isTrue();
@@ -99,13 +104,13 @@ class DefaultCassandraTests {
 	}
 
 	@Test
-	void exitOfCurrentProcessStopsCassandra(@TempDir Path workingDirectory) {
-		FakeDatabase database = new FakeDatabase(workingDirectory);
+	void exitOfCurrentProcessStopsCassandra(@TempDir Path workingDirectory) throws IOException {
+		CassandraDatabase database = mockDatabase(workingDirectory);
 		Cassandra cassandra = createCassandra(workingDirectory, database);
 		cassandra.start();
 		assertThat(cassandra.isRunning()).isTrue();
-		database.alive = false;
-		database.exit.complete(database);
+		when(database.isAlive()).thenReturn(false);
+		exit(database);
 		assertThat(cassandra.isRunning()).isFalse();
 	}
 
@@ -116,126 +121,56 @@ class DefaultCassandraTests {
 				directory -> iterator.next(), LoggerFactory.getLogger(DefaultCassandraTests.class));
 	}
 
-	private static final class FakeDatabase implements CassandraDatabase {
-
-		private final CompletableFuture<FakeDatabase> exit = new CompletableFuture<>();
-
-		private final FakeOutput stdout = new FakeOutput(
+	/**
+	 * Mocks a database that is alive between {@code start()} and {@code stop()} and whose
+	 * output reports a successful startup. Its exit future completes only via
+	 * {@link #exit(CassandraDatabase)}, as in reality it completes asynchronously.
+	 */
+	private static CassandraDatabase mockDatabase(Path workingDirectory) throws IOException {
+		CassandraDatabase database = mock(CassandraDatabase.class);
+		AtomicBoolean alive = new AtomicBoolean();
+		doAnswer((invocation) -> {
+			alive.set(true);
+			return null;
+		}).when(database).start();
+		doAnswer((invocation) -> {
+			alive.set(false);
+			return null;
+		}).when(database).stop();
+		when(database.isAlive()).thenAnswer((invocation) -> alive.get());
+		doReturn(new CompletableFuture<CassandraDatabase>()).when(database).onExit();
+		when(database.getName()).thenReturn("mock");
+		when(database.getVersion()).thenReturn(Version.parse("5.0.9"));
+		when(database.getWorkingDirectory()).thenReturn(workingDirectory);
+		when(database.getConfigurationFile()).thenReturn(workingDirectory.resolve("conf/cassandra.yaml"));
+		ProcessWrapper.Output stdout = mockOutput(
 				"Starting listening for CQL clients on localhost/127.0.0.1:9042 (unencrypted)...", "Startup complete");
-
-		private final FakeOutput stderr = new FakeOutput();
-
-		private final Path workingDirectory;
-
-		private volatile boolean alive;
-
-		private volatile boolean stopped;
-
-		FakeDatabase(Path workingDirectory) {
-			this.workingDirectory = workingDirectory;
-		}
-
-		@Override
-		public void start() {
-			this.alive = true;
-		}
-
-		@Override
-		public void stop() {
-			// the exit future is intentionally not completed here: in reality it
-			// completes asynchronously
-			this.alive = false;
-			this.stopped = true;
-		}
-
-		@Override
-		public boolean isAlive() {
-			return this.alive;
-		}
-
-		@Override
-		public CompletableFuture<? extends CassandraDatabase> onExit() {
-			return this.exit;
-		}
-
-		@Override
-		public String getName() {
-			return "fake";
-		}
-
-		@Override
-		public Map<String, String> getEnvironmentVariables() {
-			return Collections.emptyMap();
-		}
-
-		@Override
-		public Map<String, Object> getConfigProperties() {
-			return Collections.emptyMap();
-		}
-
-		@Override
-		public Map<String, String> getSystemProperties() {
-			return Collections.emptyMap();
-		}
-
-		@Override
-		public Set<String> getJvmOptions() {
-			return Collections.emptySet();
-		}
-
-		@Override
-		public Version getVersion() {
-			return Version.parse("5.0.9");
-		}
-
-		@Override
-		public Path getWorkingDirectory() {
-			return this.workingDirectory;
-		}
-
-		@Override
-		public Path getConfigurationFile() {
-			return this.workingDirectory.resolve("conf/cassandra.yaml");
-		}
-
-		@Override
-		public ProcessWrapper.Output getStdOut() {
-			return this.stdout;
-		}
-
-		@Override
-		public ProcessWrapper.Output getStdErr() {
-			return this.stderr;
-		}
-
+		ProcessWrapper.Output stderr = mockOutput();
+		when(database.getStdOut()).thenReturn(stdout);
+		when(database.getStdErr()).thenReturn(stderr);
+		return database;
 	}
 
 	/**
 	 * Like a real process stream, lines are read once: they are delivered only to the
 	 * consumer that is attached first, and later consumers miss them.
 	 */
-	private static final class FakeOutput implements ProcessWrapper.Output {
-
-		private final List<String> lines;
-
-		private boolean read;
-
-		FakeOutput(String... lines) {
-			this.lines = Arrays.asList(lines);
-		}
-
-		@Override
-		public synchronized void attach(Consumer<? super String> consumer) {
-			if (!this.read) {
-				this.read = true;
-				this.lines.forEach(consumer);
+	@SuppressWarnings("unchecked")
+	private static ProcessWrapper.Output mockOutput(String... lines) {
+		ProcessWrapper.Output output = mock(ProcessWrapper.Output.class);
+		AtomicBoolean read = new AtomicBoolean();
+		doAnswer((invocation) -> {
+			if (read.compareAndSet(false, true)) {
+				Arrays.asList(lines).forEach(invocation.getArgument(0, Consumer.class));
 			}
-		}
+			return null;
+		}).when(output).attach(any());
+		return output;
+	}
 
-		@Override
-		public void detach(Consumer<? super String> consumer) {
-		}
-
+	@SuppressWarnings("unchecked")
+	private static void exit(CassandraDatabase database) {
+		((CompletableFuture<CassandraDatabase>) database.onExit()).complete(database);
 	}
 
 }

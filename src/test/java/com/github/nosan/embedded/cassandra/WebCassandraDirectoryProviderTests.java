@@ -54,12 +54,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.InOrder;
 
 import com.github.nosan.embedded.cassandra.WebCassandraDirectoryProvider.CassandraPackage;
 import com.github.nosan.embedded.cassandra.commons.ClassPathResource;
 import com.github.nosan.embedded.cassandra.commons.FileUtils;
 import com.github.nosan.embedded.cassandra.commons.StreamUtils;
-import com.github.nosan.embedded.cassandra.commons.function.IOSupplier;
 import com.github.nosan.embedded.cassandra.commons.web.HttpClient;
 import com.github.nosan.embedded.cassandra.commons.web.HttpHeaders;
 import com.github.nosan.embedded.cassandra.commons.web.HttpRequest;
@@ -71,8 +71,15 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 /**
  * Tests for {@link WebCassandraDirectoryProvider}.
@@ -463,9 +470,8 @@ class WebCassandraDirectoryProviderTests {
 	@Test
 	void reuseDirectoryWithoutDownloadingAgain(@TempDir Path root) throws Exception {
 		Version version = Version.parse("4.0.1");
-		FakeHttpClient client = new FakeHttpClient();
-		client.add("archive.tar.gz", createCassandraArchive(version));
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
+		HttpClient client = mockHttpClient(file("archive.tar.gz", createCassandraArchive(version)));
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.emptyMap()));
 
 		Path first = provider.getDirectory(version);
@@ -473,15 +479,15 @@ class WebCassandraDirectoryProviderTests {
 
 		assertThat(second).isEqualTo(first);
 		assertDirectory(second);
-		assertThat(client.getRequests()).containsExactly(uri("archive.tar.gz"));
+		verify(client).send(request("archive.tar.gz"));
+		verifyNoMoreInteractions(client);
 	}
 
 	@Test
 	void deleteTemporaryFilesAfterSuccessfulDownload(@TempDir Path root) throws Exception {
 		Version version = Version.parse("4.0.1");
-		FakeHttpClient client = new FakeHttpClient();
-		client.add("archive.tar.gz", createCassandraArchive(version));
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
+		HttpClient client = mockHttpClient(file("archive.tar.gz", createCassandraArchive(version)));
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.emptyMap()));
 
 		provider.getDirectory(version);
@@ -493,9 +499,8 @@ class WebCassandraDirectoryProviderTests {
 	@Test
 	void deleteTemporaryFilesAfterFailedDownload(@TempDir Path root) throws Exception {
 		Version version = Version.parse("4.0.1");
-		FakeHttpClient client = new FakeHttpClient();
-		client.add("archive.tar.gz", createArchive("README.txt"));
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
+		HttpClient client = mockHttpClient(file("archive.tar.gz", createArchive("README.txt")));
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.emptyMap()));
 
 		assertThatThrownBy(() -> provider.getDirectory(version)).isInstanceOf(IOException.class);
@@ -506,9 +511,9 @@ class WebCassandraDirectoryProviderTests {
 	@Test
 	void failWhenArchiveDoesNotContainCassandra(@TempDir Path root) throws Exception {
 		Version version = Version.parse("4.0.1");
-		FakeHttpClient client = new FakeHttpClient();
-		client.add("archive.tar.gz", createArchive("apache-cassandra-4.0.1/bin/", "apache-cassandra-4.0.1/conf/"));
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
+		HttpClient client = mockHttpClient(
+				file("archive.tar.gz", createArchive("apache-cassandra-4.0.1/bin/", "apache-cassandra-4.0.1/conf/")));
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.emptyMap()));
 
 		assertThatThrownBy(() -> provider.getDirectory(version))
@@ -516,26 +521,27 @@ class WebCassandraDirectoryProviderTests {
 	}
 
 	@Test
-	void reportAllFailedPackages(@TempDir Path root) {
+	void reportAllFailedPackages(@TempDir Path root) throws IOException {
 		Version version = Version.parse("4.0.1");
-		FakeHttpClient client = new FakeHttpClient();
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
+		HttpClient client = mockHttpClient();
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("first.tar.gz", Collections.emptyMap()), packageOf("second.tar.gz", Collections.emptyMap()));
 
 		assertThatThrownBy(() -> provider.getDirectory(version)).isInstanceOf(IOException.class)
 			.hasMessageStartingWith("Unable to provide Cassandra Directory for a version: '4.0.1'")
 			.hasMessageContaining(uri("first.tar.gz").toString())
 			.hasMessageContaining(uri("second.tar.gz").toString());
-		assertThat(client.getRequests()).containsExactly(uri("first.tar.gz"), uri("second.tar.gz"));
+		InOrder inOrder = inOrder(client);
+		inOrder.verify(client).send(request("first.tar.gz"));
+		inOrder.verify(client).send(request("second.tar.gz"));
+		verifyNoMoreInteractions(client);
 	}
 
 	@Test
 	void downloadWithoutContentLength(@TempDir Path root) throws Exception {
 		Version version = Version.parse("4.0.1");
-		FakeHttpClient client = new FakeHttpClient();
-		client.add("archive.tar.gz", createCassandraArchive(version));
-		client.withoutContentLength();
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
+		HttpClient client = mockHttpClient(false, file("archive.tar.gz", createCassandraArchive(version)));
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.emptyMap()));
 
 		assertDirectory(provider.getDirectory(version));
@@ -546,10 +552,9 @@ class WebCassandraDirectoryProviderTests {
 	void verifyChecksumWithFileName(@TempDir Path root) throws Exception {
 		Version version = Version.parse("4.0.1");
 		byte[] archive = createCassandraArchive(version);
-		FakeHttpClient client = new FakeHttpClient();
-		client.add("archive.tar.gz", archive);
-		client.add("archive.tar.gz.sha256", (sha256(archive, root) + "  " + "archive.tar.gz").getBytes());
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
+		HttpClient client = mockHttpClient(file("archive.tar.gz", archive),
+				file("archive.tar.gz.sha256", (sha256(archive, root) + "  " + "archive.tar.gz").getBytes()));
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.singletonMap("SHA-256", uri("archive.tar.gz.sha256"))));
 
 		assertDirectory(provider.getDirectory(version));
@@ -560,10 +565,9 @@ class WebCassandraDirectoryProviderTests {
 	void failWhenChecksumFileNameDoesNotMatch(@TempDir Path root) throws Exception {
 		Version version = Version.parse("4.0.1");
 		byte[] archive = createCassandraArchive(version);
-		FakeHttpClient client = new FakeHttpClient();
-		client.add("archive.tar.gz", archive);
-		client.add("archive.tar.gz.sha256", (sha256(archive, root) + "  " + "other.tar.gz").getBytes());
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
+		HttpClient client = mockHttpClient(file("archive.tar.gz", archive),
+				file("archive.tar.gz.sha256", (sha256(archive, root) + "  " + "other.tar.gz").getBytes()));
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.singletonMap("SHA-256", uri("archive.tar.gz.sha256"))));
 
 		assertThatThrownBy(() -> provider.getDirectory(version)).hasStackTraceContaining("Checksum mismatch");
@@ -572,18 +576,14 @@ class WebCassandraDirectoryProviderTests {
 	@Test
 	void doNotMarkDirectoryAsInitializedWhenInterrupted(@TempDir Path root) throws Exception {
 		Version version = Version.parse("4.0.1");
-		FakeHttpClient client = new FakeHttpClient();
-		client.add("archive.tar.gz", createCassandraArchive(version));
-		WebCassandraDirectoryProvider provider = new FakeDirectoryProvider(client, root,
-				packageOf("archive.tar.gz", Collections.emptyMap())) {
-
-			@Override
-			protected void extract(Path archiveFile, Path destination) throws IOException {
-				super.extract(archiveFile, destination);
-				Thread.currentThread().interrupt();
-			}
-
-		};
+		HttpClient client = mockHttpClient(file("archive.tar.gz", createCassandraArchive(version)));
+		WebCassandraDirectoryProvider provider = spyProvider(client, root,
+				packageOf("archive.tar.gz", Collections.emptyMap()));
+		doAnswer((invocation) -> {
+			invocation.callRealMethod();
+			Thread.currentThread().interrupt();
+			return null;
+		}).when(provider).extract(any(), any());
 		try {
 			assertDirectory(provider.getDirectory(version));
 		}
@@ -677,110 +677,59 @@ class WebCassandraDirectoryProviderTests {
 		return bytes.toByteArray();
 	}
 
-	/**
-	 * A {@link WebCassandraDirectoryProvider} that downloads the given packages.
-	 */
-	private static class FakeDirectoryProvider extends WebCassandraDirectoryProvider {
+	private static WebCassandraDirectoryProvider spyProvider(HttpClient httpClient, Path downloadDirectory,
+			CassandraPackage... packages) {
+		WebCassandraDirectoryProvider provider = spy(new WebCassandraDirectoryProvider(httpClient, downloadDirectory));
+		doReturn(List.of(packages)).when(provider).getCassandraPackages(any());
+		return provider;
+	}
 
-		private final List<CassandraPackage> packages;
+	private static Map.Entry<String, byte[]> file(String name, byte[] content) {
+		return Map.entry(name, content);
+	}
 
-		FakeDirectoryProvider(HttpClient httpClient, Path downloadDirectory, CassandraPackage... packages) {
-			super(httpClient, downloadDirectory);
-			this.packages = List.of(packages);
-		}
+	private static HttpRequest request(String name) {
+		return argThat((request) -> request.getUri().equals(uri(name)));
+	}
 
-		@Override
-		protected List<CassandraPackage> getCassandraPackages(Version version) {
-			return this.packages;
-		}
-
+	@SafeVarargs
+	private static HttpClient mockHttpClient(Map.Entry<String, byte[]>... files) throws IOException {
+		return mockHttpClient(true, files);
 	}
 
 	/**
-	 * An in-memory {@link HttpClient} that serves registered files and answers 404
-	 * otherwise.
+	 * Mocks an {@link HttpClient} that serves the given files (by their
+	 * {@link #uri(String) URI}) and answers with 404 otherwise.
 	 */
-	private static final class FakeHttpClient implements HttpClient {
-
-		private final Map<URI, byte[]> files = new LinkedHashMap<>();
-
-		private final List<URI> requests = Collections.synchronizedList(new ArrayList<>());
-
-		private boolean contentLength = true;
-
-		void add(String name, byte[] content) {
-			this.files.put(uri(name), content);
+	@SafeVarargs
+	private static HttpClient mockHttpClient(boolean contentLength, Map.Entry<String, byte[]>... files)
+			throws IOException {
+		Map<URI, byte[]> content = new LinkedHashMap<>();
+		for (Map.Entry<String, byte[]> file : files) {
+			content.put(uri(file.getKey()), file.getValue());
 		}
-
-		void withoutContentLength() {
-			this.contentLength = false;
-		}
-
-		List<URI> getRequests() {
-			return this.requests;
-		}
-
-		@Override
-		public HttpResponse send(HttpRequest httpRequest, IOSupplier<? extends InputStream> bodySupplier) {
-			URI uri = httpRequest.getUri();
-			this.requests.add(uri);
-			byte[] content = this.files.get(uri);
-			HttpHeaders headers = new HttpHeaders();
-			if (content != null && this.contentLength) {
-				headers.add("Content-Length", String.valueOf(content.length));
-			}
-			return new FakeHttpResponse(uri, (content != null) ? 200 : 404, headers,
-					(content != null) ? content : new byte[0]);
-		}
-
+		HttpClient httpClient = mock(HttpClient.class);
+		when(httpClient.send(any(HttpRequest.class))).thenAnswer((invocation) -> {
+			URI uri = invocation.getArgument(0, HttpRequest.class).getUri();
+			return mockHttpResponse(uri, content.get(uri), contentLength);
+		});
+		return httpClient;
 	}
 
-	private static final class FakeHttpResponse implements HttpResponse {
-
-		private final URI uri;
-
-		private final int status;
-
-		private final HttpHeaders headers;
-
-		private final byte[] content;
-
-		FakeHttpResponse(URI uri, int status, HttpHeaders headers, byte[] content) {
-			this.uri = uri;
-			this.status = status;
-			this.headers = headers;
-			this.content = content;
+	private static HttpResponse mockHttpResponse(URI uri, byte[] content, boolean contentLength) throws IOException {
+		int status = (content != null) ? 200 : 404;
+		HttpHeaders headers = new HttpHeaders();
+		if (content != null && contentLength) {
+			headers.add("Content-Length", String.valueOf(content.length));
 		}
-
-		@Override
-		public URI getUri() {
-			return this.uri;
-		}
-
-		@Override
-		public int getStatus() {
-			return this.status;
-		}
-
-		@Override
-		public HttpHeaders getHeaders() {
-			return this.headers;
-		}
-
-		@Override
-		public InputStream getInputStream() {
-			return new ByteArrayInputStream(this.content);
-		}
-
-		@Override
-		public void close() {
-		}
-
-		@Override
-		public String toString() {
-			return "FakeHttpResponse{uri=" + this.uri + ", status=" + this.status + "}";
-		}
-
+		HttpResponse response = mock(HttpResponse.class);
+		when(response.getUri()).thenReturn(uri);
+		when(response.getStatus()).thenReturn(status);
+		when(response.getHeaders()).thenReturn(headers);
+		when(response.getInputStream())
+			.thenAnswer((invocation) -> new ByteArrayInputStream((content != null) ? content : new byte[0]));
+		when(response.toString()).thenReturn("HttpResponse{uri=" + uri + ", status=" + status + "}");
+		return response;
 	}
 
 }
