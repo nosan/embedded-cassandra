@@ -28,8 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for {@link EmbeddedCassandra} with the
- * {@link EmbeddedCassandra.Scope#CLASS class} scope, and {@code @Nested} test classes
- * with their own annotation.
+ * {@link EmbeddedCassandra.Scope#TEST_CLASS test class} scope, and {@code @Nested} test
+ * classes with their own annotation.
  *
  * @author Dmytro Nosan
  */

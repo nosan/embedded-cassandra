@@ -24,12 +24,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for {@link EmbeddedCassandra} with the
- * {@link EmbeddedCassandra.Scope#SESSION session} scope.
+ * {@link EmbeddedCassandra.Scope#LAUNCHER_SESSION launcher session} scope.
  *
  * @author Dmytro Nosan
  */
 // tag::session-scope[]
-@EmbeddedCassandra(configurator = RandomPortsConfigurator.class, scope = EmbeddedCassandra.Scope.SESSION)
+@EmbeddedCassandra(configurator = RandomPortsConfigurator.class, scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
 class SessionScopeIntegrationTests {
 
 	// end::session-scope[]

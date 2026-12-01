@@ -53,10 +53,10 @@ Make them independent, e.g., by cleaning up your tables before each test.
 
 The `scope` decides how long Cassandra lives:
 
-* `CLASS` (the default): a fresh Cassandra for each test class, stopped after its last test.
-* `SESSION`: one Cassandra for the whole test run, shared by all test classes with the same configurator.
+* `TEST_CLASS` (the default): a fresh Cassandra for each test class, stopped after its last test.
+* `LAUNCHER_SESSION`: one Cassandra for the whole test run, shared by all test classes with the same configurator.
 
-`SESSION` is the fastest, because Cassandra starts only once, no matter how many test classes use it:
+`LAUNCHER_SESSION` is the fastest, because Cassandra starts only once, no matter how many test classes use it:
 
 [source,java,indent=0]
 ----
@@ -66,7 +66,7 @@ include::{jupiter-sources}/SessionScopeIntegrationTests.java[tag=session-scope]
 All test classes with this annotation share the same Cassandra, and it stops when all tests have finished.
 Give each test class its own keyspace, so they don't see each other's data.
 
-CAUTION: `SESSION` relies on the launcher session store of JUnit Jupiter, which is an experimental JUnit feature
+CAUTION: `LAUNCHER_SESSION` relies on the launcher session store of JUnit Jupiter, which is an experimental JUnit feature
 and may change in a future JUnit release.
 
 [[junit-jupiter-configuration]]
@@ -83,7 +83,7 @@ Here's one that makes Cassandra use random ports, and start in seconds instead o
 include::{jupiter-sources}/RandomPortsConfigurator.java[tag=configurator]
 ----
 
-With the `SESSION` scope, the configurator also tells Cassandra instances apart: test classes with the same
+With the `LAUNCHER_SESSION` scope, the configurator also tells Cassandra instances apart: test classes with the same
 configurator share one Cassandra, and a different configurator starts a separate one.
 Several instances may run at the same time, e.g., a session one and a class one, or the ones of a class and of its
 `@Nested` class, so they can't all listen on the same ports; random ports solve that.
@@ -129,7 +129,7 @@ include::{jupiter-sources}/ClassScopeIntegrationTests.java[tag=composed-annotati
 == Base Classes
 
 The annotation is inherited, so you can declare it once on a base class.
-With the default `CLASS` scope, each subclass still gets its own Cassandra; use `SESSION` to share one between them:
+With the default `TEST_CLASS` scope, each subclass still gets its own Cassandra; use `LAUNCHER_SESSION` to share one between them:
 
 [source,java,indent=0]
 ----

@@ -114,7 +114,7 @@ statements in one request.
 == Share One Cassandra Between Tests
 
 Starting Cassandra takes a while (see <<howto-faster-startup>>), so you don't want to do it for every test class.
-With JUnit Jupiter, use `@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.SESSION)`: all test classes with the same
+With JUnit Jupiter, use `@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)`: all test classes with the same
 configurator then share one Cassandra across the whole test run.
 See <<junit-jupiter-scopes>>.
 

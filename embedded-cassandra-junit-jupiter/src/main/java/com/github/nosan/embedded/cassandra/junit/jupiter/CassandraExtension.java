@@ -71,7 +71,7 @@ public final class CassandraExtension implements BeforeAllCallback, ParameterRes
 			.findAnnotation(testClass, EmbeddedCassandra.class, context.getEnclosingTestClasses())
 			.orElseThrow(
 					() -> new ExtensionConfigurationException("@EmbeddedCassandra is not present on " + testClass));
-		if (annotation.scope() == EmbeddedCassandra.Scope.SESSION) {
+		if (annotation.scope() == EmbeddedCassandra.Scope.LAUNCHER_SESSION) {
 			// test classes with the same configurator share Cassandra
 			return context.getStore(StoreScope.LAUNCHER_SESSION, NAMESPACE)
 				.getOrComputeIfAbsent(annotation.configurator(), CassandraExtension::start,

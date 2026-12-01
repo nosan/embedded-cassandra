@@ -52,10 +52,11 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * The {@link #scope() scope} defines how long Cassandra lives. For tests that need a
  * different Cassandra, use a {@code @Nested} test class with its own annotation.
  * <p>
- * In the {@link Scope#CLASS class} scope, every annotated class gets its own Cassandra.
- * In the {@link Scope#SESSION session} scope, test classes with the same
- * {@link #configurator() configurator} share Cassandra, and different configurators start
- * separate instances. Instances can run at the same time if they use different ports.
+ * In the {@link Scope#TEST_CLASS test class} scope, every annotated class gets its own
+ * Cassandra. In the {@link Scope#LAUNCHER_SESSION launcher session} scope, test classes
+ * with the same {@link #configurator() configurator} share Cassandra, and different
+ * configurators start separate instances. Instances can run at the same time if they use
+ * different ports.
  * <p>
  * The annotation is inherited by subclasses and {@code @Nested} test classes, and can be
  * used as a meta-annotation, to define a composed annotation for a preconfigured
@@ -82,10 +83,10 @@ public @interface EmbeddedCassandra {
 
 	/**
 	 * The lifecycle of Cassandra: when it is started and stopped, and which tests share
-	 * it. Defaults to {@link Scope#CLASS}.
+	 * it. Defaults to {@link Scope#TEST_CLASS}.
 	 * @return the lifecycle of Cassandra
 	 */
-	Scope scope() default Scope.CLASS;
+	Scope scope() default Scope.TEST_CLASS;
 
 	/**
 	 * The lifecycle of Cassandra.
@@ -96,7 +97,7 @@ public @interface EmbeddedCassandra {
 		 * Cassandra is started before the first test of the class, shared by all tests of
 		 * the class, and stopped after the last one. This is the default.
 		 */
-		CLASS,
+		TEST_CLASS,
 
 		/**
 		 * Cassandra is started before the first test that needs it, shared by all test
@@ -108,7 +109,7 @@ public @interface EmbeddedCassandra {
 		 * {@code ExtensionContext.StoreScope.LAUNCHER_SESSION}, which is an experimental
 		 * feature of JUnit Jupiter and may change in a future JUnit release.
 		 */
-		SESSION
+		LAUNCHER_SESSION
 
 	}
 
