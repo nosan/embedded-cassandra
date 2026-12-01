@@ -16,12 +16,15 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
 import com.github.nosan.embedded.cassandra.CassandraBuilder;
 import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
+import com.github.nosan.embedded.cassandra.WorkingDirectoryDestroyer;
 
 /**
- * Configures Cassandra for tests: random ports, a small heap, so that several instances
- * fit into the memory of a CI machine, and a short ring delay, so that it starts faster.
+ * Configures Cassandra for the tests of this module.
  *
  * @author Dmytro Nosan
  */
@@ -30,9 +33,19 @@ public class TestCassandraConfigurator implements CassandraBuilderConfigurator {
 
 	@Override
 	public void configure(CassandraBuilder builder) {
+		// free ports, so Cassandras never clash
 		builder.configure(new RandomPortsConfigurator())
+			// a 512 MB heap, not one sized from the machine's memory
 			.addJvmOptions("-Xms512m", "-Xmx512m")
-			.addSystemProperty("cassandra.ring_delay_ms", 1000);
+			// a single node has no other nodes to wait for
+			.addSystemProperty("cassandra.ring_delay_ms", 1000)
+			// TRUNCATE and DROP take no snapshot first
+			.addConfigProperty("auto_snapshot", false)
+			// working directories in target/, easy to find and archive
+			.workingDirectory(() -> Files
+				.createTempDirectory(Files.createDirectories(Paths.get("target", "embedded-cassandra")), "cassandra-"))
+			// keep the logs if Cassandra fails to start or crashes
+			.workingDirectoryDestroyer(WorkingDirectoryDestroyer.keepOnFailure());
 	}
 
 }

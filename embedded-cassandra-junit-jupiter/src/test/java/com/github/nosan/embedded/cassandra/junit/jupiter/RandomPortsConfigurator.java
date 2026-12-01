@@ -30,9 +30,11 @@ public class RandomPortsConfigurator implements CassandraBuilderConfigurator {
 
 	@Override
 	public void configure(CassandraBuilder builder) {
+		// 0 means a free port, chosen when Cassandra starts
 		builder.addSystemProperty("cassandra.native_transport_port", 0)
 			.addSystemProperty("cassandra.storage_port", 0)
 			.addSystemProperty("cassandra.jmx.local.port", 0)
+			// the seed must use the same random storage port
 			.configure(new SimpleSeedProviderConfigurator("localhost:0"));
 	}
 

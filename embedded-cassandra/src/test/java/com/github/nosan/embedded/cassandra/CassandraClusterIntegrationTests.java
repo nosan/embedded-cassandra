@@ -119,13 +119,11 @@ class CassandraClusterIntegrationTests {
 			.addConfigProperty("storage_port", storagePort)
 			.addConfigProperty("native_transport_port", 0)
 			.addSystemProperty("cassandra.jmx.local.port", 0)
-			// the node does not need to stream data from its peers or wait for the ring
+			// the node does not need to stream data from its peers or wait for gossip
 			// to settle
 			.addConfigProperty("auto_bootstrap", false)
-			.addSystemProperty("cassandra.ring_delay_ms", 1000)
 			.addSystemProperty("cassandra.skip_wait_for_gossip_to_settle", 0)
 			.configure(new SimpleSeedProviderConfigurator().addSeed("127.0.0.1", seedStoragePort))
-			.jvmOptions("-Xms512m", "-Xmx512m")
 			.build();
 		this.nodes.add(node);
 		node.start();

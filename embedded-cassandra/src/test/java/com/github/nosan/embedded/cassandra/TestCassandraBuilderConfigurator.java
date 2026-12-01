@@ -27,7 +27,9 @@ import java.time.Duration;
  * Every working directory is created in {@code target/embedded-cassandra} and is kept if
  * Cassandra fails, so that its logs and configuration can be inspected (the CI build
  * uploads them when it fails). Cassandra waits only one second for gossip from other
- * nodes, instead of the 30 seconds by default.
+ * nodes, instead of the 30 seconds by default, has a 512 MB heap, and takes no snapshots
+ * on {@code TRUNCATE} and {@code DROP}. Ports are not random, because some tests rely on
+ * the default ports.
  *
  * @author Dmytro Nosan
  */
@@ -44,10 +46,11 @@ final class TestCassandraBuilderConfigurator implements CassandraBuilderConfigur
 			.workingDirectory(
 					() -> Files.createTempDirectory(Files.createDirectories(WORKING_DIRECTORIES), "cassandra-"))
 			.workingDirectoryDestroyer(WorkingDirectoryDestroyer.keepOnFailure())
-			.addSystemProperty("cassandra.ring_delay_ms", 1000);
+			.addSystemProperty("cassandra.ring_delay_ms", 1000)
+			.addJvmOptions("-Xms512m", "-Xmx512m")
+			.addConfigProperty("auto_snapshot", false);
 		if (System.getenv("CI") != null) {
 			builder.startupTimeout(Duration.ofMinutes(10));
-			builder.jvmOptions("-Xms512m", "-Xmx512m");
 		}
 	}
 
