@@ -19,7 +19,6 @@ package com.github.nosan.embedded.cassandra;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.PrintStream;
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -29,6 +28,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,9 +58,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InOrder;
 
 import com.github.nosan.embedded.cassandra.WebCassandraDirectoryProvider.CassandraPackage;
-import com.github.nosan.embedded.cassandra.commons.ClassPathResource;
-import com.github.nosan.embedded.cassandra.commons.FileUtils;
-import com.github.nosan.embedded.cassandra.commons.StreamUtils;
 import com.github.nosan.embedded.cassandra.commons.web.HttpClient;
 import com.github.nosan.embedded.cassandra.commons.web.HttpHeaders;
 import com.github.nosan.embedded.cassandra.commons.web.HttpRequest;
@@ -103,15 +101,28 @@ class WebCassandraDirectoryProviderTests {
 	private WebCassandraDirectoryProvider directoryProvider;
 
 	@BeforeAll
-	static void beforeAll() throws IOException {
+	static void beforeAll() throws Exception {
+		// the files served by the HTTP server, by file name: a minimal Cassandra
+		// distribution and its checksums, in both supported formats ("<hash>" and
+		// "<hash> <file name>")
+		String archiveName = "apache-cassandra-4.0.1-bin.tar.gz";
+		byte[] archive = createCassandraArchive(Version.parse("4.0.1"));
+		Map<String, byte[]> files = new LinkedHashMap<>();
+		files.put(archiveName, archive);
+		files.put(archiveName + ".sha512", checksum(archive, "SHA-512").getBytes(StandardCharsets.UTF_8));
+		files.put(archiveName + ".sha1",
+				(checksum(archive, "SHA-1") + "  " + archiveName).getBytes(StandardCharsets.UTF_8));
 		httpServer = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
 		httpServer.createContext("/", exchange -> {
-			String uri = exchange.getRequestURI().toString();
-			ClassPathResource resource = new ClassPathResource(uri.substring(uri.lastIndexOf('/')));
-			long size = Files.size(Paths.get(resource.toURI()));
-			exchange.sendResponseHeaders(200, size);
-			try (InputStream inputStream = resource.getInputStream()) {
-				StreamUtils.copy(inputStream, exchange.getResponseBody());
+			try {
+				String path = exchange.getRequestURI().getPath();
+				byte[] content = files.get(path.substring(path.lastIndexOf('/') + 1));
+				if (content == null) {
+					exchange.sendResponseHeaders(404, -1);
+					return;
+				}
+				exchange.sendResponseHeaders(200, content.length);
+				exchange.getResponseBody().write(content);
 			}
 			finally {
 				exchange.close();
@@ -587,7 +598,7 @@ class WebCassandraDirectoryProviderTests {
 		Version version = Version.parse("4.0.1");
 		byte[] archive = createCassandraArchive(version);
 		HttpClient client = mockHttpClient(file("archive.tar.gz", archive),
-				file("archive.tar.gz.sha256", (sha256(archive, root) + "  " + "archive.tar.gz").getBytes()));
+				file("archive.tar.gz.sha256", (checksum(archive, "SHA-256") + "  " + "archive.tar.gz").getBytes()));
 		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.singletonMap("SHA-256", uri("archive.tar.gz.sha256"))));
 
@@ -600,7 +611,7 @@ class WebCassandraDirectoryProviderTests {
 		Version version = Version.parse("4.0.1");
 		byte[] archive = createCassandraArchive(version);
 		HttpClient client = mockHttpClient(file("archive.tar.gz", archive),
-				file("archive.tar.gz.sha256", (sha256(archive, root) + "  " + "other.tar.gz").getBytes()));
+				file("archive.tar.gz.sha256", (checksum(archive, "SHA-256") + "  " + "other.tar.gz").getBytes()));
 		WebCassandraDirectoryProvider provider = spyProvider(client, root,
 				packageOf("archive.tar.gz", Collections.singletonMap("SHA-256", uri("archive.tar.gz.sha256"))));
 
@@ -684,14 +695,12 @@ class WebCassandraDirectoryProviderTests {
 		}
 	}
 
-	private static String sha256(byte[] content, Path directory) throws Exception {
-		Path file = Files.write(directory.resolve("checksum.tmp"), content);
-		try {
-			return FileUtils.checksum(file, "SHA-256");
+	private static String checksum(byte[] content, String algorithm) throws NoSuchAlgorithmException {
+		StringBuilder hex = new StringBuilder();
+		for (byte b : MessageDigest.getInstance(algorithm).digest(content)) {
+			hex.append(String.format("%02x", b));
 		}
-		finally {
-			Files.delete(file);
-		}
+		return hex.toString();
 	}
 
 	private static byte[] createCassandraArchive(Version version) throws IOException {
