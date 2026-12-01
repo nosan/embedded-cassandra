@@ -34,12 +34,11 @@ import org.junit.platform.commons.support.ReflectionSupport;
 import com.github.nosan.embedded.cassandra.Cassandra;
 import com.github.nosan.embedded.cassandra.CassandraBuilder;
 import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
-import com.github.nosan.embedded.cassandra.Settings;
 
 /**
  * JUnit Jupiter extension that starts an embedded {@link Cassandra} for test classes and
  * test methods annotated with {@link EmbeddedCassandra @EmbeddedCassandra}, and resolves
- * {@link Cassandra} and {@link Settings} parameters.
+ * {@link Cassandra} parameters.
  * <p>
  * Cassandra is kept in an {@link ExtensionContext.Store} that matches its
  * {@link EmbeddedCassandra#scope() scope}, and is stopped when JUnit closes that store.
@@ -67,17 +66,12 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 
 	@Override
 	public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) {
-		Class<?> type = parameterContext.getParameter().getType();
-		return type == Cassandra.class || type == Settings.class;
+		return parameterContext.getParameter().getType() == Cassandra.class;
 	}
 
 	@Override
 	public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) {
-		Cassandra cassandra = getCassandra(extensionContext);
-		if (parameterContext.getParameter().getType() == Settings.class) {
-			return cassandra.getSettings();
-		}
-		return cassandra;
+		return getCassandra(extensionContext);
 	}
 
 	private static Cassandra getCassandra(ExtensionContext context) {

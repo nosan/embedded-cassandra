@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
-import com.github.nosan.embedded.cassandra.Settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -48,8 +47,8 @@ class ClassScopeIntegrationTests {
 	// end::class-scope[]
 	@Order(1)
 	// tag::class-scope[]
-	void usesRandomPorts(Settings settings) {
-		assertThat(settings.getPort()).isNotEqualTo(9042);
+	void usesRandomPorts(Cassandra cassandra) {
+		assertThat(cassandra.getSettings().getPort()).isNotEqualTo(9042);
 	}
 
 	// end::class-scope[]

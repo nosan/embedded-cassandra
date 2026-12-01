@@ -28,21 +28,21 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import com.github.nosan.embedded.cassandra.Cassandra;
 import com.github.nosan.embedded.cassandra.CassandraBuilder;
 import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
-import com.github.nosan.embedded.cassandra.Settings;
 
 /**
  * Starts an embedded {@link Cassandra} for a JUnit Jupiter test class or test method.
  * <p>
  * Cassandra is built by a {@link CassandraBuilder} customized by the
- * {@link #configurator() configurator}. Tests get it by declaring a {@link Settings} or
- * {@link Cassandra} parameter:
+ * {@link #configurator() configurator}. Tests get it by declaring a {@link Cassandra}
+ * parameter:
  *
  * <pre class="code">
  * &#064;EmbeddedCassandra
  * class UserRepositoryTests {
  *
  * 	&#064;Test
- * 	void findUser(Settings settings) {
+ * 	void findUser(Cassandra cassandra) {
+ * 		Settings settings = cassandra.getSettings();
  * 		// connect to settings.getAddress() and settings.getPort()
  * 	}
  *

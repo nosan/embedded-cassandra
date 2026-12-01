@@ -19,7 +19,6 @@ package com.github.nosan.embedded.cassandra.junit.jupiter;
 import org.junit.jupiter.api.Test;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
-import com.github.nosan.embedded.cassandra.Settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,11 +32,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class InheritedAnnotationIntegrationTests extends AbstractCassandraIntegrationTests {
 
 	@Test
-	void usesCassandraOfBaseClass(Settings settings) {
+	void usesCassandraOfBaseClass(Cassandra cassandra) {
 		// end::subclass[]
 		// the session Cassandra with the default configurator
 		// tag::subclass[]
-		assertThat(settings.getPort()).isEqualTo(9042);
+		assertThat(cassandra.getSettings().getPort()).isEqualTo(9042);
 	}
 
 	// end::subclass[]

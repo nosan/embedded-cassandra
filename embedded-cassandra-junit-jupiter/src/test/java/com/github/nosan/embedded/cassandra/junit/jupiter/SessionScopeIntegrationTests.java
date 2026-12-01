@@ -37,7 +37,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SessionScopeIntegrationTests {
 
 	@Test
-	void createKeyspace(Settings settings) {
+	void createKeyspace(Cassandra cassandra) {
+		Settings settings = cassandra.getSettings();
 		try (CqlSession session = CqlSession.builder()
 			.addContactPoint(new InetSocketAddress(settings.getAddress(), settings.getPort()))
 			.withLocalDatacenter("datacenter1")
