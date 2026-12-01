@@ -54,12 +54,7 @@ class CassandraIntegrationTests {
 
 	private static final String PASSWORD = "123456";
 
-	private final CassandraBuilder builder = new CassandraBuilder().configure((builder) -> {
-		if (System.getenv("CI") != null) {
-			builder.startupTimeout(Duration.ofMinutes(10));
-			builder.jvmOptions("-Xms512m", "-Xmx512m");
-		}
-	});
+	private final CassandraBuilder builder = new CassandraBuilder().configure(new TestCassandraBuilderConfigurator());
 
 	@Test
 	void isRunningAndGetSettings() {
@@ -226,10 +221,11 @@ class CassandraIntegrationTests {
 	}
 
 	/**
-	 * Asserts that Cassandra fails to start, and stops it if it unexpectedly starts.
+	 * Asserts that Cassandra fails to start, and stops it if it unexpectedly starts. The
+	 * failure is expected, so the working directory is not kept.
 	 */
 	private AbstractThrowableAssert<?, ? extends Throwable> assertThatStartFails() {
-		Cassandra cassandra = this.builder.build();
+		Cassandra cassandra = this.builder.workingDirectoryDestroyer(WorkingDirectoryDestroyer.deleteAll()).build();
 		try {
 			return assertThatThrownBy(cassandra::start).isInstanceOf(CassandraException.class);
 		}

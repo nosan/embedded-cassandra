@@ -92,7 +92,8 @@ class CassandraClusterIntegrationTests {
 	}
 
 	private Cassandra startNode(String name, int storagePort, int seedStoragePort) {
-		Cassandra node = new CassandraBuilder().name(name)
+		Cassandra node = new CassandraBuilder().configure(new TestCassandraBuilderConfigurator())
+			.name(name)
 			.addConfigProperty("cluster_name", CLUSTER_NAME)
 			.addConfigProperty("storage_port", storagePort)
 			.addConfigProperty("native_transport_port", 0)
@@ -105,7 +106,6 @@ class CassandraClusterIntegrationTests {
 			.addSystemProperty("cassandra.skip_wait_for_gossip_to_settle", 0)
 			.configure(new SimpleSeedProviderConfigurator().addSeed("127.0.0.1", seedStoragePort))
 			.jvmOptions("-Xms512m", "-Xmx512m")
-			.startupTimeout(Duration.ofMinutes(5))
 			.build();
 		this.nodes.add(node);
 		node.start();
