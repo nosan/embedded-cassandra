@@ -17,23 +17,32 @@
 package com.github.nosan.embedded.cassandra;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntSupplier;
 
 /**
- * Replaces well-known port properties whose value is {@code 0} with a free port picked by
- * the operating system.
+ * Replaces well-known port properties whose value is {@code 0} with a free port.
  * <p>
  * Cassandra itself does not support {@code 0} for most of its ports, so the ports have to
- * be allocated before Cassandra is started.
+ * be allocated before Cassandra is started. A port is picked at random between
+ * {@value #MIN_PORT} and {@value #MAX_PORT}, below the range that operating systems use
+ * for outgoing connections (from 32768 on Linux, and from 49152 on macOS and Windows), so
+ * that no outgoing connection takes the port before Cassandra binds it.
  *
  * @author Dmytro Nosan
  */
 final class RandomPortProcessor implements CassandraConfigurationProcessor {
+
+	static final int MIN_PORT = 10000;
+
+	static final int MAX_PORT = 32767;
 
 	private static final List<String> SYSTEM_PROPERTY_PORTS = List.of("cassandra.native_transport_port",
 			"cassandra.storage_port", "cassandra.ssl_storage_port", "cassandra.rpc_port", "cassandra.jmx.remote.port",
@@ -41,6 +50,25 @@ final class RandomPortProcessor implements CassandraConfigurationProcessor {
 
 	private static final List<String> CONFIG_PROPERTY_PORTS = List.of("native_transport_port", "storage_port",
 			"ssl_storage_port", "rpc_port", "native_transport_port_ssl");
+
+	private static final int MAX_ATTEMPTS = 1000;
+
+	private final IntSupplier candidatePorts;
+
+	/**
+	 * Creates a new {@link RandomPortProcessor} that picks ports at random.
+	 */
+	RandomPortProcessor() {
+		this(() -> ThreadLocalRandom.current().nextInt(MIN_PORT, MAX_PORT + 1));
+	}
+
+	/**
+	 * Creates a new {@link RandomPortProcessor}.
+	 * @param candidatePorts the ports to try, until one of them is free
+	 */
+	RandomPortProcessor(IntSupplier candidatePorts) {
+		this.candidatePorts = candidatePorts;
+	}
 
 	@Override
 	public CassandraConfiguration process(CassandraConfiguration configuration) throws IOException {
@@ -72,9 +100,30 @@ final class RandomPortProcessor implements CassandraConfigurationProcessor {
 	}
 
 	private String getFreePort(List<ServerSocket> sockets) throws IOException {
-		ServerSocket socket = new ServerSocket(0);
-		sockets.add(socket);
-		return Integer.toString(socket.getLocalPort());
+		for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+			int port = this.candidatePorts.getAsInt();
+			ServerSocket socket = tryBind(port);
+			if (socket != null) {
+				sockets.add(socket);
+				return Integer.toString(port);
+			}
+		}
+		throw new IOException(String.format("No free port found between %d and %d", MIN_PORT, MAX_PORT));
+	}
+
+	private static ServerSocket tryBind(int port) throws IOException {
+		ServerSocket socket = new ServerSocket();
+		try {
+			// without reuse, the bind also fails if the port is bound to any single
+			// address
+			socket.setReuseAddress(false);
+			socket.bind(new InetSocketAddress(port));
+			return socket;
+		}
+		catch (IOException ex) {
+			socket.close();
+			return null;
+		}
 	}
 
 	private void close(List<ServerSocket> sockets) throws IOException {
