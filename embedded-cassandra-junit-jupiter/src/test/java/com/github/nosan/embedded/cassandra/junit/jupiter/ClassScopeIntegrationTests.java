@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for {@link EmbeddedCassandra} with the
- * {@link EmbeddedCassandra.Scope#CLASS class} scope, and an annotation on a test method.
+ * {@link EmbeddedCassandra.Scope#CLASS class} scope, and annotations on test methods.
  *
  * @author Dmytro Nosan
  */
@@ -75,6 +75,20 @@ class ClassScopeIntegrationTests {
 		// tag::class-scope[]
 		assertThat(cassandra.getName()).isEqualTo("custom");
 	}
+
+	// end::class-scope[]
+	// tag::composed-annotation[]
+	@Test
+	// end::composed-annotation[]
+	@Order(4)
+	// tag::composed-annotation[]
+	@CustomCassandra
+	void composedAnnotation(Cassandra cassandra) {
+		assertThat(cassandra.getName()).isEqualTo("custom");
+	}
+
+	// end::composed-annotation[]
+	// tag::class-scope[]
 
 }
 // end::class-scope[]
