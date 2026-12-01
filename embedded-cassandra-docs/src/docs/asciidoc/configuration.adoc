@@ -22,7 +22,8 @@ Which Cassandra to run. The default is *5.0.9*, and any version from 4.0 on work
 include::{sources}/CassandraExamples.java[tag=version]
 ----
 
-Check that your JDK suits that version; see <<faq-java-version>>.
+IMPORTANT: Cassandra runs on the same JDK as your code, and not every Cassandra version supports every JDK.
+See <<faq-java-version>>.
 
 [[configuration-name]]
 == Name
@@ -113,7 +114,7 @@ The one you'll use most is `JAVA_HOME`, to run Cassandra on a different JDK than
 include::{sources}/CassandraExamples.java[tag=environment-variable]
 ----
 
-If you don't set `JAVA_HOME`, Cassandra runs on the same JDK as your code.
+NOTE: If you don't set `JAVA_HOME`, Cassandra runs on the same JDK as your code.
 
 [[configuration-jvm-options]]
 == JVM Options
@@ -179,7 +180,10 @@ include::{sources}/CassandraExamples.java[tag=proxy]
 ----
 
 If you download from a mirror that has no checksum files, the download fails, because it can't be verified.
-If you trust that mirror, you can make the check optional:
+If you trust that mirror, you can make the check optional.
+
+CAUTION: Without a checksum, a broken or tampered download is not detected. Only do this for a location you trust.
+
 
 [source,java,indent=0]
 ----
@@ -225,7 +229,8 @@ When a test fails, though, you usually want to see what Cassandra logged.
 include::{sources}/CassandraExamples.java[tag=working-directory-destroyer-keep-on-failure]
 ----
 
-Then look at `logs/system.log` and the generated configuration in `conf/`.
+TIP: This is the destroyer to use on CI: after a failure, look at `logs/system.log` and the generated configuration in
+`conf/`, or keep the directory as a build artifact.
 
 You can also keep the directory every time:
 

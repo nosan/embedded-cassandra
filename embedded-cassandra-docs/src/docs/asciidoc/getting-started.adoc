@@ -44,8 +44,8 @@ Cassandra 4.0 and newer don't ship Windows scripts, so on Windows use WSL.
 testImplementation 'com.github.nosan:embedded-cassandra:{revnumber}'
 ----
 
-If you write JUnit Jupiter tests, take a look at the `embedded-cassandra-junit-jupiter` module instead: it starts
-Cassandra for you with a single annotation. See <<junit-jupiter>>.
+TIP: If you write JUnit Jupiter tests, take a look at the `embedded-cassandra-junit-jupiter` module instead: it
+starts Cassandra for you with a single annotation. See <<junit-jupiter>>.
 
 The library does not bring a Cassandra driver with it.
 The examples here use the DataStax Java driver (`com.datastax.oss:java-driver-core`), but any driver works.
@@ -75,7 +75,9 @@ while; later starts reuse the download. It returns once Cassandra is ready for c
 * `stop()` shuts Cassandra down and deletes its files. Put it in `finally`, so a failing test doesn't leave Cassandra
 running.
 
-Cassandra uses its standard ports by default: `9042` for clients, `7000` between nodes, and `7199` for JMX.
+NOTE: The first `start()` downloads Cassandra, which can take a minute. Later starts reuse the download.
+
+WARNING: Cassandra uses its standard ports by default: `9042` for clients, `7000` between nodes, and `7199` for JMX.
 If something else may already use them, for example another build on the same CI machine, use
 <<howto-random-ports,random ports>>.
 

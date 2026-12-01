@@ -43,7 +43,8 @@ include::{jupiter-sources}/SessionScopeIntegrationTests.java[tag=usage]
 By default, Cassandra starts once and is shared by every test class in the run that uses the same configuration.
 It stops when all tests have finished.
 That's the fastest option, because Cassandra takes a few seconds to start.
-However, tests then see each other's data, so give each test class its own keyspace, or clean up your
+
+IMPORTANT: Tests then see each other's data, so give each test class its own keyspace, or clean up your
 tables before each test.
 
 [[junit-jupiter-scopes]]
@@ -53,8 +54,10 @@ If sharing isn't what you want, pick a different `scope`:
 
 * `SESSION` (the default): one Cassandra for the whole test run, shared by all classes with the same configuration.
 * `CLASS`: a fresh Cassandra for each test class, stopped after its last test.
-* `METHOD`: a fresh Cassandra for every single test. Every test waits for Cassandra to start, so use it only when
-you really need a clean database each time.
+* `METHOD`: a fresh Cassandra for every single test.
+
+WARNING: With `METHOD`, every test waits for Cassandra to start. Use it only when you really need a clean database
+each time.
 
 [[junit-jupiter-configuration]]
 == Configuration

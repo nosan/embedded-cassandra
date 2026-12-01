@@ -48,7 +48,7 @@ Each one has its own files, so they never share data.
 They do need different ports, so use <<howto-random-ports,random ports>>.
 Each one is also a separate JVM with its own memory, so consider <<configuration-jvm-options,limiting the heap>>.
 
-Note that these are independent databases, not a cluster, unless you configure them to join each other.
+NOTE: These are independent databases, not a cluster, unless you configure them to join each other.
 
 [[faq-download-urls]]
 == Where is Cassandra downloaded from?
