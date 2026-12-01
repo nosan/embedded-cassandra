@@ -16,6 +16,9 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
+import com.github.nosan.embedded.cassandra.RandomPortsCassandraConfigurator;
+import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
+
 /**
  * A test interface that gives every test class that implements it the same Cassandra,
  * started once for the whole test run.
@@ -23,7 +26,8 @@ package com.github.nosan.embedded.cassandra.junit.jupiter;
  * @author Dmytro Nosan
  */
 // tag::shared-cassandra[]
-@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class },
+		scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
 public interface SharedCassandra {
 
 }

@@ -19,6 +19,8 @@ package com.github.nosan.embedded.cassandra.junit.jupiter;
 import org.junit.jupiter.api.Test;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
+import com.github.nosan.embedded.cassandra.RandomPortsCassandraConfigurator;
+import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,7 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dmytro Nosan
  */
 // tag::session-scope[]
-@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class },
+		scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
 class SessionScopeIntegrationTests {
 
 	// end::session-scope[]

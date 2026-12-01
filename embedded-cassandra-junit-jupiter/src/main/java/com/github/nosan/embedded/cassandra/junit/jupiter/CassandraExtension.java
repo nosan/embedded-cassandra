@@ -16,6 +16,8 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
+import java.util.List;
+
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -48,7 +50,7 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
 public final class CassandraExtension implements BeforeAllCallback, ParameterResolver {
 
 	// a namespace per scope: the store of a test class also sees the values of the
-	// launcher session store, whose keys are configurators, which can be test classes too
+	// launcher session store
 	private static final Namespace TEST_CLASS = Namespace.create(CassandraExtension.class,
 			EmbeddedCassandra.Scope.TEST_CLASS);
 
@@ -78,9 +80,9 @@ public final class CassandraExtension implements BeforeAllCallback, ParameterRes
 			.orElseThrow(
 					() -> new ExtensionConfigurationException("@EmbeddedCassandra is not present on " + testClass));
 		if (annotation.scope() == EmbeddedCassandra.Scope.LAUNCHER_SESSION) {
-			// test classes with the same configurator share Cassandra
+			// test classes with the same configurators share Cassandra
 			return context.getStore(StoreScope.LAUNCHER_SESSION, LAUNCHER_SESSION)
-				.getOrComputeIfAbsent(annotation.configurator(), CassandraExtension::start,
+				.getOrComputeIfAbsent(List.of(annotation.configurators()), CassandraExtension::start,
 						RunningCassandra.class).cassandra;
 		}
 		ExtensionContext classContext = context;
@@ -94,14 +96,18 @@ public final class CassandraExtension implements BeforeAllCallback, ParameterRes
 		}
 		// the key is the test class: a store also sees the values of its parent stores,
 		// which must not be reused, e.g. the Cassandra of an enclosing class with the
-		// same configurator
+		// same configurators
 		return classContext.getStore(TEST_CLASS)
-			.getOrComputeIfAbsent(testClass, (key) -> start(annotation.configurator()),
+			.getOrComputeIfAbsent(testClass, (key) -> start(List.of(annotation.configurators())),
 					RunningCassandra.class).cassandra;
 	}
 
-	private static RunningCassandra start(Class<? extends CassandraBuilderConfigurator> configurator) {
-		Cassandra cassandra = new CassandraBuilder().configure(ReflectionSupport.newInstance(configurator)).build();
+	private static RunningCassandra start(List<Class<? extends CassandraBuilderConfigurator>> configurators) {
+		CassandraBuilder builder = new CassandraBuilder();
+		for (Class<? extends CassandraBuilderConfigurator> configurator : configurators) {
+			builder.configure(ReflectionSupport.newInstance(configurator));
+		}
+		Cassandra cassandra = builder.build();
 		cassandra.start();
 		return new RunningCassandra(cassandra);
 	}

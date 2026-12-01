@@ -35,10 +35,8 @@ import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
  * Starts an embedded {@link Cassandra} for a JUnit Jupiter test class.
  * <p>
  * Cassandra is built by a {@link CassandraBuilder} customized by the
- * {@link #configurator() configurator}, by default {@link Defaults}: a disposable node
- * ({@link TestCassandraConfigurator}) on random ports
- * ({@link RandomPortsCassandraConfigurator}). Tests get it by declaring a
- * {@link Cassandra} parameter:
+ * {@link #configurators() configurators}, by default {@link TestCassandraConfigurator} on
+ * the standard ports. Tests get it by declaring a {@link Cassandra} parameter:
  *
  * <pre class="code">
  * &#064;EmbeddedCassandra
@@ -58,9 +56,9 @@ import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
  * <p>
  * In the {@link Scope#TEST_CLASS test class} scope, every annotated class gets its own
  * Cassandra. In the {@link Scope#LAUNCHER_SESSION launcher session} scope, test classes
- * with the same {@link #configurator() configurator} share Cassandra, and different
- * configurators start separate instances. Instances can run at the same time if they use
- * different ports.
+ * with the same {@link #configurators() configurators} share Cassandra, and different
+ * configurators start separate instances. Instances can run at the same time only if they
+ * use different ports, e.g. with {@link RandomPortsCassandraConfigurator}.
  * <p>
  * The annotation is inherited by subclasses, and a {@code @Nested} test class without its
  * own annotation uses the Cassandra of its enclosing class. It can also be declared on an
@@ -80,13 +78,17 @@ import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
 public @interface EmbeddedCassandra {
 
 	/**
-	 * The configurator that customizes the {@link CassandraBuilder}. It must have a
-	 * no-argument constructor. Defaults to {@link Defaults}. A configurator replaces the
-	 * defaults; to build on them, apply {@link Defaults} first:
-	 * {@code builder.configure(new EmbeddedCassandra.Defaults())}.
-	 * @return the configurator
+	 * The configurators that customize the {@link CassandraBuilder}, applied in order, so
+	 * a later one can override what an earlier one sets. Each must have a no-argument
+	 * constructor. Defaults to {@link TestCassandraConfigurator}; add
+	 * {@link RandomPortsCassandraConfigurator} for free ports: <pre class="code">
+	 * &#064;EmbeddedCassandra(configurators = { TestCassandraConfigurator.class,
+	 * 		RandomPortsCassandraConfigurator.class })
+	 * </pre> Listing configurators replaces the default, so list
+	 * {@link TestCassandraConfigurator} too to keep it.
+	 * @return the configurators
 	 */
-	Class<? extends CassandraBuilderConfigurator> configurator() default Defaults.class;
+	Class<? extends CassandraBuilderConfigurator>[] configurators() default TestCassandraConfigurator.class;
 
 	/**
 	 * The lifecycle of Cassandra: when it is started and stopped, and which tests share
@@ -108,29 +110,15 @@ public @interface EmbeddedCassandra {
 
 		/**
 		 * Cassandra is started before the first test that needs it, shared by all test
-		 * classes with the same configurator, and stopped when the test run (the JUnit
-		 * launcher session) ends. This is the fastest scope, because Cassandra starts
-		 * only once.
+		 * classes with the same configurators, in the same order, and stopped when the
+		 * test run (the JUnit launcher session) ends. This is the fastest scope, because
+		 * Cassandra starts only once.
 		 * <p>
 		 * <strong>Note:</strong> this scope relies on
-		 * {@code ExtensionContext.StoreScope.LAUNCHER_SESSION}, which is an experimental
-		 * feature of JUnit Jupiter and may change in a future JUnit release.
+		 * {@code ExtensionContext.StoreScope.LAUNCHER_SESSION}, which is experimental in
+		 * JUnit 6 and may change in a future JUnit release.
 		 */
 		LAUNCHER_SESSION
-
-	}
-
-	/**
-	 * The default configurator: a disposable node ({@link TestCassandraConfigurator}) on
-	 * random ports ({@link RandomPortsCassandraConfigurator}), because several Cassandras
-	 * may run at the same time, e.g. one of the launcher session and one of a test class.
-	 */
-	final class Defaults implements CassandraBuilderConfigurator {
-
-		@Override
-		public void configure(CassandraBuilder builder) {
-			builder.configure(new TestCassandraConfigurator()).configure(new RandomPortsCassandraConfigurator());
-		}
 
 	}
 

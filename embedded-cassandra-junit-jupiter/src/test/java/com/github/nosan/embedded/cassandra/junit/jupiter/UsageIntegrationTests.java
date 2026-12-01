@@ -53,8 +53,6 @@ class UsageIntegrationTests {
 	void usesDefaults(Cassandra cassandra) {
 		Settings settings = cassandra.getSettings();
 		assertThat(settings.getJvmOptions()).contains("-Xmx512m");
-		assertThat(String.valueOf(settings.getConfigProperties().get("native_transport_port")))
-			.isEqualTo(String.valueOf(settings.getPort()));
 	}
 
 	// tag::usage[]

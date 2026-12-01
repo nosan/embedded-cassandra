@@ -20,16 +20,19 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
+import com.github.nosan.embedded.cassandra.RandomPortsCassandraConfigurator;
+import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests that a Cassandra of one scope is not reused by another scope with the
- * same configurator.
+ * same configurators.
  *
  * @author Dmytro Nosan
  */
-@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class },
+		scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
 class ScopeIsolationIntegrationTests {
 
 	private final Cassandra sessionCassandra;
@@ -45,7 +48,8 @@ class ScopeIsolationIntegrationTests {
 	}
 
 	@Nested
-	@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.TEST_CLASS)
+	@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class },
+			scope = EmbeddedCassandra.Scope.TEST_CLASS)
 	class ClassScope {
 
 		@Test

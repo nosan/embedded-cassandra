@@ -20,6 +20,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
+import com.github.nosan.embedded.cassandra.RandomPortsCassandraConfigurator;
+import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -30,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dmytro Nosan
  */
 // tag::nested[]
-@EmbeddedCassandra
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class })
 class NestedClassIntegrationTests {
 
 	// end::nested[]
@@ -56,7 +58,7 @@ class NestedClassIntegrationTests {
 
 	// end::nested[]
 	@Nested
-	@EmbeddedCassandra
+	@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class })
 	class SameAnnotationNestedTests {
 
 		@Test

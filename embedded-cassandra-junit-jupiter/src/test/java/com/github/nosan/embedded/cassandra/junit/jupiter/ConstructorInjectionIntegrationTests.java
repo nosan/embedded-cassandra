@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
+import com.github.nosan.embedded.cassandra.RandomPortsCassandraConfigurator;
+import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Dmytro Nosan
  */
-@EmbeddedCassandra
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class })
 class ConstructorInjectionIntegrationTests {
 
 	private final Cassandra cassandra;
@@ -62,7 +64,7 @@ class ConstructorInjectionIntegrationTests {
 	}
 
 	@Nested
-	@EmbeddedCassandra
+	@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class })
 	class AnnotatedNestedTests {
 
 		private final Cassandra annotatedCassandra;
@@ -82,7 +84,7 @@ class ConstructorInjectionIntegrationTests {
 
 	@Nested
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-	@EmbeddedCassandra
+	@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class })
 	class PerClassTests {
 
 		private final Cassandra perClassCassandra;

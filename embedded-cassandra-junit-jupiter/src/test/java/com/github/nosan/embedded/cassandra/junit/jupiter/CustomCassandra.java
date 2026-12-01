@@ -21,6 +21,9 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+import com.github.nosan.embedded.cassandra.RandomPortsCassandraConfigurator;
+import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
+
 /**
  * A composed annotation for a preconfigured Cassandra.
  *
@@ -29,7 +32,8 @@ import java.lang.annotation.Target;
 // tag::composed-annotation[]
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@EmbeddedCassandra(configurator = CustomConfigurator.class)
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class,
+		CustomConfigurator.class })
 public @interface CustomCassandra {
 
 }

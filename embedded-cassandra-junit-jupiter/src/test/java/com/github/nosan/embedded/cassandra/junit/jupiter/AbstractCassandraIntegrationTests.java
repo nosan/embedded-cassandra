@@ -16,13 +16,16 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
+import com.github.nosan.embedded.cassandra.RandomPortsCassandraConfigurator;
+import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
+
 /**
  * A base class whose {@link EmbeddedCassandra} annotation is inherited by its subclasses.
  *
  * @author Dmytro Nosan
  */
 // tag::base-class[]
-@EmbeddedCassandra
+@EmbeddedCassandra(configurators = { TestCassandraConfigurator.class, RandomPortsCassandraConfigurator.class })
 abstract class AbstractCassandraIntegrationTests {
 
 }
