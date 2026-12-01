@@ -503,6 +503,17 @@ TIP: Cassandra is very verbose.
 Set the level of this logger to `WARN` in your logging configuration to keep test output clean.
 Cassandra's own log files are still written to the `logs` directory.
 
+Embedded Cassandra itself logs under the `com.github.nosan.embedded.cassandra` category, so these messages are not
+affected by the level of the Cassandra output logger.
+At `INFO` level, it logs:
+
+* when Cassandra starts, how long the startup took, and where Cassandra listens for CQL clients, for example,
+`Cassandra 'cassandra-0' started in 12.3 s. Listening for CQL clients on 127.0.0.1:9042`;
+* when Cassandra stops, and (at `WARN` level) when the process exits unexpectedly or has to be killed;
+* the commands that are executed, and the download progress of Apache Cassandra.
+
+Set `com.github.nosan.embedded.cassandra` to `DEBUG` to also see where the working directory is copied from.
+
 [[configuration-configurator]]
 == Reusable Configuration
 

@@ -88,6 +88,17 @@ version.
 
 See <<configuration-cassandra-directory-provider>> to change this behavior, for example, to use a proxy.
 
+[[faq-checksum]]
+== Why does the download fail with "Could not download any checksum"?
+
+Every downloaded archive is verified against the checksum file published next to it (`.sha512`, `.sha256`, `.sha1`
+or `.md5`).
+If none of them can be downloaded, the archive is rejected, because it cannot be told apart from a broken or tampered
+download.
+This usually means that a proxy or a mirror blocks or does not provide the checksum files.
+If you trust the download location, make the verification optional, see
+<<configuration-cassandra-directory-provider>>.
+
 [[faq-download-location]]
 == Where are the downloaded files stored?
 
