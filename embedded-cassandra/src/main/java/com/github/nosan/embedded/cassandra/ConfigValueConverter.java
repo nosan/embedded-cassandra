@@ -93,8 +93,8 @@ final class ConfigValueConverter {
 
 	private Object convertResource(Resource resource) throws IOException {
 		try {
-			// a resource backed by a file (e.g. file:/..., or an exploded class path
-			// entry)
+			// a resource backed by a file, e.g. file:/... or an exploded
+			// class path entry
 			return convert(Paths.get(resource.toURI()));
 		}
 		catch (Exception ex) {

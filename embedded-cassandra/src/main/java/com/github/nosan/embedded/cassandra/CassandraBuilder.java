@@ -128,9 +128,8 @@ public class CassandraBuilder {
 				Objects.requireNonNull(workingDirectory, "Working Directory must not be null");
 			}
 			else {
-				// created on start, so that a Cassandra that is never started leaves
-				// nothing
-				// behind
+				// created on start, so that a Cassandra that is never started
+				// leaves nothing behind
 				workingDirectory = Paths.get(System.getProperty("java.io.tmpdir"))
 					.resolve("embedded-cassandra-" + UUID.randomUUID());
 			}
