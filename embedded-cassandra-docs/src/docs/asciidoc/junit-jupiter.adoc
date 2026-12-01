@@ -130,7 +130,8 @@ include::{jupiter-sources}/ClassScopeIntegrationTests.java[tag=composed-annotati
 [[junit-jupiter-inheritance]]
 == Base Classes
 
-The annotation is inherited, so you can declare it once on a base class:
+The annotation is inherited, so you can declare it once on a base class.
+With the default `CLASS` scope, each subclass still gets its own Cassandra; use `SESSION` to share one between them:
 
 [source,java,indent=0]
 ----
