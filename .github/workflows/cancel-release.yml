@@ -30,19 +30,37 @@ jobs:
           BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           VERSION=${BRANCH#release/}
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "'$BRANCH' is not a release branch, so there is nothing to cancel"
+            exit 0
+          fi
           for ARTIFACT in embedded-cassandra embedded-cassandra-junit-jupiter; do
             POM="https://repo1.maven.org/maven2/com/github/nosan/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION.pom"
-            if curl -sfI "$POM" > /dev/null; then
+            STATUS=$(curl -s -o /dev/null -w '%{http_code}' -I "$POM")
+            if [[ "$STATUS" == "200" ]]; then
               echo "::error::$ARTIFACT $VERSION is on Maven Central, so the release can no longer be cancelled"
+              exit 1
+            elif [[ "$STATUS" != "404" ]]; then
+              echo "::error::Maven Central could not be checked for $ARTIFACT $VERSION (HTTP $STATUS)"
               exit 1
             fi
           done
-          if gh release view "$VERSION" > /dev/null 2>&1; then
-            if [[ "$(gh release view "$VERSION" --json isDraft --jq .isDraft)" != "true" ]]; then
+          if IS_DRAFT=$(gh release view "$VERSION" --json isDraft --jq .isDraft 2>&1); then
+            if [[ "$IS_DRAFT" != "true" ]]; then
               echo "::error::The GitHub release $VERSION is published, so the release can no longer be cancelled"
               exit 1
             fi
             gh release delete "$VERSION" --yes
+          elif [[ "$IS_DRAFT" != *"release not found"* ]]; then
+            echo "::error::$IS_DRAFT"
+            exit 1
           fi
-          gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$VERSION" || echo "Tag $VERSION does not exist"
-          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" || echo "Branch $BRANCH does not exist"
+          for REF in "tags/$VERSION" "heads/$BRANCH"; do
+            if ! OUTPUT=$(gh api -X DELETE "repos/$GH_REPO/git/refs/$REF" 2>&1); then
+              if [[ "$OUTPUT" != *"Reference does not exist"* && "$OUTPUT" != *"HTTP 404"* ]]; then
+                echo "::error::$OUTPUT"
+                exit 1
+              fi
+              echo "$REF does not exist"
+            fi
+          done

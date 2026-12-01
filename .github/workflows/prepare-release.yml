@@ -83,7 +83,7 @@ jobs:
         run: |
           PREVIOUS=$(gh release view --json tagName --jq .tagName 2> /dev/null || true)
           git log --no-merges --reverse --format='- %s' ${PREVIOUS:+"$PREVIOUS.."}HEAD \
-            | grep -v -E '^- (RELEASE |Release |Next development version )' > "$RUNNER_TEMP/commits.md" || true
+            | grep -v -E '^- (RELEASE|Next development version) [0-9]' > "$RUNNER_TEMP/commits.md" || true
           {
             echo "## Changes${PREVIOUS:+ since $PREVIOUS}"
             echo
@@ -94,6 +94,7 @@ jobs:
             grep -E '^- Bump ' "$RUNNER_TEMP/commits.md" || true
           } > "$RUNNER_TEMP/release-notes.md"
       - name: Create Release Branch and Tag
+        id: push
         env:
           VERSION: ${{ steps.versions.outputs.release }}
           NEXT_VERSION: ${{ steps.versions.outputs.next }}
@@ -129,3 +130,13 @@ jobs:
             echo "2. Run the Deploy Release workflow with the tag \`$VERSION\`; it also merges the pull request of"
             echo "   \`release/$VERSION\`."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean Up
+        if: ${{ failure() && steps.push.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ steps.versions.outputs.release }}
+        run: |
+          if [[ "$(gh release view "$VERSION" --json isDraft --jq .isDraft 2> /dev/null)" == "true" ]]; then
+            gh release delete "$VERSION" --yes
+          fi
+          git push origin --delete "release/$VERSION" "refs/tags/$VERSION"

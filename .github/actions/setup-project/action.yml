@@ -8,6 +8,10 @@ inputs:
       MAVEN_GPG_PASSPHRASE environment variables of the deploying step.
     required: false
     default: ''
+  working-directory:
+    description: Directory of the project
+    required: false
+    default: '.'
 outputs:
   version:
     description: Version of the project, e.g. 5.0.5 or 5.0.6-SNAPSHOT
@@ -37,4 +41,5 @@ runs:
     - name: Determine Version
       id: version
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
       run: echo "version=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)" >> "$GITHUB_OUTPUT"

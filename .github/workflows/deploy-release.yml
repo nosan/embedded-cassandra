@@ -24,6 +24,9 @@ jobs:
   deploy:
     name: Deploy Release
     runs-on: 'ubuntu-latest'
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     steps:
       - name: Check Out Tag
         uses: actions/checkout@v7

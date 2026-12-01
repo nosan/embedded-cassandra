@@ -21,15 +21,24 @@ jobs:
   docs:
     name: Documentation
     runs-on: 'ubuntu-latest'
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     steps:
+      - name: Check Out Workflow
+        uses: actions/checkout@v7
       - name: Check Out Code
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.ref }}
+          path: source
       - name: Set up Project
         id: project
         uses: ./.github/actions/setup-project
+        with:
+          working-directory: source
       - name: Build
+        working-directory: source
         run: ./mvnw -B clean verify
       - name: Publish Documentation
         uses: ./.github/actions/publish-docs
@@ -37,3 +46,4 @@ jobs:
           version: ${{ steps.project.outputs.version }}
           latest: ${{ inputs.latest }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: source

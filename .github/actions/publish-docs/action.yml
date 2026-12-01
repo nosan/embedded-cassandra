@@ -11,12 +11,17 @@ inputs:
   github-token:
     description: Token that may push to the gh-pages branch
     required: true
+  working-directory:
+    description: Directory of the project that built the documentation
+    required: false
+    default: '.'
 runs:
   using: composite
   steps:
     - name: Prepare /latest
       if: ${{ inputs.latest == 'true' }}
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
       env:
         VERSION: ${{ inputs.version }}
       run: |
@@ -27,6 +32,6 @@ runs:
       with:
         publish_branch: gh-pages
         github_token: ${{ inputs.github-token }}
-        publish_dir: ./embedded-cassandra-docs/target/generated-docs
+        publish_dir: ${{ inputs.working-directory }}/embedded-cassandra-docs/target/generated-docs
         keep_files: true
         enable_jekyll: true

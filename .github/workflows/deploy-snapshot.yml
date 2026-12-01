@@ -16,6 +16,9 @@ jobs:
   deploy:
     name: Deploy Snapshot
     runs-on: 'ubuntu-latest'
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
     steps:
       - name: Check Out Code
         uses: actions/checkout@v7
@@ -29,7 +32,7 @@ jobs:
           VERSION: ${{ steps.project.outputs.version }}
         run: |
           if [[ "$VERSION" != *-SNAPSHOT ]]; then
-            echo "::error::Version '$VERSION' is not a snapshot; releases are deployed by the Release workflow"
+            echo "::error::Version '$VERSION' is not a snapshot; releases are deployed by the Deploy Release workflow"
             exit 1
           fi
       - name: Build and Deploy
