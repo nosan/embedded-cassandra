@@ -40,6 +40,9 @@ public class CassandraExample {
 }
 ```
 
+With JUnit Jupiter, the `embedded-cassandra-junit-jupiter` module starts Cassandra for your tests with
+`@EmbeddedCassandra`, configured for tests: a smaller heap, a faster startup and free ports.
+
 ## Documentation
 
 The [reference documentation](https://nosan.github.io/embedded-cassandra/latest) covers installation, requirements,

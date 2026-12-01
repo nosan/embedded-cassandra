@@ -32,6 +32,9 @@
                     <attributes>
                         <revnumber>${project.version}</revnumber>
                         <revdate>${maven.build.timestamp}</revdate>
+                        <commons-compress-version>${commons-compress.version}</commons-compress-version>
+                        <snakeyaml-version>${snakeyaml.version}</snakeyaml-version>
+                        <logback-classic-version>${logback-classic.version}</logback-classic-version>
                     </attributes>
                 </configuration>
                 <executions>

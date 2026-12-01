@@ -6,50 +6,101 @@
 [[how-to-guides]]
 = How-to Guides
 
+Recipes for things people commonly need.
+
 [[howto-random-ports]]
 == Use Random Ports
 
-Set the ports to `0`, and each Cassandra picks free ones:
+Two Cassandras can't listen on the same port.
+If you run several of them, or several builds share a CI machine, let each one pick free ports with
+`RandomPortsCassandraConfigurator`; `@EmbeddedCassandra` does that by default:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=random-ports]
 ----
 
-Then ask `Settings` which port was picked:
+After `start()`, ask the `Settings` which port was picked:
+
+[source,java]
+----
+Settings settings = cassandra.getSettings();
+InetSocketAddress contactPoint = new InetSocketAddress(settings.getAddress(), settings.getPort());
+----
+
+The other random ports are in the config or system properties of the `Settings` (see <<concepts-settings>>).
+
+`RandomPortsCassandraConfigurator` sets the ports to `0`, which is replaced with a free port when Cassandra starts.
+You can do the same yourself, e.g., for other ports:
 
 [source,java,indent=0]
 ----
-include::{sources}/CassandraExamples.java[tag=settings]
+include::{sources}/CassandraExamples.java[tag=random-ports-manually]
 ----
 
-`0` works for every port, whether set as a config property, a system property or in your own `cassandra.yaml`.
-Ports are picked between 10000 and 32767, so outgoing connections of other programs can't take them.
+`0` works for the client ports (`native_transport_port`, `native_transport_port_ssl`), the ports between nodes
+(`storage_port`, `ssl_storage_port`), and JMX (`cassandra.jmx.local.port`), whether you set them as config
+properties, system properties, or in your own `cassandra.yaml`.
 
-[[howto-seeds]]
-== Configure Seeds
+The seed configurator is needed because Cassandra's seed list includes the storage port.
+When that port is random, the seed must point to the same random port, and `SimpleSeedProviderConfigurator`
+with port `0` takes care of that (see <<howto-seeds>>).
 
-Seeds are the nodes a new node contacts to join a cluster:
+[[howto-faster-startup]]
+== Start Cassandra Faster
+
+Cassandra spends most of its startup, about 30 seconds, waiting for gossip from other nodes before it joins the ring.
+A single node never hears from anyone, so for tests you can shorten that wait with the `cassandra.ring_delay_ms`
+system property.
+`TestCassandraConfigurator`, and so `@EmbeddedCassandra` by default, already does this (see
+<<configuration-test-defaults>>):
 
 [source,java,indent=0]
 ----
-include::{sources}/CassandraExamples.java[tag=configure-seeds]
+include::{sources}/CassandraExamples.java[tag=ring-delay]
 ----
 
-<1> Port `0` means this node's own storage port, also when it's random.
+Cassandra then starts in a few seconds instead of about half a minute.
 
-[[howto-client-encryption]]
-== Enable SSL
+CAUTION: Keep the default for a node that bootstraps into an existing cluster: with a short delay, it may join before
+it has learned about the other nodes.
 
-Copy a keystore and a truststore into the working directory, and turn on client encryption:
+Schema changes are the other slow part of tests.
+`TestCassandraConfigurator` turns off `fsync` for them (see <<configuration-test-defaults>>), but the driver
+adds its own wait: after each `CREATE`, `ALTER` or `DROP`, the DataStax Java driver refreshes its schema metadata,
+which takes about a second.
+
+TIP: If your tests don't read the driver's schema metadata (`session.getMetadata().getKeyspace(...)`), turn it off
+with `advanced.metadata.schema.enabled = false`. Creating a keyspace and 10 tables then takes about 0.1 seconds
+instead of about 11.
+
+[[howto-shared-cassandra]]
+== Share One Cassandra Between Tests
+
+Starting Cassandra takes a while (see <<howto-faster-startup>>), so you don't want to do it for every test class.
+With JUnit Jupiter, use `@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)`: all test classes with
+the same configurator then share one Cassandra across the whole test run.
+See <<junit-jupiter-scopes>>.
+
+[[howto-cql]]
+== Run CQL Scripts
+
+`CqlScript` loads statements from one file, and `CqlDataSet` from several, in order:
 
 [source,java,indent=0]
 ----
-include::{sources}/CassandraExamples.java[tag=client-encryption-options]
+include::{sources}/CassandraExamples.java[tag=cql]
 ----
 
-Paths are relative to the working directory.
-See also the {apache-cassandra-ref}/doc/latest/cassandra/managing/operating/security.html[Cassandra security docs].
+To mix different sources, such as files and plain strings, use the builder:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=cql-builder]
+----
+
+Statements are executed one at a time with `forEachStatement(...)`, because most drivers don't accept several
+statements in one request.
 
 [[howto-authentication]]
 == Enable Authentication
@@ -59,79 +110,125 @@ See also the {apache-cassandra-ref}/doc/latest/cassandra/managing/operating/secu
 include::{sources}/CassandraExamples.java[tag=authenticator]
 ----
 
-<1> Without this, Cassandra creates the `cassandra` user only a few seconds after it starts.
+<1> Cassandra normally waits a few seconds before creating its default user.
+Setting the delay to `0` means you can log in as soon as `start()` returns.
 
-[[howto-classpath]]
-== Add Libraries to Cassandra
+NOTE: The default user is *cassandra* with password *cassandra*.
 
-Copy your jar, e.g., a trigger, into Cassandra's `lib/` directory:
+[[howto-client-encryption]]
+== Enable SSL
 
-[source,java,indent=0]
-----
-include::{sources}/CassandraExamples.java[tag=custom-classpath]
-----
-
-[[howto-cql]]
-== Run CQL Scripts
+Copy a keystore and a truststore into the working directory, and turn on `client_encryption_options`:
 
 [source,java,indent=0]
 ----
-include::{sources}/CassandraExamples.java[tag=cql]
+include::{sources}/CassandraExamples.java[tag=client-encryption-options]
 ----
 
-To combine files and strings:
+Paths like `conf/server.keystore` are relative to the working directory, because Cassandra runs from there.
+With `native_transport_port_ssl` set, encrypted clients use that port (`Settings.getSslPort()`), and the regular
+port stays unencrypted.
 
-[source,java,indent=0]
-----
-include::{sources}/CassandraExamples.java[tag=cql-builder]
-----
-
-[[howto-shared-cassandra]]
-== Share One Cassandra Between Tests
-
-Use `@EmbeddedCassandra` with the `LAUNCHER_SESSION` scope; see <<junit-jupiter-interfaces>> and <<testing>>.
-
-[[howto-faster-startup]]
-== Start Cassandra Faster
-
-A single node spends about 30 seconds of its start waiting for other nodes. Shorten that wait:
-
-[source,java,indent=0]
-----
-include::{sources}/CassandraExamples.java[tag=ring-delay]
-----
-
-CAUTION: Keep the default for a node that joins an existing cluster.
-
-[[howto-local-distribution]]
-== Use a Cassandra You Already Have
-
-Skip the download, e.g., on a machine without internet access:
-
-[source,java,indent=0]
-----
-include::{sources}/CassandraExamples.java[tag=local-distribution]
-----
-
-Your installation is copied, never changed.
+More in the {apache-cassandra-ref}/doc/latest/cassandra/managing/operating/security.html[Cassandra security docs].
 
 [[howto-debug-startup]]
 == Find Out Why Cassandra Doesn't Start
 
-. Read the exception from `start()`: it includes what Cassandra printed.
-. Keep the working directory with `keepOnFailure()` (see <<configuration-working-directory-destroyer>>), and read its
-`logs/system.log`.
-. Check that your JDK is supported (see <<faq-java-version>>).
+First, read the exception from `start()`: it includes what Cassandra printed before it failed.
+If that's not enough:
+
+. Use `WorkingDirectoryDestroyer.doNothing()` so the files survive, and a `workingDirectory(...)` that's easy to
+find (see <<configuration-working-directory-destroyer>>).
+. Read `logs/system.log`, and check the generated configuration in `conf/`.
+. Make sure your JDK is supported by that Cassandra version (see <<faq-java-version>>).
 . On a slow machine, raise the <<configuration-startup-timeout,startup timeout>>.
 
 [[howto-jdk-security-manager]]
-== Run Cassandra on JDK 21 or Newer
+== Run Cassandra on a JDK It Doesn't Support
 
-If the start fails with `UnsupportedOperationException: The Security Manager is deprecated`, allow it:
+Cassandra before 6.0 installs a Security Manager, which JDK 18 to 23 refuse unless you allow it.
+The startup then fails with:
+
+[source,text,indent=0]
+----
+java.lang.UnsupportedOperationException: The Security Manager is deprecated and will be removed in a future release
+	at java.base/java.lang.System.setSecurityManager(System.java:429)
+	at org.apache.cassandra.security.ThreadAwareSecurityManager.install(ThreadAwareSecurityManager.java:96)
+----
+
+Allow it with a system property:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=security-manager]
 ----
 
-Or better, run Cassandra on a JDK it supports, via `JAVA_HOME` (see <<configuration-environment-variables>>).
+Cassandra 6.0 allows it by itself.
+JDK 24 and newer can't run a Security Manager at all, so there, and as a cleaner fix anywhere, run Cassandra on a JDK
+it supports, via `JAVA_HOME` (see <<configuration-environment-variables>>).
+
+[[howto-local-distribution]]
+== Use a Cassandra You Already Have
+
+If the machine has no internet access, or Cassandra is already installed, for example in a Docker image, you can
+skip the download and use that installation:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=local-distribution]
+----
+
+It's copied into the working directory, so your installation is never changed.
+
+TIP: On CI, you can also cache `~/.embedded-cassandra`. Once a version is there, no download is needed.
+
+[[howto-classpath]]
+== Add Libraries to Cassandra
+
+Cassandra loads every jar in its `lib` directory.
+To add your own, such as a trigger or a custom authenticator, copy it there:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=custom-classpath]
+----
+
+[[howto-seeds]]
+== Configure Seeds
+
+Seeds are the nodes a new node contacts to join a cluster.
+A single node is its own seed.
+`SimpleSeedProviderConfigurator` sets the seed list for you:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=configure-seeds]
+----
+
+<1> Port `0` means "this node's storage port", whatever it turns out to be.
+
+[[howto-cluster]]
+== Run a Cluster
+
+Several Cassandras form a cluster when they have the same cluster name and the same seed.
+Since Cassandra 4.0, the nodes can all run on `127.0.0.1` and differ only in their ports, which can be
+<<howto-random-ports,random>>:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=cluster]
+----
+
+<1> The first node is the seed of the cluster, and its own seed: port `0` means "this node's storage port"
+(see <<howto-seeds>>).
+<2> All nodes must have the same cluster name, or they refuse to talk to each other.
+<3> Each node needs its own ports: `storage_port` between nodes, `native_transport_port` for clients, and the JMX
+port. Port `0` picks a free one.
+<4> A new, empty cluster has no data to stream, so the nodes skip the bootstrap and the wait for gossip to settle.
+The seed still takes about half a minute to start, but each other node then takes only about 10 seconds.
+<5> Start the nodes one by one: the seed first, and each next node only after the previous one is up.
+<6> Once the seed is up, its random storage port is known, and the other nodes use it as their seed.
+
+The driver discovers the other nodes from any one of them, so one contact point is enough.
+
+NOTE: Each node is a separate JVM with its own memory, so consider <<configuration-jvm-options,limiting the heap>>.
