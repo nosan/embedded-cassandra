@@ -16,9 +16,13 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
@@ -105,11 +109,45 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 	 * enclosing classes.
 	 */
 	private static Optional<EmbeddedCassandra> findClassAnnotation(ExtensionContext context) {
-		return AnnotationSupport.findAnnotation(context.getRequiredTestClass(), EmbeddedCassandra.class,
-				context.getEnclosingTestClasses());
+		Class<?> testClass = context.getRequiredTestClass();
+		checkDeclaredOnce(testClass);
+		context.getEnclosingTestClasses().forEach(CassandraExtension::checkDeclaredOnce);
+		return AnnotationSupport.findAnnotation(testClass, EmbeddedCassandra.class, context.getEnclosingTestClasses());
+	}
+
+	/**
+	 * Fails if {@code @EmbeddedCassandra} is declared more than once, directly or via
+	 * composed annotations, on the class, its interfaces or its superclasses, because
+	 * only one of them could be used.
+	 */
+	private static void checkDeclaredOnce(Class<?> type) {
+		for (Class<?> candidate = type; candidate != null
+				&& candidate != Object.class; candidate = candidate.getSuperclass()) {
+			checkDeclaredOnce((AnnotatedElement) candidate);
+			for (Class<?> ifc : candidate.getInterfaces()) {
+				checkDeclaredOnce(ifc);
+			}
+		}
+	}
+
+	private static void checkDeclaredOnce(AnnotatedElement element) {
+		List<Annotation> declared = Arrays.stream(element.getDeclaredAnnotations())
+			.filter((annotation) -> annotation instanceof EmbeddedCassandra
+					|| AnnotationSupport.isAnnotated(annotation.annotationType(), EmbeddedCassandra.class))
+			.collect(Collectors.toList());
+		if (declared.size() > 1) {
+			throw new ExtensionConfigurationException(String.format(
+					"@EmbeddedCassandra must be declared only once, directly or via a composed annotation,"
+							+ " but %s has: %s",
+					element,
+					declared.stream()
+						.map((annotation) -> "@" + annotation.annotationType().getSimpleName())
+						.collect(Collectors.joining(", "))));
+		}
 	}
 
 	private static Optional<EmbeddedCassandra> findAnnotation(AnnotatedElement element) {
+		checkDeclaredOnce(element);
 		return AnnotationSupport.findAnnotation(element, EmbeddedCassandra.class);
 	}
 
