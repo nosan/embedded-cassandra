@@ -177,6 +177,9 @@ public class JdkHttpClient implements HttpClient {
 		}
 
 		connection.connect();
+		// read the status line now, so that connection and read failures are reported
+		// with their cause instead of as a status code later
+		connection.getResponseCode();
 	}
 
 	/**

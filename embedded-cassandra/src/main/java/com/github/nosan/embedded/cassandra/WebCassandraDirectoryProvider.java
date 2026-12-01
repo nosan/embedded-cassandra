@@ -350,6 +350,7 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 			log.warn("No checksum defined for '{}'. Skipping verification", cassandraPackage.getName());
 			return;
 		}
+		List<IOException> failures = new ArrayList<>();
 		for (Map.Entry<String, URI> checksum : checksums.entrySet()) {
 			String algo = checksum.getKey();
 			URI uri = checksum.getValue();
@@ -371,12 +372,18 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 					return;
 				}
 			}
+			catch (IOException ex) {
+				// try the next checksum, as if this one did not exist
+				failures.add(ex);
+			}
 		}
 		if (this.checksumRequired) {
-			throw new IllegalStateException(String.format(
+			IllegalStateException ex = new IllegalStateException(String.format(
 					"Could not download any checksum for '%s' from: %s. To skip verification, create"
 							+ " WebCassandraDirectoryProvider with checksumRequired=false",
 					cassandraPackage.getName(), checksums.values()));
+			failures.forEach(ex::addSuppressed);
+			throw ex;
 		}
 		log.warn("Could not download any checksum for '{}'. Skipping verification", cassandraPackage.getName());
 	}

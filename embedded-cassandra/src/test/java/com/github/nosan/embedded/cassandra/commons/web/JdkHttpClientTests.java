@@ -186,8 +186,7 @@ class JdkHttpClientTests {
 	@Test
 	void READ_TIMEOUT() throws IOException {
 		URI uri = getBaseUri().resolve("/timeout");
-		HttpResponse response = httpClient.send(new HttpRequest(uri));
-		assertThatThrownBy(() -> read(response)).hasMessage("Read timed out");
+		assertThatThrownBy(() -> httpClient.send(new HttpRequest(uri))).hasMessage("Read timed out");
 	}
 
 	@Test

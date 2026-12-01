@@ -345,6 +345,25 @@ class WebCassandraDirectoryProviderTests {
 	}
 
 	@Test
+	void downloadAndExtractWhenFirstChecksumFailsToDownload() throws IOException {
+		Version version = Version.parse("4.0.1");
+		Map<String, URI> checksums = new LinkedHashMap<>();
+		// nothing listens on port 1, so this checksum fails with a connection error
+		checksums.put("SHA-512", URI.create("http://localhost:1/apache-cassandra-4.0.1-bin.tar.gz.sha512"));
+		checksums.put("SHA-1",
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha1", getBaseUri(), version)));
+		doReturn(List.of(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				checksums)))
+			.when(this.directoryProvider)
+			.getCassandraPackages(version);
+
+		assertDirectory(this.directoryProvider.getDirectory(version));
+
+		assertThat(this.out.toString()).contains("SHA-1 checksum of 'apache-cassandra-4.0.1-bin.tar.gz' is valid");
+	}
+
+	@Test
 	void failWhenNoChecksumCanBeDownloaded() {
 		Version version = Version.parse("4.0.1");
 		doReturn(List.of(packageWithMissingChecksum(version))).when(this.directoryProvider)
