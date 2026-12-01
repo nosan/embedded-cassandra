@@ -9,7 +9,7 @@
             <pattern>[%thread] %msg%xEx%n</pattern>
         </encoder>
     </appender>
-    <logger level="INFO" addictivity="false" name="com.github.nosan.embedded.cassandra.Cassandra">
+    <logger level="INFO" additivity="false" name="com.github.nosan.embedded.cassandra.Cassandra">
         <appender-ref ref="CASSANDRA"/>
     </logger>
     <root level="INFO">
