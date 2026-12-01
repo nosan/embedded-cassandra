@@ -81,7 +81,7 @@ class DefaultCassandraDatabaseFactory implements CassandraDatabaseFactory {
 
 	@Override
 	public CassandraDatabase create(Path workingDirectory) throws Exception {
-		CassandraConfigFile configFile = new CassandraConfigFile(workingDirectory,
+		CassandraConfigFile configFile = CassandraConfigFile.of(workingDirectory,
 				this.systemProperties.get(CONFIG_SYSTEM_PROPERTY));
 		CassandraConfiguration configuration = new CassandraConfiguration(configFile.read(), getSystemProperties());
 		for (CassandraConfigurationProcessor processor : getProcessors()) {

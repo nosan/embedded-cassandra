@@ -45,6 +45,10 @@ final class CassandraConfigFile {
 
 	private final Resource resource;
 
+	private CassandraConfigFile(Resource resource) {
+		this.resource = resource;
+	}
+
 	/**
 	 * Creates a new {@link CassandraConfigFile} from the value of the
 	 * {@code cassandra.config} system property.
@@ -54,10 +58,11 @@ final class CassandraConfigFile {
 	 * {@code null}, {@code conf/cassandra.yaml} inside the working directory is used.
 	 * @param workingDirectory the working directory
 	 * @param location the configuration file location, may be {@code null}
+	 * @return a new configuration file
 	 * @throws MalformedURLException if the location cannot be converted to a URL
 	 */
-	CassandraConfigFile(Path workingDirectory, Object location) throws MalformedURLException {
-		this.resource = getResource(workingDirectory, location);
+	static CassandraConfigFile of(Path workingDirectory, Object location) throws MalformedURLException {
+		return new CassandraConfigFile(getResource(workingDirectory, location));
 	}
 
 	/**
@@ -92,7 +97,7 @@ final class CassandraConfigFile {
 		return file;
 	}
 
-	private Resource getResource(Path workingDirectory, Object location) throws MalformedURLException {
+	private static Resource getResource(Path workingDirectory, Object location) throws MalformedURLException {
 		if (location instanceof Resource) {
 			return (Resource) location;
 		}
