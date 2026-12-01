@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -96,9 +97,16 @@ class DefaultCassandra implements Cassandra {
 		this.settings = null;
 		this.running = false;
 		this.database = null;
+		log.info("Starting Cassandra '{}' (version {}) in '{}'", this.name, this.version, this.workingDirectory);
+		long start = System.nanoTime();
 		init();
 		doStart();
 		await();
+		if (log.isInfoEnabled()) {
+			double seconds = (System.nanoTime() - start) / 1e9;
+			log.info("Cassandra '{}' started in {} s. {}", this.name, String.format(Locale.ROOT, "%.1f", seconds),
+					describeNativeTransport(this.settings));
+		}
 		// if the database process exits on its own (e.g. crashes), clean up; ignore exits
 		// of previous processes
 		CassandraDatabase database = this.database;
@@ -190,6 +198,7 @@ class DefaultCassandra implements Cassandra {
 			}
 			CassandraDatabase database = this.database;
 			if (database != null) {
+				log.info("Stopping Cassandra '{}'...", this.name);
 				try {
 					database.stop();
 				}
@@ -202,12 +211,16 @@ class DefaultCassandra implements Cassandra {
 			this.started = false;
 			this.running = false;
 			this.database = null;
+			if (database != null) {
+				log.info("Cassandra '{}' stopped", this.name);
+			}
 		}
 	}
 
 	private void onExit(CassandraDatabase database) {
 		synchronized (this.lock) {
 			if (this.database == database) {
+				log.warn("Cassandra '{}' exited unexpectedly. Cleaning up...", this.name);
 				doStop();
 			}
 		}
@@ -267,6 +280,21 @@ class DefaultCassandra implements Cassandra {
 			}
 			throw new CassandraException(String.format("Unable to await %s. Caused by: %s", this, ex), ex);
 		}
+	}
+
+	private static String describeNativeTransport(Settings settings) {
+		if (!settings.isNativeTransportEnabled()) {
+			return "Native transport is disabled";
+		}
+		StringBuilder message = new StringBuilder("Listening for CQL clients on ");
+		message.append((settings.getAddress() != null) ? settings.getAddress().getHostAddress() : "<unknown>");
+		if (settings.getPort() != null) {
+			message.append(':').append(settings.getPort());
+		}
+		if (settings.getSslPort() != null) {
+			message.append(" (SSL port: ").append(settings.getSslPort()).append(')');
+		}
+		return message.toString();
 	}
 
 	private void addShutdownHook() {

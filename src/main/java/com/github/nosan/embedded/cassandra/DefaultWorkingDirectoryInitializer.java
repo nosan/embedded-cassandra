@@ -26,6 +26,9 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.github.nosan.embedded.cassandra.commons.FileUtils;
 
 /**
@@ -39,6 +42,8 @@ import com.github.nosan.embedded.cassandra.commons.FileUtils;
  * @since 4.0.0
  */
 public class DefaultWorkingDirectoryInitializer implements WorkingDirectoryInitializer {
+
+	private static final Logger log = LoggerFactory.getLogger(DefaultWorkingDirectoryInitializer.class);
 
 	private static final Set<String> SKIP_DIRECTORIES = Collections
 		.unmodifiableSet(new LinkedHashSet<>(Arrays.asList("javadoc", "doc", "licenses")));
@@ -77,6 +82,7 @@ public class DefaultWorkingDirectoryInitializer implements WorkingDirectoryIniti
 		Objects.requireNonNull(version, "Version must not be null");
 		Path cassandraDirectory = this.cassandraDirectoryProvider.getDirectory(version);
 		Objects.requireNonNull(cassandraDirectory, "Cassandra Directory must not be null");
+		log.debug("Copying Apache Cassandra {} from '{}' to '{}'", version, cassandraDirectory, workingDirectory);
 		this.copyStrategy.copy(cassandraDirectory, workingDirectory);
 	}
 

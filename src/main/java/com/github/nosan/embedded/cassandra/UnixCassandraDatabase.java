@@ -74,11 +74,15 @@ class UnixCassandraDatabase extends AbstractCassandraDatabase {
 		processBuilder.directory(getWorkingDirectory().toFile());
 		processBuilder.environment().putAll(getEnvironmentVariables());
 		long pid = process.getPid();
-		if (pid > 0 && kill(processBuilder, pid) == 0 && process.waitFor(10, TimeUnit.SECONDS)) {
-			return;
-		}
-		if (pid > 0 && sigkill(processBuilder, pid) == 0 && process.waitFor(10, TimeUnit.SECONDS)) {
-			return;
+		if (pid > 0) {
+			if (kill(processBuilder, pid) == 0 && process.waitFor(10, TimeUnit.SECONDS)) {
+				return;
+			}
+			log.warn("[{}] Process {} did not stop gracefully within 10 seconds. Sending SIGKILL...", getName(), pid);
+			if (sigkill(processBuilder, pid) == 0 && process.waitFor(10, TimeUnit.SECONDS)) {
+				return;
+			}
+			log.warn("[{}] Process {} could not be killed. Destroying it...", getName(), pid);
 		}
 		process.destroy();
 	}
