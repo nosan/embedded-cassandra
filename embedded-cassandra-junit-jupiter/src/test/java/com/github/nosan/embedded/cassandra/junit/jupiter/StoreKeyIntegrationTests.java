@@ -70,7 +70,7 @@ class StoreKeyIntegrationTests {
 
 		@Override
 		public void configure(CassandraBuilder builder) {
-			builder.configure(new TestCassandraConfigurator());
+			builder.configure(new EmbeddedCassandra.Defaults());
 		}
 
 		@Test

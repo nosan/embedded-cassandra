@@ -50,9 +50,13 @@ class UsageIntegrationTests {
 
 	// end::usage[]
 	@Test
-	void usesDefaultPort(Cassandra cassandra) {
-		assertThat(cassandra.getSettings().getPort()).isEqualTo(9042);
+	void usesDefaults(Cassandra cassandra) {
+		Settings settings = cassandra.getSettings();
+		assertThat(settings.getJvmOptions()).contains("-Xmx512m");
+		assertThat(String.valueOf(settings.getConfigProperties().get("native_transport_port")))
+			.isEqualTo(String.valueOf(settings.getPort()));
 	}
+
 	// tag::usage[]
 
 }

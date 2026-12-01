@@ -20,15 +20,17 @@ import com.github.nosan.embedded.cassandra.CassandraBuilder;
 import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
 
 /**
- * A configurator for {@link CustomCassandra}: random ports and a custom name.
+ * A configurator for {@link CustomCassandra}: the defaults and a custom name.
  *
  * @author Dmytro Nosan
  */
+// tag::configurator[]
 public class CustomConfigurator implements CassandraBuilderConfigurator {
 
 	@Override
 	public void configure(CassandraBuilder builder) {
-		builder.configure(new TestCassandraConfigurator()).name("custom");
+		builder.configure(new EmbeddedCassandra.Defaults()).name("custom");
 	}
 
 }
+// end::configurator[]

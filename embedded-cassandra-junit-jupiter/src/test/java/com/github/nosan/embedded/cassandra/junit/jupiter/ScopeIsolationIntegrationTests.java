@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * @author Dmytro Nosan
  */
-@EmbeddedCassandra(configurator = TestCassandraConfigurator.class, scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
+@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
 class ScopeIsolationIntegrationTests {
 
 	private final Cassandra sessionCassandra;
@@ -45,7 +45,7 @@ class ScopeIsolationIntegrationTests {
 	}
 
 	@Nested
-	@EmbeddedCassandra(configurator = TestCassandraConfigurator.class, scope = EmbeddedCassandra.Scope.TEST_CLASS)
+	@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.TEST_CLASS)
 	class ClassScope {
 
 		@Test

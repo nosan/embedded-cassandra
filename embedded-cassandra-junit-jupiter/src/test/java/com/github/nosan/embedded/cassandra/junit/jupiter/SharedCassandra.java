@@ -23,7 +23,7 @@ package com.github.nosan.embedded.cassandra.junit.jupiter;
  * @author Dmytro Nosan
  */
 // tag::shared-cassandra[]
-@EmbeddedCassandra(configurator = TestCassandraConfigurator.class, scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
+@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
 public interface SharedCassandra {
 
 }

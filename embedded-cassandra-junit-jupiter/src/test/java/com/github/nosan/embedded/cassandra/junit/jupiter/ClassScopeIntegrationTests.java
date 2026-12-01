@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dmytro Nosan
  */
 // tag::class-scope[]
-@EmbeddedCassandra(configurator = TestCassandraConfigurator.class)
+@EmbeddedCassandra
 class ClassScopeIntegrationTests {
 
 	// end::class-scope[]

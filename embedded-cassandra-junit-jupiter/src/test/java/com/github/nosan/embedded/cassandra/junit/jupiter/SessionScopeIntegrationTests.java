@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dmytro Nosan
  */
 // tag::session-scope[]
-@EmbeddedCassandra(configurator = TestCassandraConfigurator.class, scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
+@EmbeddedCassandra(scope = EmbeddedCassandra.Scope.LAUNCHER_SESSION)
 class SessionScopeIntegrationTests {
 
 	// end::session-scope[]

@@ -28,13 +28,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import com.github.nosan.embedded.cassandra.Cassandra;
 import com.github.nosan.embedded.cassandra.CassandraBuilder;
 import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
+import com.github.nosan.embedded.cassandra.RandomPortsCassandraConfigurator;
+import com.github.nosan.embedded.cassandra.TestCassandraConfigurator;
 
 /**
  * Starts an embedded {@link Cassandra} for a JUnit Jupiter test class.
  * <p>
  * Cassandra is built by a {@link CassandraBuilder} customized by the
- * {@link #configurator() configurator}. Tests get it by declaring a {@link Cassandra}
- * parameter:
+ * {@link #configurator() configurator}, by default {@link Defaults}: a disposable node
+ * ({@link TestCassandraConfigurator}) on random ports
+ * ({@link RandomPortsCassandraConfigurator}). Tests get it by declaring a
+ * {@link Cassandra} parameter:
  *
  * <pre class="code">
  * &#064;EmbeddedCassandra
@@ -77,8 +81,9 @@ public @interface EmbeddedCassandra {
 
 	/**
 	 * The configurator that customizes the {@link CassandraBuilder}. It must have a
-	 * no-argument constructor. The default, {@link Defaults}, keeps the defaults of the
-	 * builder.
+	 * no-argument constructor. Defaults to {@link Defaults}. A configurator replaces the
+	 * defaults; to build on them, apply {@link Defaults} first:
+	 * {@code builder.configure(new EmbeddedCassandra.Defaults())}.
 	 * @return the configurator
 	 */
 	Class<? extends CassandraBuilderConfigurator> configurator() default Defaults.class;
@@ -116,12 +121,15 @@ public @interface EmbeddedCassandra {
 	}
 
 	/**
-	 * The default configurator, which keeps the defaults of the {@link CassandraBuilder}.
+	 * The default configurator: a disposable node ({@link TestCassandraConfigurator}) on
+	 * random ports ({@link RandomPortsCassandraConfigurator}), because several Cassandras
+	 * may run at the same time, e.g. one of the launcher session and one of a test class.
 	 */
 	final class Defaults implements CassandraBuilderConfigurator {
 
 		@Override
 		public void configure(CassandraBuilder builder) {
+			builder.configure(new TestCassandraConfigurator()).configure(new RandomPortsCassandraConfigurator());
 		}
 
 	}
