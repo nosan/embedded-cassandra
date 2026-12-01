@@ -37,27 +37,35 @@ Annotate the class, and add a `Cassandra` parameter to any test that needs it:
 
 [source,java,indent=0]
 ----
-include::{jupiter-sources}/SessionScopeIntegrationTests.java[tag=usage]
+include::{jupiter-sources}/UsageIntegrationTests.java[tag=usage]
 ----
 
-By default, Cassandra starts once and is shared by every test class in the run that uses the same configuration.
-It stops when all tests have finished.
-That's the fastest option, because Cassandra takes a few seconds to start.
+Cassandra starts before the first test of the class, and stops after the last one.
 
-IMPORTANT: Tests then see each other's data, so give each test class its own keyspace, or clean up your
-tables before each test.
+IMPORTANT: The tests of a class share one Cassandra, and so see each other's data.
+Make them independent, e.g., by cleaning up your tables before each test.
 
 [[junit-jupiter-scopes]]
 == Scopes
 
-If sharing isn't what you want, pick a different `scope`:
+The `scope` decides how long Cassandra lives:
 
-* `SESSION` (the default): one Cassandra for the whole test run, shared by all classes with the same configuration.
-* `CLASS`: a fresh Cassandra for each test class, stopped after its last test.
+* `CLASS` (the default): a fresh Cassandra for each test class, stopped after its last test.
 * `METHOD`: a fresh Cassandra for every single test.
+* `SESSION`: one Cassandra for the whole test run, shared by all test classes with the same configurator.
 
 WARNING: With `METHOD`, every test waits for Cassandra to start. Use it only when you really need a clean database
 each time.
+
+`SESSION` is the fastest, because Cassandra starts only once, no matter how many test classes use it:
+
+[source,java,indent=0]
+----
+include::{jupiter-sources}/SessionScopeIntegrationTests.java[tag=session-scope]
+----
+
+All test classes with this annotation share the same Cassandra, and it stops when all tests have finished.
+Give each test class its own keyspace, so they don't see each other's data.
 
 [[junit-jupiter-configuration]]
 == Configuration
