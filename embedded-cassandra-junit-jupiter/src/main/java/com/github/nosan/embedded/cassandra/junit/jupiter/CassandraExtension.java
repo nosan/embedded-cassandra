@@ -16,20 +16,10 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
-import java.lang.annotation.Annotation;
-import java.lang.reflect.AnnotatedElement;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
 import org.junit.jupiter.api.extension.BeforeAllCallback;
-import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ExtensionContext.Namespace;
-import org.junit.jupiter.api.extension.ExtensionContext.Store;
 import org.junit.jupiter.api.extension.ExtensionContext.StoreScope;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolver;
@@ -41,8 +31,8 @@ import com.github.nosan.embedded.cassandra.CassandraBuilder;
 import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
 
 /**
- * JUnit Jupiter extension that starts an embedded {@link Cassandra} for test classes and
- * test methods annotated with {@link EmbeddedCassandra @EmbeddedCassandra}, and resolves
+ * JUnit Jupiter extension that starts an embedded {@link Cassandra} for test classes
+ * annotated with {@link EmbeddedCassandra @EmbeddedCassandra}, and resolves
  * {@link Cassandra} parameters.
  * <p>
  * Cassandra is kept in an {@link ExtensionContext.Store} that matches its
@@ -55,19 +45,13 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * @see EmbeddedCassandra
  * @since 5.1.0
  */
-public final class CassandraExtension implements BeforeAllCallback, BeforeEachCallback, ParameterResolver {
+public final class CassandraExtension implements BeforeAllCallback, ParameterResolver {
 
 	private static final Namespace NAMESPACE = Namespace.create(CassandraExtension.class);
 
 	@Override
 	public void beforeAll(ExtensionContext context) {
-		// start a class or session Cassandra before the first test of the class
-		findClassAnnotation(context).filter((annotation) -> annotation.scope() != EmbeddedCassandra.Scope.METHOD)
-			.ifPresent((annotation) -> getCassandra(context, annotation.configurator(), annotation.scope()));
-	}
-
-	@Override
-	public void beforeEach(ExtensionContext context) {
+		// start Cassandra before the first test of the class
 		getCassandra(context);
 	}
 
@@ -82,131 +66,38 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 	}
 
 	private static Cassandra getCassandra(ExtensionContext context) {
-		// an annotation on the test method takes precedence over one on the test class,
-		// and always starts Cassandra for that method only
-		Optional<EmbeddedCassandra> methodAnnotation = context.getTestMethod()
-			.flatMap(CassandraExtension::findAnnotation);
-		if (methodAnnotation.isPresent()) {
-			return getCassandra(context, methodAnnotation.get().configurator(), EmbeddedCassandra.Scope.METHOD);
-		}
-		EmbeddedCassandra classAnnotation = findClassAnnotation(context)
-			.orElseThrow(() -> new ExtensionConfigurationException(
-					"@EmbeddedCassandra is not present on " + context.getRequiredTestClass()));
-		return getCassandra(context, classAnnotation.configurator(), classAnnotation.scope());
-	}
-
-	private static Cassandra getCassandra(ExtensionContext context,
-			Class<? extends CassandraBuilderConfigurator> configurator, EmbeddedCassandra.Scope scope) {
-		// a store also sees the values of its parent stores, up to the session store,
-		// so the key includes the scope: otherwise a method or class Cassandra would
-		// reuse a session one
-		return getStore(context, scope).getOrComputeIfAbsent(new Key(scope, configurator),
-				(key) -> start(key.configurator), RunningCassandra.class).cassandra;
-	}
-
-	/**
-	 * Finds the annotation on the test class or, for a {@code @Nested} test class, on its
-	 * enclosing classes.
-	 */
-	private static Optional<EmbeddedCassandra> findClassAnnotation(ExtensionContext context) {
 		Class<?> testClass = context.getRequiredTestClass();
-		checkDeclaredOnce(testClass);
-		context.getEnclosingTestClasses().forEach(CassandraExtension::checkDeclaredOnce);
-		return AnnotationSupport.findAnnotation(testClass, EmbeddedCassandra.class, context.getEnclosingTestClasses());
-	}
-
-	/**
-	 * Fails if {@code @EmbeddedCassandra} is declared more than once, directly or via
-	 * composed annotations, on the class, its interfaces or its superclasses, because
-	 * only one of them could be used.
-	 */
-	private static void checkDeclaredOnce(Class<?> type) {
-		for (Class<?> candidate = type; candidate != null
-				&& candidate != Object.class; candidate = candidate.getSuperclass()) {
-			checkDeclaredOnce((AnnotatedElement) candidate);
-			for (Class<?> ifc : candidate.getInterfaces()) {
-				checkDeclaredOnce(ifc);
-			}
+		EmbeddedCassandra annotation = AnnotationSupport
+			.findAnnotation(testClass, EmbeddedCassandra.class, context.getEnclosingTestClasses())
+			.orElseThrow(
+					() -> new ExtensionConfigurationException("@EmbeddedCassandra is not present on " + testClass));
+		if (annotation.scope() == EmbeddedCassandra.Scope.SESSION) {
+			// test classes with the same configurator share Cassandra
+			return context.getStore(StoreScope.LAUNCHER_SESSION, NAMESPACE)
+				.getOrComputeIfAbsent(annotation.configurator(), CassandraExtension::start,
+						RunningCassandra.class).cassandra;
 		}
-	}
-
-	private static void checkDeclaredOnce(AnnotatedElement element) {
-		List<Annotation> declared = Arrays.stream(element.getDeclaredAnnotations())
-			.filter((annotation) -> annotation instanceof EmbeddedCassandra
-					|| AnnotationSupport.isAnnotated(annotation.annotationType(), EmbeddedCassandra.class))
-			.collect(Collectors.toList());
-		if (declared.size() > 1) {
-			throw new ExtensionConfigurationException(String.format(
-					"@EmbeddedCassandra must be declared only once, directly or via a composed annotation,"
-							+ " but %s has: %s",
-					element,
-					declared.stream()
-						.map((annotation) -> "@" + annotation.annotationType().getSimpleName())
-						.collect(Collectors.joining(", "))));
+		ExtensionContext classContext = context;
+		while (classContext.getTestMethod().isPresent()) {
+			classContext = classContext.getParent().orElseThrow();
 		}
-	}
-
-	private static Optional<EmbeddedCassandra> findAnnotation(AnnotatedElement element) {
-		checkDeclaredOnce(element);
-		return AnnotationSupport.findAnnotation(element, EmbeddedCassandra.class);
-	}
-
-	/**
-	 * Returns the store that holds Cassandra; JUnit closes it, and so stops Cassandra, at
-	 * the end of the scope.
-	 */
-	private static Store getStore(ExtensionContext context, EmbeddedCassandra.Scope scope) {
-		switch (scope) {
-			case METHOD:
-				return context.getStore(NAMESPACE);
-			case CLASS:
-				ExtensionContext classContext = context;
-				while (classContext.getTestMethod().isPresent()) {
-					classContext = classContext.getParent().orElseThrow();
-				}
-				return classContext.getStore(NAMESPACE);
-			default:
-				return context.getStore(StoreScope.LAUNCHER_SESSION, NAMESPACE);
+		if (!AnnotationSupport.isAnnotated(testClass, EmbeddedCassandra.class)) {
+			// a @Nested test class without an annotation uses the Cassandra of its
+			// enclosing class
+			return getCassandra(classContext.getParent().orElseThrow());
 		}
+		// the key is the test class: a store also sees the values of its parent stores,
+		// which must not be reused, e.g. the Cassandra of an enclosing class with the
+		// same configurator
+		return classContext.getStore(NAMESPACE)
+			.getOrComputeIfAbsent(testClass, (key) -> start(annotation.configurator()),
+					RunningCassandra.class).cassandra;
 	}
 
 	private static RunningCassandra start(Class<? extends CassandraBuilderConfigurator> configurator) {
 		Cassandra cassandra = new CassandraBuilder().configure(ReflectionSupport.newInstance(configurator)).build();
 		cassandra.start();
 		return new RunningCassandra(cassandra);
-	}
-
-	/**
-	 * Identifies a Cassandra in a store by its scope and configurator.
-	 */
-	private static final class Key {
-
-		private final EmbeddedCassandra.Scope scope;
-
-		private final Class<? extends CassandraBuilderConfigurator> configurator;
-
-		private Key(EmbeddedCassandra.Scope scope, Class<? extends CassandraBuilderConfigurator> configurator) {
-			this.scope = scope;
-			this.configurator = configurator;
-		}
-
-		@Override
-		public boolean equals(Object other) {
-			if (this == other) {
-				return true;
-			}
-			if (other == null || getClass() != other.getClass()) {
-				return false;
-			}
-			Key key = (Key) other;
-			return this.scope == key.scope && this.configurator.equals(key.configurator);
-		}
-
-		@Override
-		public int hashCode() {
-			return Objects.hash(this.scope, this.configurator);
-		}
-
 	}
 
 	/**

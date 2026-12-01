@@ -27,7 +27,7 @@ import java.lang.annotation.Target;
  * @author Dmytro Nosan
  */
 // tag::composed-annotation[]
-@Target({ ElementType.TYPE, ElementType.METHOD })
+@Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @EmbeddedCassandra(configurator = CustomConfigurator.class)
 public @interface CustomCassandra {

@@ -17,6 +17,7 @@
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
 import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
@@ -27,7 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests for {@link EmbeddedCassandra} with the
- * {@link EmbeddedCassandra.Scope#CLASS class} scope, and annotations on test methods.
+ * {@link EmbeddedCassandra.Scope#CLASS class} scope, and {@code @Nested} test classes
+ * with their own annotation.
  *
  * @author Dmytro Nosan
  */
@@ -60,31 +62,35 @@ class ClassScopeIntegrationTests {
 	}
 
 	// tag::class-scope[]
-	@Test
-	// end::class-scope[]
-	@Order(3)
-	// tag::class-scope[]
+	@Nested
 	@EmbeddedCassandra(configurator = CustomConfigurator.class)
-	void startsAnotherCassandraForThisMethod(Cassandra cassandra) {
-		// end::class-scope[]
-		// the Cassandra of the class keeps running next to the one of this method
-		assertThat(cassandra).isNotSameAs(classCassandra);
-		assertThat(cassandra.isRunning()).isTrue();
-		assertThat(classCassandra.isRunning()).isTrue();
-		assertThat(cassandra.getSettings().getPort()).isNotEqualTo(classCassandra.getSettings().getPort());
-		// tag::class-scope[]
-		assertThat(cassandra.getName()).isEqualTo("custom");
+	class CustomCassandraTests {
+
+		@Test
+		void startsAnotherCassandra(Cassandra cassandra) {
+			// end::class-scope[]
+			// the Cassandra of the enclosing class keeps running next to this one
+			assertThat(cassandra).isNotSameAs(classCassandra);
+			assertThat(cassandra.isRunning()).isTrue();
+			assertThat(classCassandra.isRunning()).isTrue();
+			assertThat(cassandra.getSettings().getPort()).isNotEqualTo(classCassandra.getSettings().getPort());
+			// tag::class-scope[]
+			assertThat(cassandra.getName()).isEqualTo("custom");
+		}
+
 	}
 
 	// end::class-scope[]
 	// tag::composed-annotation[]
-	@Test
-	// end::composed-annotation[]
-	@Order(4)
-	// tag::composed-annotation[]
+	@Nested
 	@CustomCassandra
-	void composedAnnotation(Cassandra cassandra) {
-		assertThat(cassandra.getName()).isEqualTo("custom");
+	class ComposedAnnotationTests {
+
+		@Test
+		void composedAnnotation(Cassandra cassandra) {
+			assertThat(cassandra.getName()).isEqualTo("custom");
+		}
+
 	}
 
 	// end::composed-annotation[]

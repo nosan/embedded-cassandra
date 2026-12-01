@@ -68,6 +68,19 @@ class NestedClassIntegrationTests {
 		}
 
 	}
+
+	@Nested
+	@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
+	class SameAnnotationNestedTests {
+
+		@Test
+		void startsAnotherCassandra(Cassandra cassandra) {
+			assertThat(cassandra).isNotSameAs(enclosingCassandra);
+			assertThat(cassandra.isRunning()).isTrue();
+			assertThat(enclosingCassandra.isRunning()).isTrue();
+		}
+
+	}
 	// tag::nested[]
 
 }

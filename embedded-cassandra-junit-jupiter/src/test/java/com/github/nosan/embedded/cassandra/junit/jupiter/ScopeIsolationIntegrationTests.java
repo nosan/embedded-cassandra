@@ -16,11 +16,8 @@
 
 package com.github.nosan.embedded.cassandra.junit.jupiter;
 
-import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
 
 import com.github.nosan.embedded.cassandra.Cassandra;
 
@@ -33,24 +30,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * @author Dmytro Nosan
  */
 @EmbeddedCassandra(configurator = RandomPortsConfigurator.class, scope = EmbeddedCassandra.Scope.SESSION)
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ScopeIsolationIntegrationTests {
 
 	private static Cassandra sessionCassandra;
 
 	@Test
-	@Order(1)
 	void sessionCassandra(Cassandra cassandra) {
 		sessionCassandra = cassandra;
 		assertThat(cassandra.isRunning()).isTrue();
-	}
-
-	@Test
-	@Order(2)
-	@EmbeddedCassandra(configurator = RandomPortsConfigurator.class)
-	void methodAnnotationStartsFreshCassandra(Cassandra cassandra) {
-		assertThat(cassandra).isNotSameAs(sessionCassandra);
-		assertThat(sessionCassandra.isRunning()).isTrue();
 	}
 
 	@Nested

@@ -30,7 +30,7 @@ import com.github.nosan.embedded.cassandra.CassandraBuilder;
 import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
 
 /**
- * Starts an embedded {@link Cassandra} for a JUnit Jupiter test class or test method.
+ * Starts an embedded {@link Cassandra} for a JUnit Jupiter test class.
  * <p>
  * Cassandra is built by a {@link CassandraBuilder} customized by the
  * {@link #configurator() configurator}. Tests get it by declaring a {@link Cassandra}
@@ -49,14 +49,13 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * }
  * </pre>
  * <p>
- * On a test class, the {@link #scope() scope} defines how long Cassandra lives. On a test
- * method, the annotation takes precedence over the one on its class, and Cassandra is
- * started for that method only.
+ * The {@link #scope() scope} defines how long Cassandra lives. For tests that need a
+ * different Cassandra, use a {@code @Nested} test class with its own annotation.
  * <p>
- * Cassandra instances are identified by their scope and {@link #configurator()
- * configurator}: in the {@link Scope#SESSION session} scope, test classes with the same
- * configurator share Cassandra. Different configurators start separate instances, which
- * can run at the same time if they use different ports.
+ * In the {@link Scope#CLASS class} scope, every annotated class gets its own Cassandra.
+ * In the {@link Scope#SESSION session} scope, test classes with the same
+ * {@link #configurator() configurator} share Cassandra, and different configurators start
+ * separate instances. Instances can run at the same time if they use different ports.
  * <p>
  * The annotation is inherited by subclasses and {@code @Nested} test classes, and can be
  * used as a meta-annotation, to define a composed annotation for a preconfigured
@@ -66,7 +65,7 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * @see CassandraExtension
  * @since 5.1.0
  */
-@Target({ ElementType.TYPE, ElementType.METHOD, ElementType.ANNOTATION_TYPE })
+@Target({ ElementType.TYPE, ElementType.ANNOTATION_TYPE })
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @Inherited
@@ -84,10 +83,6 @@ public @interface EmbeddedCassandra {
 	/**
 	 * The lifecycle of Cassandra: when it is started and stopped, and which tests share
 	 * it. Defaults to {@link Scope#CLASS}.
-	 * <p>
-	 * The scope is only used when the annotation is on a test class. On a test method,
-	 * Cassandra is always started before that method and stopped after it, like with
-	 * {@link Scope#METHOD}.
 	 * @return the lifecycle of Cassandra
 	 */
 	Scope scope() default Scope.CLASS;
@@ -102,13 +97,6 @@ public @interface EmbeddedCassandra {
 		 * the class, and stopped after the last one. This is the default.
 		 */
 		CLASS,
-
-		/**
-		 * Cassandra is started before each test method, and stopped after it, so every
-		 * test gets a fresh Cassandra. This is the slowest scope, because every test
-		 * waits for Cassandra to start.
-		 */
-		METHOD,
 
 		/**
 		 * Cassandra is started before the first test that needs it, shared by all test
