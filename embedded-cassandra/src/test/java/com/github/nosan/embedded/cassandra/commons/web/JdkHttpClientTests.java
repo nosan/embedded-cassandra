@@ -24,6 +24,7 @@ import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.Charset;
@@ -192,7 +193,8 @@ class JdkHttpClientTests {
 	@Test
 	void CONNECT_TIMEOUT() {
 		assertThatThrownBy(() -> httpClient.send(new HttpRequest(URI.create("http://example.com:81/"))))
-			.hasStackTraceContaining("connect timed out");
+			.isInstanceOf(SocketTimeoutException.class)
+			.hasMessageMatching("(?i)connect timed out");
 	}
 
 	@Test
