@@ -26,7 +26,8 @@ import java.time.Duration;
  * <p>
  * Every working directory is created in {@code target/embedded-cassandra} and is kept if
  * Cassandra fails, so that its logs and configuration can be inspected (the CI build
- * uploads them when it fails).
+ * uploads them when it fails). Cassandra waits only one second for gossip from other
+ * nodes, instead of the 30 seconds by default.
  *
  * @author Dmytro Nosan
  */
@@ -42,7 +43,8 @@ final class TestCassandraBuilderConfigurator implements CassandraBuilderConfigur
 		builder
 			.workingDirectory(
 					() -> Files.createTempDirectory(Files.createDirectories(WORKING_DIRECTORIES), "cassandra-"))
-			.workingDirectoryDestroyer(WorkingDirectoryDestroyer.keepOnFailure());
+			.workingDirectoryDestroyer(WorkingDirectoryDestroyer.keepOnFailure())
+			.addSystemProperty("cassandra.ring_delay_ms", 1000);
 		if (System.getenv("CI") != null) {
 			builder.startupTimeout(Duration.ofMinutes(10));
 			builder.jvmOptions("-Xms512m", "-Xmx512m");

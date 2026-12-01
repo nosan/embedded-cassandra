@@ -197,6 +197,12 @@ public class CassandraExamples {
 		// end::startup-timeout[]
 	}
 
+	private void ringDelay() {
+		// tag::ring-delay[]
+		new CassandraBuilder().addSystemProperty("cassandra.ring_delay_ms", 1000).build();
+		// end::ring-delay[]
+	}
+
 	private void proxy() {
 		// tag::proxy[]
 		new CassandraBuilder()
