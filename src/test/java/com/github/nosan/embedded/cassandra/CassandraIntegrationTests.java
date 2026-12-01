@@ -19,14 +19,15 @@ package com.github.nosan.embedded.cassandra;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.io.Writer;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -41,6 +42,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
+import org.yaml.snakeyaml.Yaml;
 
 import com.github.nosan.embedded.cassandra.commons.ClassPathResource;
 import com.github.nosan.embedded.cassandra.commons.FileSystemResource;
@@ -308,17 +310,24 @@ class CassandraIntegrationTests {
 	 * Creates a copy of {@code cassandra.yaml} in which all ports and the seed are random
 	 * ({@code 0}).
 	 */
+	@SuppressWarnings("unchecked")
 	private static Path createRandomPortsConfigFile(Path directory) throws IOException {
-		String config;
+		Map<String, Object> config;
 		try (InputStream inputStream = new ClassPathResource("cassandra.yaml").getInputStream()) {
-			config = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+			config = new Yaml().load(inputStream);
 		}
-		String randomConfig = config
-			.replaceAll("(?m)^(storage_port|ssl_storage_port|native_transport_port): \\d+$", "$1: 0")
-			.replaceAll("(?m)^(\\s+- seeds: \"127\\.0\\.0\\.1):\\d+\"$", "$1:0\"");
-		assertThat(randomConfig).doesNotContain("storage_port: 7000", "ssl_storage_port: 7001",
-				"native_transport_port: 9042", "127.0.0.1:7000");
-		return Files.writeString(directory.resolve("cassandra.yaml"), randomConfig);
+		assertThat(config).containsKeys("storage_port", "ssl_storage_port", "native_transport_port", "seed_provider");
+		config.put("storage_port", 0);
+		config.put("ssl_storage_port", 0);
+		config.put("native_transport_port", 0);
+		List<Map<String, Object>> seedProviders = (List<Map<String, Object>>) config.get("seed_provider");
+		List<Map<String, Object>> parameters = (List<Map<String, Object>>) seedProviders.get(0).get("parameters");
+		parameters.get(0).put("seeds", "127.0.0.1:0");
+		Path file = directory.resolve("cassandra.yaml");
+		try (Writer writer = Files.newBufferedWriter(file)) {
+			new Yaml().dump(config, writer);
+		}
+		return file;
 	}
 
 	private static Map<String, Object> clientEncryptionOptions() {
