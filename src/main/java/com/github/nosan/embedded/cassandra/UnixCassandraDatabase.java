@@ -94,7 +94,7 @@ class UnixCassandraDatabase extends AbstractCassandraDatabase {
 	}
 
 	ProcessWrapper start(String name, ProcessBuilder processBuilder) throws IOException {
-		log.info("[{}] {}", name, String.join(" ", processBuilder.command()));
+		log.info("[{}] Executing: {}", name, String.join(" ", processBuilder.command()));
 		return new DefaultProcessWrapper(name, processBuilder.start());
 	}
 

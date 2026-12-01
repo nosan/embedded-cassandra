@@ -139,12 +139,12 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 		if (Files.exists(successFile) && Files.exists(cassandraDirectory)) {
 			return cassandraDirectory;
 		}
-		log.info("Cassandra directory: ''{}'' is not found. Initializing...", cassandraDirectory);
+		log.info("Apache Cassandra {} is not found in '{}'. Initializing...", version, cassandraDirectory);
 		Files.createDirectories(downloadDirectory);
 		Path lockFile = downloadDirectory.resolve(".lock").normalize().toAbsolutePath();
 
 		try (FileLock fileLock = FileLock.of(lockFile)) {
-			log.info("Acquires a lock to the file ''{}''...", lockFile);
+			log.info("Acquiring lock on '{}'...", lockFile);
 			if (!tryLock(fileLock)) {
 				throw new IOException(String.format("Unable to provide Cassandra Directory for a version: '%s'."
 						+ " File lock could not be acquired for a file: '%s'", version, lockFile));
@@ -166,7 +166,7 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 					if (!Thread.currentThread().isInterrupted()) {
 						Files.write(successFile, Collections.singleton(ZonedDateTime.now().toString()));
 					}
-					log.info("Cassandra directory: ''{}'' is initialized.", cassandraDirectory);
+					log.info("Apache Cassandra {} is initialized in '{}'", version, cassandraDirectory);
 					return cassandraDirectory;
 				}
 				catch (Exception ex) {
@@ -228,7 +228,7 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	protected void download(HttpClient httpClient, Version version, URI uri, OutputStream os) throws IOException {
 		try (HttpResponse response = httpClient.send(new HttpRequest(uri))) {
 			if (response.getStatus() == 200) {
-				log.info("Downloading Apache Cassandra: ''{}'' from URI: ''{}''." + " It takes a while...", version,
+				log.info("Downloading Apache Cassandra {} from '{}'. This may take a while...", version,
 						response.getUri());
 				long totalBytes = response.getHeaders().getFirst("Content-Length").map(Long::parseLong).orElse(-1L);
 				long readBytes = 0;
@@ -242,7 +242,7 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 							readBytes += read;
 							int percent = (int) (readBytes * 100 / totalBytes);
 							if (percent - lastPercent >= 10 || percent == 100) {
-								log.info("{} / {} {}%", readBytes, totalBytes, percent);
+								log.info("Downloaded {} of {} bytes ({}%)", readBytes, totalBytes, percent);
 								lastPercent = percent;
 							}
 						}
@@ -308,7 +308,7 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 				.normalize()
 				.toAbsolutePath();
 			try {
-				log.info("Extracting...");
+				log.info("Extracting '{}'...", cassandraPackage.getName());
 				extract(downloadFile, extractDirectory);
 				Path cassandraHome = findCassandraHome(extractDirectory);
 				FileUtils.copy(cassandraHome, cassandraDirectory, StandardCopyOption.REPLACE_EXISTING);
@@ -324,10 +324,10 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 
 	private void verifyChecksums(HttpClient httpClient, Path archiveFile, CassandraPackage cassandraPackage)
 			throws IOException, NoSuchAlgorithmException {
-		log.info("Verifying checksum...");
+		log.info("Verifying checksum of '{}'...", cassandraPackage.getName());
 		Map<String, URI> checksums = cassandraPackage.getChecksums();
 		if (checksums.isEmpty()) {
-			log.warn("No checksum defined for ''{}'', skipping verification.", cassandraPackage.getName());
+			log.warn("No checksum defined for '{}'. Skipping verification", cassandraPackage.getName());
 			return;
 		}
 		for (Map.Entry<String, URI> checksum : checksums.entrySet()) {
@@ -347,12 +347,12 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 					else {
 						verify(actual, tokens[0]);
 					}
-					log.info("Checksums are identical");
+					log.info("{} checksum of '{}' is valid", algo, cassandraPackage.getName());
 					return;
 				}
 			}
 		}
-		log.warn("No checksum downloaded for ''{}'', skipping verification.", cassandraPackage.getName());
+		log.warn("Could not download any checksum for '{}'. Skipping verification", cassandraPackage.getName());
 	}
 
 	private void verify(String actual, String expected) {

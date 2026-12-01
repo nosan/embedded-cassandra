@@ -289,7 +289,7 @@ class WebCassandraDirectoryProviderTests {
 		assertThat(this.out.toString()).contains("Extracting");
 		assertThat(this.out.toString()).contains("Downloading");
 		assertThat(this.out.toString()).contains("Verifying checksum");
-		assertThat(this.out.toString()).contains("Checksums are identical");
+		assertThat(this.out.toString()).contains("SHA-1 checksum of 'apache-cassandra-4.0.1-bin.tar.gz' is valid");
 		assertThat(this.out.toString()).contains("100%");
 	}
 
@@ -330,7 +330,7 @@ class WebCassandraDirectoryProviderTests {
 		assertThat(this.out.toString()).contains("Downloading");
 		assertThat(this.out.toString()).contains("Verifying checksum");
 		assertThat(this.out.toString()).contains("100%");
-		assertThat(this.out.toString()).doesNotContain("Checksums are identical");
+		assertThat(this.out.toString()).doesNotContain("is valid");
 	}
 
 	@Test
@@ -351,8 +351,8 @@ class WebCassandraDirectoryProviderTests {
 		assertThat(this.out.toString()).contains("Downloading");
 		assertThat(this.out.toString()).contains("Verifying checksum");
 		assertThat(this.out.toString()).contains("100%");
-		assertThat(this.out.toString()).doesNotContain("Checksums are identical");
-		assertThat(this.out.toString()).contains("No checksum downloaded for");
+		assertThat(this.out.toString()).doesNotContain("is valid");
+		assertThat(this.out.toString()).contains("Could not download any checksum for");
 	}
 
 	@Test
@@ -371,7 +371,7 @@ class WebCassandraDirectoryProviderTests {
 		assertThat(this.out.toString()).doesNotContain("Extracting");
 		assertThat(this.out.toString()).doesNotContain("Downloading");
 		assertThat(this.out.toString()).doesNotContain("Verifying checksum");
-		assertThat(this.out.toString()).doesNotContain("Checksums are identical");
+		assertThat(this.out.toString()).doesNotContain("is valid");
 	}
 
 	@Test
@@ -558,7 +558,7 @@ class WebCassandraDirectoryProviderTests {
 				packageOf("archive.tar.gz", Collections.singletonMap("SHA-256", uri("archive.tar.gz.sha256"))));
 
 		assertDirectory(provider.getDirectory(version));
-		assertThat(this.out.toString()).contains("Checksums are identical");
+		assertThat(this.out.toString()).contains("SHA-256 checksum of 'archive.tar.gz' is valid");
 	}
 
 	@Test

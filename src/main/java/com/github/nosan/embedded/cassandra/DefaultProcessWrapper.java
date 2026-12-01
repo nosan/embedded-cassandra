@@ -159,7 +159,8 @@ final class DefaultProcessWrapper implements ProcessWrapper {
 			super(name);
 			this.is = is;
 			setDaemon(true);
-			setUncaughtExceptionHandler((thread, ex) -> log.error("Exception in thread: ''{}''", thread, ex));
+			setUncaughtExceptionHandler((thread, ex) -> log
+				.error("Unexpected error while reading output in thread '{}'", thread.getName(), ex));
 		}
 
 		@Override

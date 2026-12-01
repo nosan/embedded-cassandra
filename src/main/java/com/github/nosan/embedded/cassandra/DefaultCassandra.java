@@ -295,7 +295,7 @@ class DefaultCassandra implements Cassandra {
 			this.workingDirectoryDestroyer.destroy(this.workingDirectory, this.version);
 		}
 		catch (Exception ex) {
-			log.error("Working directory: ''{}'' could not be destroyed", this.workingDirectory, ex);
+			log.error("Could not destroy working directory '{}'", this.workingDirectory, ex);
 		}
 	}
 
