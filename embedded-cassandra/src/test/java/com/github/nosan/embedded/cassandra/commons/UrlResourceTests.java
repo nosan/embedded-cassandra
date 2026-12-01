@@ -100,6 +100,12 @@ class UrlResourceTests {
 	}
 
 	@Test
+	void notExists() throws IOException {
+		UrlResource missing = new UrlResource(getBaseUri().resolve("/missing").toURL());
+		assertThat(missing.exists()).isFalse();
+	}
+
+	@Test
 	void testEquals() throws MalformedURLException {
 		assertThat(resource.equals(resource)).isTrue();
 		assertThat(resource.equals(null)).isFalse();
@@ -116,6 +122,12 @@ class UrlResourceTests {
 	@Test
 	void testToString() {
 		assertThat(resource.toString()).contains(getBaseUri().toString());
+	}
+
+	@Test
+	void getFileNameWithoutQuery() throws MalformedURLException {
+		UrlResource resource = new UrlResource(new URL("https://example.com/conf/cassandra.yaml?token=abc"));
+		assertThat(resource.getFileName()).hasValue("cassandra.yaml");
 	}
 
 	@Test

@@ -54,7 +54,8 @@ public class UrlResource implements Resource {
 				return Optional.empty();
 			}
 		}
-		String file = this.url.getFile();
+		// the path only: getFile() also includes the query
+		String file = this.url.getPath();
 		if (!StringUtils.hasText(file)) {
 			return Optional.empty();
 		}
@@ -72,7 +73,9 @@ public class UrlResource implements Resource {
 				return false;
 			}
 		}
-		return isReadable() || isWritable();
+		// opening an output stream does not send anything to the server, so it says
+		// nothing about whether the resource exists
+		return isReadable();
 	}
 
 	@Override
