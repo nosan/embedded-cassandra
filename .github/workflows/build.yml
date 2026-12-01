@@ -1,24 +1,26 @@
 name: Build
-permissions:
-  contents: read
+
 on:
   push:
     branches:
       - master
+
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: ${{matrix.os}}
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ 'ubuntu-latest', 'macos-latest' ]
     steps:
       - name: Check Out Code
         uses: actions/checkout@v7
       - name: Set up Project
-        uses: actions/setup-java@v6
-        with:
-          java-version: 11
-          distribution: 'liberica'
+        uses: ./.github/actions/setup-project
       - name: Build
         run: ./mvnw -B clean verify
       - name: Upload Test Results

@@ -1,0 +1,48 @@
+name: Cancel Release
+run-name: Cancel Release ${{ github.event.pull_request.head.ref }}
+
+on:
+  pull_request:
+    types:
+      - closed
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  cancel:
+    name: Cancel Release
+    runs-on: 'ubuntu-latest'
+    if: >-
+      !github.event.pull_request.merged
+      && startsWith(github.event.pull_request.head.ref, 'release/')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: ${{ github.event.pull_request.head.ref }}
+      cancel-in-progress: false
+    steps:
+      - name: Delete Tag, Draft Release and Branch
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          VERSION=${BRANCH#release/}
+          for ARTIFACT in embedded-cassandra embedded-cassandra-junit-jupiter; do
+            POM="https://repo1.maven.org/maven2/com/github/nosan/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION.pom"
+            if curl -sfI "$POM" > /dev/null; then
+              echo "::error::$ARTIFACT $VERSION is on Maven Central, so the release can no longer be cancelled"
+              exit 1
+            fi
+          done
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            if [[ "$(gh release view "$VERSION" --json isDraft --jq .isDraft)" != "true" ]]; then
+              echo "::error::The GitHub release $VERSION is published, so the release can no longer be cancelled"
+              exit 1
+            fi
+            gh release delete "$VERSION" --yes
+          fi
+          gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$VERSION" || echo "Tag $VERSION does not exist"
+          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" || echo "Branch $BRANCH does not exist"

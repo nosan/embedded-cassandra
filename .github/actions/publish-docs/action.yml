@@ -1,0 +1,32 @@
+name: Publish Documentation
+description: Publishes the built reference documentation to GitHub Pages (/x.y.z), and optionally as /latest
+inputs:
+  version:
+    description: Version of the documentation, e.g. 5.0.5 or 5.0.6-SNAPSHOT
+    required: true
+  latest:
+    description: Whether to also publish it as /latest, which README.md links to (only for the most recent release)
+    required: false
+    default: 'false'
+  github-token:
+    description: Token that may push to the gh-pages branch
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Prepare /latest
+      if: ${{ inputs.latest == 'true' }}
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        rm -rf embedded-cassandra-docs/target/generated-docs/latest
+        cp -R "embedded-cassandra-docs/target/generated-docs/$VERSION" embedded-cassandra-docs/target/generated-docs/latest
+    - name: Publish Documentation
+      uses: peaceiris/actions-gh-pages@v4
+      with:
+        publish_branch: gh-pages
+        github_token: ${{ inputs.github-token }}
+        publish_dir: ./embedded-cassandra-docs/target/generated-docs
+        keep_files: true
+        enable_jekyll: true

@@ -1,0 +1,40 @@
+name: Set up Project
+description: Sets up Java and the Maven cache, and determines the version of the project
+inputs:
+  gpg-private-key:
+    description: >-
+      GPG key that signs the artifacts. If set, Maven is also configured to deploy to Maven Central, with the
+      credentials and the passphrase of the key taken from the MAVEN_USERNAME, MAVEN_CENTRAL_TOKEN and
+      MAVEN_GPG_PASSPHRASE environment variables of the deploying step.
+    required: false
+    default: ''
+outputs:
+  version:
+    description: Version of the project, e.g. 5.0.5 or 5.0.6-SNAPSHOT
+    value: ${{ steps.version.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - name: Set up Java
+      if: ${{ inputs.gpg-private-key == '' }}
+      uses: actions/setup-java@v6
+      with:
+        java-version: 11
+        distribution: 'liberica'
+        cache: 'maven'
+    - name: Set up Java for Deployment
+      if: ${{ inputs.gpg-private-key != '' }}
+      uses: actions/setup-java@v6
+      with:
+        java-version: 11
+        distribution: 'liberica'
+        cache: 'maven'
+        server-id: central
+        server-username-env-var: MAVEN_USERNAME
+        server-password-env-var: MAVEN_CENTRAL_TOKEN
+        gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+        gpg-private-key: ${{ inputs.gpg-private-key }}
+    - name: Determine Version
+      id: version
+      shell: bash
+      run: echo "version=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)" >> "$GITHUB_OUTPUT"

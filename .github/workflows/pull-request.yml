@@ -1,19 +1,24 @@
 name: Build Pull Request
-on: pull_request
+
+on:
+  pull_request:
+
 permissions:
   contents: read
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    name: Build Pull Request
+    name: Build
     runs-on: 'ubuntu-latest'
     steps:
       - name: Check Out Code
         uses: actions/checkout@v7
       - name: Set up Project
-        uses: actions/setup-java@v6
-        with:
-          java-version: 11
-          distribution: 'liberica'
+        uses: ./.github/actions/setup-project
       - name: Build
         run: ./mvnw -B clean verify
       - name: Upload Test Results

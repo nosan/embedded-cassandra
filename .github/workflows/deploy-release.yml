@@ -1,0 +1,124 @@
+name: Deploy Release
+run-name: Deploy Release ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to deploy, e.g. 5.0.5'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release/${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  ARTIFACTS: 'embedded-cassandra embedded-cassandra-junit-jupiter'
+  MAVEN_CENTRAL_URL: 'https://repo1.maven.org/maven2/com/github/nosan'
+
+jobs:
+  deploy:
+    name: Deploy Release
+    runs-on: 'ubuntu-latest'
+    steps:
+      - name: Check Out Tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - name: Set up Project
+        id: project
+        uses: ./.github/actions/setup-project
+        with:
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+      - name: Check Version
+        env:
+          TAG: ${{ inputs.tag }}
+          VERSION: ${{ steps.project.outputs.version }}
+        run: |
+          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || "$VERSION" != "$TAG" ]]; then
+            echo "::error::Tag '$TAG' has the version '$VERSION', so it is not a release tag"
+            exit 1
+          fi
+      - name: Check Release Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ inputs.tag }}
+        run: |
+          STATE=$(gh pr view "release/$VERSION" --json state --jq .state 2> /dev/null || echo "MISSING")
+          if [[ "$STATE" != "OPEN" && "$STATE" != "MERGED" ]]; then
+            echo "::error::The pull request of 'release/$VERSION' is $STATE, so the release was cancelled"
+            exit 1
+          fi
+      - name: Check Maven Central
+        id: central
+        env:
+          VERSION: ${{ inputs.tag }}
+        run: |
+          PUBLISHED=true
+          for ARTIFACT in $ARTIFACTS; do
+            if ! curl -sfI "$MAVEN_CENTRAL_URL/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION.pom" > /dev/null; then
+              PUBLISHED=false
+            fi
+          done
+          echo "Published on Maven Central: $PUBLISHED"
+          echo "published=$PUBLISHED" >> "$GITHUB_OUTPUT"
+      - name: Build
+        env:
+          PUBLISHED: ${{ steps.central.outputs.published }}
+          MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+          MAVEN_CENTRAL_TOKEN: ${{ secrets.OSSRH_TOKEN }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [[ "$PUBLISHED" == "true" ]]; then
+            ./mvnw -B clean verify
+          else
+            ./mvnw -B clean deploy -DwaitUntil=published -DwaitMaxTime=3600
+          fi
+      - name: Upload Test Results
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-test-results
+      - name: Wait for Maven Central
+        timeout-minutes: 60
+        env:
+          VERSION: ${{ inputs.tag }}
+        run: |
+          for ARTIFACT in $ARTIFACTS; do
+            URL="$MAVEN_CENTRAL_URL/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION.jar"
+            until curl -sfI "$URL" > /dev/null; do
+              echo "Waiting for $URL..."
+              sleep 30
+            done
+          done
+      - name: Publish Documentation
+        uses: ./.github/actions/publish-docs
+        with:
+          version: ${{ inputs.tag }}
+          latest: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ inputs.tag }}
+        run: |
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            gh release edit "$VERSION" --draft=false
+          else
+            gh release create "$VERSION" --title "$VERSION" --notes "" --verify-tag
+          fi
+      - name: Merge Release Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ inputs.tag }}
+        run: |
+          STATE=$(gh pr view "release/$VERSION" --json state --jq .state)
+          if [[ "$STATE" == "OPEN" ]]; then
+            gh pr ready "release/$VERSION"
+            gh pr merge "release/$VERSION" --merge --delete-branch
+          elif [[ "$STATE" != "MERGED" ]]; then
+            echo "::error::The pull request of 'release/$VERSION' is $STATE"
+            exit 1
+          fi

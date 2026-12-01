@@ -1,7 +1,6 @@
-name: "Manual Update documentation"
+name: Documentation
+run-name: Documentation ${{ inputs.ref || github.ref_name }}
 
-# Rebuilds and publishes the reference documentation of any branch or tag to GitHub Pages (/x.y.z).
-# Building a release tag also refreshes /latest, e.g. run it for the most recent release tag to (re)create /latest.
 on:
   workflow_dispatch:
     inputs:
@@ -9,10 +8,18 @@ on:
         description: 'Branch or tag to build the documentation from, e.g. 5.0.4 (default: the selected branch)'
         required: false
         type: string
+      latest:
+        description: 'Also publish it as /latest (only for the most recent release)'
+        required: false
+        type: boolean
+        default: false
+
 permissions:
   contents: write
+
 jobs:
-  build:
+  docs:
+    name: Documentation
     runs-on: 'ubuntu-latest'
     steps:
       - name: Check Out Code
@@ -20,26 +27,13 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.ref }}
       - name: Set up Project
-        uses: actions/setup-java@v6
-        with:
-          java-version: 11
-          distribution: 'liberica'
-          cache: 'maven'
+        id: project
+        uses: ./.github/actions/setup-project
       - name: Build
         run: ./mvnw -B clean verify
-      - name: Prepare Documentation
-        run: |
-          VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
-          if [[ "$VERSION" != *-SNAPSHOT ]]; then
-            echo "::notice::Publishing $VERSION as /latest"
-            rm -rf embedded-cassandra-docs/target/generated-docs/latest
-            cp -R "embedded-cassandra-docs/target/generated-docs/$VERSION" embedded-cassandra-docs/target/generated-docs/latest
-          fi
-      - name: Push Docs
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Publish Documentation
+        uses: ./.github/actions/publish-docs
         with:
-          publish_branch: gh-pages
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./embedded-cassandra-docs/target/generated-docs
-          keep_files: true
-          enable_jekyll: true
+          version: ${{ steps.project.outputs.version }}
+          latest: ${{ inputs.latest }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}

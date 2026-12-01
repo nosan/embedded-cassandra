@@ -1,0 +1,48 @@
+name: Deploy Snapshot
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-snapshot
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Snapshot
+    runs-on: 'ubuntu-latest'
+    steps:
+      - name: Check Out Code
+        uses: actions/checkout@v7
+      - name: Set up Project
+        id: project
+        uses: ./.github/actions/setup-project
+        with:
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+      - name: Check Version
+        env:
+          VERSION: ${{ steps.project.outputs.version }}
+        run: |
+          if [[ "$VERSION" != *-SNAPSHOT ]]; then
+            echo "::error::Version '$VERSION' is not a snapshot; releases are deployed by the Release workflow"
+            exit 1
+          fi
+      - name: Build and Deploy
+        run: ./mvnw -B clean deploy
+        env:
+          MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}
+          MAVEN_CENTRAL_TOKEN: ${{ secrets.OSSRH_TOKEN }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      - name: Upload Test Results
+        if: ${{ failure() }}
+        uses: ./.github/actions/upload-test-results
+      - name: Publish Documentation
+        uses: ./.github/actions/publish-docs
+        with:
+          version: ${{ steps.project.outputs.version }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}

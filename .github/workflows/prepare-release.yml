@@ -1,0 +1,131 @@
+name: Prepare Release
+run-name: Prepare Release ${{ inputs.release-version || '(version from pom.xml)' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-version:
+        description: 'Release version, e.g. 5.0.5 (default: the current version without -SNAPSHOT)'
+        required: false
+        type: string
+      next-version:
+        description: 'Next development version, e.g. 5.1.0-SNAPSHOT (default: the next patch version)'
+        required: false
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare Release
+    runs-on: 'ubuntu-latest'
+    if: github.ref == 'refs/heads/master'
+    steps:
+      - name: Check Out Code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN }}
+      - name: Set up Project
+        id: project
+        uses: ./.github/actions/setup-project
+      - name: Check Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          RESULT=$(gh run list --workflow build.yml --commit "$SHA" --json status,conclusion \
+            --jq '.[0] | "\(.status)/\(.conclusion)"')
+          if [[ "$RESULT" != "completed/success" ]]; then
+            echo "::error::The Build workflow has not passed for $SHA (${RESULT:-not run})"
+            exit 1
+          fi
+      - name: Determine Versions
+        id: versions
+        env:
+          CURRENT_VERSION: ${{ steps.project.outputs.version }}
+          RELEASE_VERSION: ${{ inputs.release-version }}
+          NEXT_VERSION: ${{ inputs.next-version }}
+        run: |
+          RELEASE_VERSION=${RELEASE_VERSION:-${CURRENT_VERSION%-SNAPSHOT}}
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release version '$RELEASE_VERSION' must have the format x.y.z"
+            exit 1
+          fi
+          IFS=. read -r MAJOR MINOR PATCH <<< "$RELEASE_VERSION"
+          NEXT_VERSION=${NEXT_VERSION:-$MAJOR.$MINOR.$((PATCH + 1))-SNAPSHOT}
+          if [[ ! "$NEXT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
+            echo "::error::Next development version '$NEXT_VERSION' must have the format x.y.z-SNAPSHOT"
+            exit 1
+          fi
+          for REF in "refs/tags/$RELEASE_VERSION" "refs/heads/release/$RELEASE_VERSION"; do
+            set +e
+            git ls-remote --exit-code origin "$REF" > /dev/null
+            STATUS=$?
+            set -e
+            if [[ "$STATUS" -ne 2 ]]; then
+              echo "::error::'$REF' already exists on GitHub, or GitHub could not be checked (exit code $STATUS)"
+              exit 1
+            fi
+          done
+          echo "release=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "next=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+      - name: Write Release Notes
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          PREVIOUS=$(gh release view --json tagName --jq .tagName 2> /dev/null || true)
+          git log --no-merges --reverse --format='- %s' ${PREVIOUS:+"$PREVIOUS.."}HEAD \
+            | grep -v -E '^- (RELEASE |Release |Next development version )' > "$RUNNER_TEMP/commits.md" || true
+          {
+            echo "## Changes${PREVIOUS:+ since $PREVIOUS}"
+            echo
+            grep -v -E '^- Bump ' "$RUNNER_TEMP/commits.md" || true
+            echo
+            echo "## Dependency Upgrades"
+            echo
+            grep -E '^- Bump ' "$RUNNER_TEMP/commits.md" || true
+          } > "$RUNNER_TEMP/release-notes.md"
+      - name: Create Release Branch and Tag
+        env:
+          VERSION: ${{ steps.versions.outputs.release }}
+          NEXT_VERSION: ${{ steps.versions.outputs.next }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b "release/$VERSION"
+          ./mvnw -B -q versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+          git commit -q -am "RELEASE $VERSION"
+          git tag "$VERSION"
+          ./mvnw -B -q versions:set -DnewVersion="$NEXT_VERSION" -DgenerateBackupPoms=false
+          git commit -q -am "Next development version $NEXT_VERSION"
+          git push --atomic origin "release/$VERSION" "refs/tags/$VERSION"
+      - name: Open Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ steps.versions.outputs.release }}
+          NEXT_VERSION: ${{ steps.versions.outputs.next }}
+        run: |
+          gh pr create --draft --base master --head "release/$VERSION" --title "Release $VERSION" \
+            --body "Continues development with $NEXT_VERSION after the release $VERSION."
+      - name: Create Draft Release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ steps.versions.outputs.release }}
+        run: |
+          gh release create "$VERSION" --draft --verify-tag --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+          {
+            echo "Tag \`$VERSION\` is pushed and its draft release is created."
+            echo
+            echo "1. Edit the notes of the draft release: ${{ github.server_url }}/${{ github.repository }}/releases"
+            echo "2. Run the Deploy Release workflow with the tag \`$VERSION\`; it also merges the pull request of"
+            echo "   \`release/$VERSION\`."
+          } >> "$GITHUB_STEP_SUMMARY"
