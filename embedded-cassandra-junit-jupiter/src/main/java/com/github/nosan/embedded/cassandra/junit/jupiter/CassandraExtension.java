@@ -42,6 +42,9 @@ import com.github.nosan.embedded.cassandra.CassandraBuilderConfigurator;
  * <p>
  * Cassandra is kept in an {@link ExtensionContext.Store} that matches its
  * {@link EmbeddedCassandra#scope() scope}, and is stopped when JUnit closes that store.
+ * <p>
+ * A {@code @Nested} test class uses the annotation of its enclosing class, unless it is
+ * annotated itself.
  *
  * @author Dmytro Nosan
  * @see EmbeddedCassandra
@@ -54,8 +57,7 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 	@Override
 	public void beforeAll(ExtensionContext context) {
 		// start a class or session Cassandra before the first test of the class
-		findAnnotation(context.getRequiredTestClass())
-			.filter((annotation) -> annotation.scope() != EmbeddedCassandra.Scope.METHOD)
+		findClassAnnotation(context).filter((annotation) -> annotation.scope() != EmbeddedCassandra.Scope.METHOD)
 			.ifPresent((annotation) -> getCassandra(context, annotation.configurator(), annotation.scope()));
 	}
 
@@ -82,7 +84,7 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 		if (methodAnnotation.isPresent()) {
 			return getCassandra(context, methodAnnotation.get().configurator(), EmbeddedCassandra.Scope.METHOD);
 		}
-		EmbeddedCassandra classAnnotation = findAnnotation(context.getRequiredTestClass())
+		EmbeddedCassandra classAnnotation = findClassAnnotation(context)
 			.orElseThrow(() -> new ExtensionConfigurationException(
 					"@EmbeddedCassandra is not present on " + context.getRequiredTestClass()));
 		return getCassandra(context, classAnnotation.configurator(), classAnnotation.scope());
@@ -93,6 +95,15 @@ public final class CassandraExtension implements BeforeAllCallback, BeforeEachCa
 		// one Cassandra per configurator and store
 		return getStore(context, scope).getOrComputeIfAbsent(configurator, CassandraExtension::start,
 				RunningCassandra.class).cassandra;
+	}
+
+	/**
+	 * Finds the annotation on the test class or, for a {@code @Nested} test class, on its
+	 * enclosing classes.
+	 */
+	private static Optional<EmbeddedCassandra> findClassAnnotation(ExtensionContext context) {
+		return AnnotationSupport.findAnnotation(context.getRequiredTestClass(), EmbeddedCassandra.class,
+				context.getEnclosingTestClasses());
 	}
 
 	private static Optional<EmbeddedCassandra> findAnnotation(AnnotatedElement element) {
