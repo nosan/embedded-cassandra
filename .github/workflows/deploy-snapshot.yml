@@ -16,6 +16,7 @@ jobs:
   deploy:
     name: Deploy Snapshot
     runs-on: 'ubuntu-latest'
+    timeout-minutes: 45
     concurrency:
       group: gh-pages
       cancel-in-progress: false
