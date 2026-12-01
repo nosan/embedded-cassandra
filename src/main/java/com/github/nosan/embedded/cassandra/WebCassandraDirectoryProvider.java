@@ -67,9 +67,11 @@ import com.github.nosan.embedded.cassandra.commons.web.JdkHttpClient;
  * {@code downloads.apache.org} (falling back to {@code archive.apache.org}), its checksum
  * is verified, and it is extracted into
  * {@code <download directory>/.embedded-cassandra/<version>/apache-cassandra-<version>}.
- * The download directory defaults to {@code user.home}. Once extracted, the directory is
- * reused without network access. A file lock makes concurrent downloads from several JVMs
- * safe.
+ * If none of the package's checksum files can be downloaded, the package is rejected,
+ * unless checksum verification is made optional via
+ * {@link #WebCassandraDirectoryProvider(HttpClient, Path, boolean)}. The download
+ * directory defaults to {@code user.home}. Once extracted, the directory is reused
+ * without network access. A file lock makes concurrent downloads from several JVMs safe.
  * <p>
  * Subclasses can change the download locations ({@link #getCassandraPackages(Version)}),
  * the download itself, or the extraction.
@@ -86,6 +88,8 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	private final HttpClient httpClient;
 
 	private final Path downloadDirectory;
+
+	private final boolean checksumRequired;
 
 	/**
 	 * Creates a new {@link WebCassandraDirectoryProvider} with {@link JdkHttpClient} (1
@@ -120,10 +124,26 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	 * @param downloadDirectory the download directory
 	 */
 	public WebCassandraDirectoryProvider(HttpClient httpClient, Path downloadDirectory) {
+		this(httpClient, downloadDirectory, true);
+	}
+
+	/**
+	 * Creates a new {@link WebCassandraDirectoryProvider} with provided
+	 * {@link HttpClient}, download directory and checksum policy.
+	 * @param httpClient http client to use
+	 * @param downloadDirectory the download directory
+	 * @param checksumRequired whether a package must be rejected if none of its checksum
+	 * files can be downloaded ({@code true} by default); if {@code false}, verification
+	 * is skipped with a warning instead. A checksum mismatch is always an error, and a
+	 * package that defines no checksums is never verified.
+	 * @since 5.1.0
+	 */
+	public WebCassandraDirectoryProvider(HttpClient httpClient, Path downloadDirectory, boolean checksumRequired) {
 		Objects.requireNonNull(httpClient, "HTTP Client must not be null");
 		Objects.requireNonNull(downloadDirectory, "Download Directory must not be null");
 		this.httpClient = httpClient;
 		this.downloadDirectory = downloadDirectory;
+		this.checksumRequired = checksumRequired;
 	}
 
 	@Override
@@ -351,6 +371,12 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 					return;
 				}
 			}
+		}
+		if (this.checksumRequired) {
+			throw new IllegalStateException(String.format(
+					"Could not download any checksum for '%s' from: %s. To skip verification, create"
+							+ " WebCassandraDirectoryProvider with checksumRequired=false",
+					cassandraPackage.getName(), checksums.values()));
 		}
 		log.warn("Could not download any checksum for '{}'. Skipping verification", cassandraPackage.getName());
 	}

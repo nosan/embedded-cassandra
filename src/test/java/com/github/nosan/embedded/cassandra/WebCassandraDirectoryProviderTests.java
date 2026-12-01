@@ -334,17 +334,26 @@ class WebCassandraDirectoryProviderTests {
 	}
 
 	@Test
-	void downloadAndExtractCouldNotDownloadChecksum() throws IOException {
+	void failWhenNoChecksumCanBeDownloaded() {
 		Version version = Version.parse("4.0.1");
+		doReturn(List.of(packageWithMissingChecksum(version))).when(this.directoryProvider)
+			.getCassandraPackages(version);
 
-		List<CassandraPackage> packages = new ArrayList<>();
-		packages.add(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
-				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
-				Collections.singletonMap("SHA-256", URI.create(
-						String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha256", getBaseUri(), version)))));
-		doReturn(packages).when(this.directoryProvider).getCassandraPackages(version);
+		assertThatThrownBy(() -> this.directoryProvider.getDirectory(version))
+			.hasStackTraceContaining("Could not download any checksum for 'apache-cassandra-4.0.1-bin.tar.gz'")
+			.hasStackTraceContaining("apache-cassandra-4.0.1-bin.tar.gz.sha256")
+			.hasStackTraceContaining("checksumRequired=false");
 
-		Path directory = this.directoryProvider.getDirectory(version);
+		assertThat(this.out.toString()).contains("Verifying checksum").doesNotContain("Extracting");
+	}
+
+	@Test
+	void skipChecksumVerificationWhenChecksumIsNotRequired(@TempDir Path root) throws IOException {
+		Version version = Version.parse("4.0.1");
+		WebCassandraDirectoryProvider provider = spy(new WebCassandraDirectoryProvider(httpClient, root, false));
+		doReturn(List.of(packageWithMissingChecksum(version))).when(provider).getCassandraPackages(version);
+
+		Path directory = provider.getDirectory(version);
 		assertDirectory(directory);
 
 		assertThat(this.out.toString()).contains("Extracting");
@@ -353,6 +362,20 @@ class WebCassandraDirectoryProviderTests {
 		assertThat(this.out.toString()).contains("100%");
 		assertThat(this.out.toString()).doesNotContain("is valid");
 		assertThat(this.out.toString()).contains("Could not download any checksum for");
+	}
+
+	@Test
+	void checksumMismatchFailsEvenWhenChecksumIsNotRequired(@TempDir Path root) {
+		Version version = Version.parse("4.0.1");
+		WebCassandraDirectoryProvider provider = spy(new WebCassandraDirectoryProvider(httpClient, root, false));
+		doReturn(List.of(new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				Collections.singletonMap("SHA-512", URI
+					.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha1", getBaseUri(), version))))))
+			.when(provider)
+			.getCassandraPackages(version);
+
+		assertThatThrownBy(() -> provider.getDirectory(version)).hasStackTraceContaining("Checksum mismatch");
 	}
 
 	@Test
@@ -390,6 +413,7 @@ class WebCassandraDirectoryProviderTests {
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.readTimeout", Duration.ofMinutes(1));
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.connectTimeout", Duration.ofMinutes(1));
 		assertThat(wcdp).hasFieldOrPropertyWithValue("downloadDirectory", Paths.get(System.getProperty("user.home")));
+		assertThat(wcdp).hasFieldOrPropertyWithValue("checksumRequired", true);
 	}
 
 	@Test
@@ -408,6 +432,16 @@ class WebCassandraDirectoryProviderTests {
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.readTimeout", Duration.ofMinutes(1));
 		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient.connectTimeout", Duration.ofMinutes(1));
 		assertThat(wcdp).hasFieldOrPropertyWithValue("downloadDirectory", dir);
+		assertThat(wcdp).hasFieldOrPropertyWithValue("checksumRequired", true);
+	}
+
+	@Test
+	void construct4(@TempDir Path dir) {
+		JdkHttpClient httpClient = new JdkHttpClient();
+		WebCassandraDirectoryProvider wcdp = new WebCassandraDirectoryProvider(httpClient, dir, false);
+		assertThat(wcdp).hasFieldOrPropertyWithValue("httpClient", httpClient);
+		assertThat(wcdp).hasFieldOrPropertyWithValue("downloadDirectory", dir);
+		assertThat(wcdp).hasFieldOrPropertyWithValue("checksumRequired", false);
 	}
 
 	@Test
@@ -613,6 +647,13 @@ class WebCassandraDirectoryProviderTests {
 		this.directoryProvider.extract(archive, destination);
 
 		assertThat(destination.resolve("a/b/c.txt")).hasContent("a/b/c.txt");
+	}
+
+	private static CassandraPackage packageWithMissingChecksum(Version version) {
+		return new CassandraPackage(String.format("apache-cassandra-%1$s-bin.tar.gz", version),
+				URI.create(String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz", getBaseUri(), version)),
+				Collections.singletonMap("SHA-256", URI.create(
+						String.format("%1$s/%2$s/apache-cassandra-%2$s-bin.tar.gz.sha256", getBaseUri(), version))));
 	}
 
 	private static void assertDirectory(Path directory) {

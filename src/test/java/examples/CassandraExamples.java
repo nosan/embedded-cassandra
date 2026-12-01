@@ -223,6 +223,15 @@ public class CassandraExamples {
 		// end::download-directory[]
 	}
 
+	private void checksumNotRequired() {
+		// tag::checksum-not-required[]
+		new CassandraBuilder()
+			.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(new WebCassandraDirectoryProvider(
+					new JdkHttpClient(), Paths.get(System.getProperty("user.home")), false)))
+			.build();
+		// end::checksum-not-required[]
+	}
+
 	private void localDistribution() {
 		// tag::local-distribution[]
 		new CassandraBuilder().version("5.0.9")

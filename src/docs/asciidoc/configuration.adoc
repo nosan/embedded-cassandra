@@ -346,6 +346,19 @@ To use a different download directory:
 include::{sources}/CassandraExamples.java[tag=download-directory]
 ----
 
+The checksum is checked against the first checksum file that can be downloaded (`.sha512`, `.sha256`, `.sha1`, then
+`.md5`).
+A mismatch always fails the download.
+If none of the checksum files can be downloaded, the download fails as well, because a missing checksum is
+indistinguishable from a broken or tampered mirror.
+If you download from a location that does not publish checksums, you can make verification optional; a warning is
+logged instead:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=checksum-not-required]
+----
+
 To use a custom HTTP client (for example, with a specific proxy):
 
 [source,java,indent=0]
