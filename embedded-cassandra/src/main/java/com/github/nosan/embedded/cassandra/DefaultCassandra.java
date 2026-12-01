@@ -118,7 +118,7 @@ class DefaultCassandra implements Cassandra {
 		if (!this.started) {
 			return;
 		}
-		doStop(null);
+		doStop();
 	}
 
 	@Override
@@ -167,7 +167,7 @@ class DefaultCassandra implements Cassandra {
 			this.database = this.databaseFactory.create(this.workingDirectory);
 		}
 		catch (Exception ex) {
-			destroyWorkingDirectory(ex);
+			destroyWorkingDirectory();
 			throw new CassandraException(String.format("Unable to initialize %s. Caused by: %s", this, ex), ex);
 		}
 	}
@@ -181,7 +181,7 @@ class DefaultCassandra implements Cassandra {
 			}
 			catch (Exception ex) {
 				try {
-					doStop(ex);
+					doStop();
 				}
 				catch (Exception suppressed) {
 					ex.addSuppressed(suppressed);
@@ -191,11 +191,7 @@ class DefaultCassandra implements Cassandra {
 		}
 	}
 
-	/**
-	 * Stops Cassandra and destroys the working directory.
-	 * @param failure the failure that stops Cassandra, or {@code null} for a normal stop
-	 */
-	private void doStop(Throwable failure) {
+	private void doStop() {
 		synchronized (this.lock) {
 			if (!this.started) {
 				return;
@@ -210,7 +206,7 @@ class DefaultCassandra implements Cassandra {
 					throw new CassandraException(String.format("Unable to stop %s. Caused by: %s", this, ex), ex);
 				}
 			}
-			destroyWorkingDirectory(failure);
+			destroyWorkingDirectory();
 			removeShutdownHook();
 			this.started = false;
 			this.running = false;
@@ -225,7 +221,7 @@ class DefaultCassandra implements Cassandra {
 		synchronized (this.lock) {
 			if (this.database == database) {
 				log.warn("Cassandra '{}' exited unexpectedly. Cleaning up...", this.name);
-				doStop(new CassandraException(String.format("%s exited unexpectedly", this), null));
+				doStop();
 			}
 		}
 	}
@@ -275,7 +271,7 @@ class DefaultCassandra implements Cassandra {
 		}
 		catch (Exception ex) {
 			try {
-				doStop(ex);
+				doStop();
 			}
 			catch (Exception suppressed) {
 				ex.addSuppressed(suppressed);
@@ -304,7 +300,7 @@ class DefaultCassandra implements Cassandra {
 
 	private void addShutdownHook() {
 		if (this.registerShutdownHook && this.shutdownHookThread == null) {
-			Thread thread = new Thread(() -> doStop(null), this.name + "-sh");
+			Thread thread = new Thread(this::doStop, this.name + "-sh");
 			Runtime.getRuntime().addShutdownHook(thread);
 			this.shutdownHookThread = thread;
 		}
@@ -323,9 +319,9 @@ class DefaultCassandra implements Cassandra {
 		}
 	}
 
-	private void destroyWorkingDirectory(Throwable failure) {
+	private void destroyWorkingDirectory() {
 		try {
-			this.workingDirectoryDestroyer.destroy(this.workingDirectory, this.version, failure);
+			this.workingDirectoryDestroyer.destroy(this.workingDirectory, this.version);
 		}
 		catch (Exception ex) {
 			log.error("Could not destroy working directory '{}'", this.workingDirectory, ex);

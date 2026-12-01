@@ -35,9 +35,6 @@ import org.slf4j.LoggerFactory;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -153,29 +150,28 @@ class DefaultCassandraTests {
 	}
 
 	@Test
-	void destroyWorkingDirectoryWithoutFailureOnStop(@TempDir Path workingDirectory) throws IOException {
+	void destroyWorkingDirectoryOnStop(@TempDir Path workingDirectory) throws IOException {
 		WorkingDirectoryDestroyer destroyer = mock(WorkingDirectoryDestroyer.class);
 		Cassandra cassandra = createCassandra(workingDirectory, destroyer, mockDatabase(workingDirectory));
 		cassandra.start();
 		cassandra.stop();
-		verify(destroyer).destroy(eq(workingDirectory), eq(Version.parse("5.0.9")), isNull());
+		verify(destroyer).destroy(workingDirectory, Version.parse("5.0.9"));
 		verifyNoMoreInteractions(destroyer);
 	}
 
 	@Test
-	void destroyWorkingDirectoryWithFailureWhenStartFails(@TempDir Path workingDirectory) throws IOException {
+	void destroyWorkingDirectoryWhenStartFails(@TempDir Path workingDirectory) throws IOException {
 		WorkingDirectoryDestroyer destroyer = mock(WorkingDirectoryDestroyer.class);
 		CassandraDatabase database = mockDatabase(workingDirectory);
 		doThrow(new IOException("Boom")).when(database).start();
 		Cassandra cassandra = createCassandra(workingDirectory, destroyer, database);
 		assertThatThrownBy(cassandra::start).isInstanceOf(CassandraException.class).hasStackTraceContaining("Boom");
-		verify(destroyer).destroy(eq(workingDirectory), eq(Version.parse("5.0.9")),
-				argThat((failure) -> failure instanceof IOException && "Boom".equals(failure.getMessage())));
+		verify(destroyer).destroy(workingDirectory, Version.parse("5.0.9"));
 		verifyNoMoreInteractions(destroyer);
 	}
 
 	@Test
-	void destroyWorkingDirectoryWithFailureWhenInitializationFails(@TempDir Path workingDirectory) throws IOException {
+	void destroyWorkingDirectoryWhenInitializationFails(@TempDir Path workingDirectory) throws IOException {
 		WorkingDirectoryDestroyer destroyer = mock(WorkingDirectoryDestroyer.class);
 		Cassandra cassandra = new DefaultCassandra("test", Version.parse("5.0.9"), workingDirectory, false,
 				(directory, version) -> {
@@ -184,23 +180,19 @@ class DefaultCassandraTests {
 					throw new IllegalStateException("Not expected");
 				}, LoggerFactory.getLogger(DefaultCassandraTests.class));
 		assertThatThrownBy(cassandra::start).isInstanceOf(CassandraException.class).hasStackTraceContaining("Boom");
-		verify(destroyer).destroy(eq(workingDirectory), eq(Version.parse("5.0.9")),
-				argThat((failure) -> failure instanceof IOException && "Boom".equals(failure.getMessage())));
+		verify(destroyer).destroy(workingDirectory, Version.parse("5.0.9"));
 		verifyNoMoreInteractions(destroyer);
 	}
 
 	@Test
-	void destroyWorkingDirectoryWithFailureWhenProcessExitsUnexpectedly(@TempDir Path workingDirectory)
-			throws IOException {
+	void destroyWorkingDirectoryWhenProcessExitsUnexpectedly(@TempDir Path workingDirectory) throws IOException {
 		WorkingDirectoryDestroyer destroyer = mock(WorkingDirectoryDestroyer.class);
 		CassandraDatabase database = mockDatabase(workingDirectory);
 		Cassandra cassandra = createCassandra(workingDirectory, destroyer, database);
 		cassandra.start();
 		when(database.isAlive()).thenReturn(false);
 		exit(database);
-		verify(destroyer).destroy(eq(workingDirectory), eq(Version.parse("5.0.9")),
-				argThat((failure) -> failure instanceof CassandraException
-						&& failure.getMessage().contains("exited unexpectedly")));
+		verify(destroyer).destroy(workingDirectory, Version.parse("5.0.9"));
 		verifyNoMoreInteractions(destroyer);
 	}
 
