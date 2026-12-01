@@ -1,115 +1,78 @@
 :source-highlighter: rouge
-:sources: ../../../../embedded-cassandra/src/test/java/examples
-:resources: ../../../../embedded-cassandra/src/test/resources
 
 [[frequently-asked-questions]]
 = Frequently Asked Questions
 
 [[faq-os]]
-== Which operating systems are supported?
+== Does it work on Windows?
 
-Linux and macOS.
-Embedded Cassandra is tested on the `ubuntu-latest` and `macos-latest` GitHub Actions runners.
-
-Windows is not supported natively, because Apache Cassandra 4.0 and newer no longer ship Windows start scripts.
-Use WSL (Windows Subsystem for Linux) instead.
+Not directly.
+Cassandra 4.0 and newer no longer ship Windows start scripts, so use WSL.
+Linux and macOS work, and both are tested on every build.
 
 [[faq-versions]]
-== Which Cassandra versions are supported?
+== Which Cassandra versions can I use?
 
-Embedded Cassandra is tested with Apache Cassandra `4.x` and `5.x`.
-The default version is `5.0.9`.
+4.0 and newer.
+The library is tested with 4.x and 5.x, and defaults to 5.0.9.
 
 [[faq-java-version]]
-== Which Java version is used to run Cassandra?
+== Which Java does Cassandra run on?
 
-Cassandra runs in a separate process.
-By default, that process uses the same JDK as your application (the `java.home` system property), passed to
-Cassandra via the `JAVA_HOME` environment variable.
-
-Every Cassandra version supports only certain Java versions (for example, Cassandra 4.x supports Java 8 and 11, and
-Cassandra 5.0 supports Java 11 and 17).
-If your application runs on a different JDK, point `JAVA_HOME` to a supported one:
+By default, the same JDK as your code.
+That matters because each Cassandra version supports only some Java versions: 4.x runs on Java 8 and 11, and 5.0
+on Java 11 and 17.
+For example, if your tests run on Java 21 and you start Cassandra 4.1, point Cassandra to a JDK it supports:
 
 [source,java]
 ----
 new CassandraBuilder()
-        .addEnvironmentVariable("JAVA_HOME", "/path/to/jdk-17")
+        .addEnvironmentVariable("JAVA_HOME", "/path/to/jdk-11")
         .build();
 ----
 
 [[faq-dependencies]]
-== What are the compile dependencies of Embedded Cassandra?
+== What does the library depend on?
 
-[source,xml,indent=0,subs="verbatim,quotes,attributes"]
-----
-<dependencies>
-    <dependency>
-        <groupId>org.apache.commons</groupId>
-        <artifactId>commons-compress</artifactId>
-        <version>{commons-compress-version}</version>
-    </dependency>
-    <dependency>
-        <groupId>org.yaml</groupId>
-        <artifactId>snakeyaml</artifactId>
-        <version>{snakeyaml-version}</version>
-    </dependency>
-    <dependency>
-        <groupId>ch.qos.logback</groupId>
-        <artifactId>logback-classic</artifactId>
-        <version>{logback-classic-version}</version>
-    </dependency>
-</dependencies>
-----
+Just three libraries:
 
-* `commons-compress` extracts the downloaded Cassandra archive.
-* `snakeyaml` reads and writes `cassandra.yaml`.
-* `logback-classic` provides the SLF4J API used for logging.
+* `commons-compress` ({commons-compress-version}) unpacks the downloaded Cassandra;
+* `snakeyaml` ({snakeyaml-version}) reads and writes `cassandra.yaml`;
+* `logback-classic` ({logback-classic-version}) for logging through SLF4J.
 
 [[faq-multiple-instances]]
-== Can I start more than one Cassandra instance?
+== Can I run more than one Cassandra?
 
 Yes.
-Every instance has its own working directory, so instances never share data.
-However, they must listen on different ports.
-The easiest way is to use <<howto-random-ports,random ports>>.
+Each one has its own files, so they never share data.
+They do need different ports, so use <<howto-random-ports,random ports>>.
+Each one is also a separate JVM with its own memory, so consider <<configuration-jvm-options,limiting the heap>>.
 
-Note that every instance is a separate JVM and needs its own memory; consider
-<<configuration-jvm-options,limiting the heap>>.
+Note that these are independent databases, not a cluster, unless you configure them to join each other.
 
 [[faq-download-urls]]
-== Where is Apache Cassandra downloaded from?
+== Where is Cassandra downloaded from?
 
-From the official Apache servers:
-
-. https://downloads.apache.org/cassandra/ -- the current releases.
-. https://archive.apache.org/dist/cassandra/ -- all releases, used if the first location does not have the requested
-version.
-
-See <<configuration-cassandra-directory-provider>> to change this behavior, for example, to use a proxy.
+From the official Apache servers: `downloads.apache.org` for current releases, and `archive.apache.org` for older
+ones.
+See <<configuration-cassandra-directory-provider>> to use a proxy or another location.
 
 [[faq-checksum]]
 == Why does the download fail with "Could not download any checksum"?
 
-Every downloaded archive is verified against the checksum file published next to it (`.sha512`, `.sha256`, `.sha1`
-or `.md5`).
-If none of them can be downloaded, the archive is rejected, because it cannot be told apart from a broken or tampered
-download.
-This usually means that a proxy or a mirror blocks or does not provide the checksum files.
-If you trust the download location, make the verification optional, see
-<<configuration-cassandra-directory-provider>>.
+Every download is checked against the checksum Apache publishes next to it.
+If no checksum can be downloaded, the archive can't be trusted, so it's rejected.
+Usually a proxy or mirror blocks the checksum files.
+If you trust that location, you can make the check optional; see <<configuration-cassandra-directory-provider>>.
 
 [[faq-download-location]]
-== Where are the downloaded files stored?
+== Where do the downloads go, and can I delete them?
 
-In `~/.embedded-cassandra/<version>/`.
-Every version is downloaded only once and then reused by all projects on the machine.
-To free up disk space, simply delete that directory.
-
-See <<configuration-cassandra-directory-provider>> to use a different directory.
+To `~/.embedded-cassandra/<version>/`, shared by all your projects.
+Deleting the folder is safe; it's downloaded again the next time it's needed.
 
 [[faq-first-start-slow]]
 == Why is the first start so slow?
 
-On the first start, the Cassandra distribution (tens of megabytes) is downloaded and extracted.
-Subsequent starts reuse it and only copy it into a new working directory.
+The first time, Cassandra is downloaded and unpacked, which is tens of megabytes.
+After that, starting only copies the files, and takes a few seconds.
