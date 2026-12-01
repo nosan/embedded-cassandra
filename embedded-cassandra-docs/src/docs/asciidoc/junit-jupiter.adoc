@@ -165,5 +165,7 @@ A test uses exactly one `@EmbeddedCassandra`, the first one found in this order:
 . the interfaces of the test class, then its superclasses;
 . for a `@Nested` class, the enclosing classes, the innermost first.
 
-NOTE: If a class has both `@EmbeddedCassandra` and a composed annotation, or two composed annotations, only the first
-one is used, and the others are ignored.
+IMPORTANT: A class or method may declare `@EmbeddedCassandra` only once, directly or with a composed annotation.
+If it has both, or two composed annotations, the test fails with an `ExtensionConfigurationException`, because it
+isn't clear which Cassandra the test should get.
+Overriding the annotation of a superclass, an enclosing class, or the class of a test method is fine.
