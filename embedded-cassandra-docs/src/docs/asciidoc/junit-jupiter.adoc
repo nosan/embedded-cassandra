@@ -28,7 +28,8 @@ Cassandra is running before the first test.
 testImplementation 'com.github.nosan:embedded-cassandra-junit-jupiter:{revnumber}'
 ----
 
-It brings `embedded-cassandra` with it, and works with JUnit Jupiter 5.13.3 or newer, including JUnit 6.
+It brings `embedded-cassandra` with it, but not JUnit: it uses the JUnit Jupiter of your project, 5.13.3 or newer,
+including JUnit 6.
 
 [[junit-jupiter-usage]]
 == Usage
