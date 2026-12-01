@@ -154,3 +154,16 @@ include::{jupiter-sources}/NestedClassIntegrationTests.java[tag=nested]
 ----
 
 If the nested class has its own annotation, that one wins.
+
+[[junit-jupiter-annotation-lookup]]
+== Which Annotation Is Used
+
+A test uses exactly one `@EmbeddedCassandra`, the first one found in this order:
+
+. the test method, if it is annotated;
+. the test class: an annotation directly on it, then a composed annotation on it;
+. the interfaces of the test class, then its superclasses;
+. for a `@Nested` class, the enclosing classes, the innermost first.
+
+NOTE: If a class has both `@EmbeddedCassandra` and a composed annotation, or two composed annotations, only the first
+one is used, and the others are ignored.
