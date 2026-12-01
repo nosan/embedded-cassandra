@@ -29,11 +29,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests for {@link ConfigPropertiesMergeProcessor}.
+ * Tests for {@link ConfigPropertiesMergeConfigurationProcessor}.
  *
  * @author Dmytro Nosan
  */
-class ConfigPropertiesMergeProcessorTests {
+class ConfigPropertiesMergeConfigurationProcessorTests {
 
 	@Test
 	void mergesNestedPropertyWithoutModifyingOriginal() throws IOException {
@@ -44,7 +44,7 @@ class ConfigPropertiesMergeProcessorTests {
 		yaml.put("client_encryption_options", options);
 		CassandraConfiguration configuration = new CassandraConfiguration(yaml, Collections.emptyMap());
 
-		CassandraConfiguration result = new ConfigPropertiesMergeProcessor(
+		CassandraConfiguration result = new ConfigPropertiesMergeConfigurationProcessor(
 				Map.of("client_encryption_options.enabled", true), new ConfigValueConverter())
 			.process(configuration);
 
@@ -58,7 +58,7 @@ class ConfigPropertiesMergeProcessorTests {
 	void createsMissingParents() throws IOException {
 		CassandraConfiguration configuration = new CassandraConfiguration(Collections.emptyMap(),
 				Collections.emptyMap());
-		CassandraConfiguration result = new ConfigPropertiesMergeProcessor(Map.of("a.b.c", 1),
+		CassandraConfiguration result = new ConfigPropertiesMergeConfigurationProcessor(Map.of("a.b.c", 1),
 				new ConfigValueConverter())
 			.process(configuration);
 		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("b", Map.of("c", 1))));
@@ -69,7 +69,7 @@ class ConfigPropertiesMergeProcessorTests {
 	void escapedDotIsPartOfKey() throws IOException {
 		CassandraConfiguration configuration = new CassandraConfiguration(Collections.emptyMap(),
 				Collections.emptyMap());
-		CassandraConfiguration result = new ConfigPropertiesMergeProcessor(Map.of("a.b\\.c", 1),
+		CassandraConfiguration result = new ConfigPropertiesMergeConfigurationProcessor(Map.of("a.b\\.c", 1),
 				new ConfigValueConverter())
 			.process(configuration);
 		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("b.c", 1)));
@@ -179,7 +179,8 @@ class ConfigPropertiesMergeProcessorTests {
 
 	private static CassandraConfiguration process(CassandraConfiguration configuration, Map<String, Object> properties)
 			throws IOException {
-		return new ConfigPropertiesMergeProcessor(properties, new ConfigValueConverter()).process(configuration);
+		return new ConfigPropertiesMergeConfigurationProcessor(properties, new ConfigValueConverter())
+			.process(configuration);
 	}
 
 }

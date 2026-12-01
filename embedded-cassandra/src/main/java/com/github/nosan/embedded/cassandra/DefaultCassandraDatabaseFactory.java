@@ -99,8 +99,8 @@ class DefaultCassandraDatabaseFactory implements CassandraDatabaseFactory {
 	private List<CassandraConfigurationProcessor> getProcessors() {
 		// order matters: random ports must be resolved before the seeds refer to
 		// the storage port
-		return List.of(new ConfigPropertiesMergeProcessor(this.configProperties, this.converter),
-				new RandomPortProcessor(), new SeedPortProcessor());
+		return List.of(new ConfigPropertiesMergeConfigurationProcessor(this.configProperties, this.converter),
+				new FreePortConfigurationProcessor(), new SeedStoragePortConfigurationProcessor());
 	}
 
 	private Map<String, String> getSystemProperties() throws IOException {

@@ -33,12 +33,12 @@ import java.util.stream.Collectors;
  * {@code cassandra.storage_port} system property, the {@code storage_port} config
  * property, or {@code 7000} (in that order).
  * <p>
- * Must run after {@link RandomPortProcessor}, so that a random storage port is already
- * known.
+ * Must run after {@link FreePortConfigurationProcessor}, so that a random storage port is
+ * already known.
  *
  * @author Dmytro Nosan
  */
-final class SeedPortProcessor implements CassandraConfigurationProcessor {
+final class SeedStoragePortConfigurationProcessor implements CassandraConfigurationProcessor {
 
 	private static final String DEFAULT_STORAGE_PORT = "7000";
 

@@ -38,7 +38,7 @@ import java.util.function.IntSupplier;
  *
  * @author Dmytro Nosan
  */
-final class RandomPortProcessor implements CassandraConfigurationProcessor {
+final class FreePortConfigurationProcessor implements CassandraConfigurationProcessor {
 
 	static final int MIN_PORT = 10000;
 
@@ -56,17 +56,17 @@ final class RandomPortProcessor implements CassandraConfigurationProcessor {
 	private final IntSupplier candidatePorts;
 
 	/**
-	 * Creates a new {@link RandomPortProcessor} that picks ports at random.
+	 * Creates a new {@link FreePortConfigurationProcessor} that picks ports at random.
 	 */
-	RandomPortProcessor() {
+	FreePortConfigurationProcessor() {
 		this(() -> ThreadLocalRandom.current().nextInt(MIN_PORT, MAX_PORT + 1));
 	}
 
 	/**
-	 * Creates a new {@link RandomPortProcessor}.
+	 * Creates a new {@link FreePortConfigurationProcessor}.
 	 * @param candidatePorts the ports to try, until one of them is free
 	 */
-	RandomPortProcessor(IntSupplier candidatePorts) {
+	FreePortConfigurationProcessor(IntSupplier candidatePorts) {
 		this.candidatePorts = candidatePorts;
 	}
 

@@ -24,9 +24,9 @@ import java.io.IOException;
  * modify the given configuration; they return a new one instead.
  *
  * @author Dmytro Nosan
- * @see ConfigPropertiesMergeProcessor
- * @see RandomPortProcessor
- * @see SeedPortProcessor
+ * @see ConfigPropertiesMergeConfigurationProcessor
+ * @see FreePortConfigurationProcessor
+ * @see SeedStoragePortConfigurationProcessor
  */
 @FunctionalInterface
 interface CassandraConfigurationProcessor {

@@ -43,18 +43,18 @@ import java.util.Map;
  *
  * @author Dmytro Nosan
  */
-final class ConfigPropertiesMergeProcessor implements CassandraConfigurationProcessor {
+final class ConfigPropertiesMergeConfigurationProcessor implements CassandraConfigurationProcessor {
 
 	private final Map<String, Object> properties;
 
 	private final ConfigValueConverter converter;
 
 	/**
-	 * Creates a new {@link ConfigPropertiesMergeProcessor}.
+	 * Creates a new {@link ConfigPropertiesMergeConfigurationProcessor}.
 	 * @param properties the properties to merge
 	 * @param converter the converter applied to property values
 	 */
-	ConfigPropertiesMergeProcessor(Map<String, Object> properties, ConfigValueConverter converter) {
+	ConfigPropertiesMergeConfigurationProcessor(Map<String, Object> properties, ConfigValueConverter converter) {
 		this.properties = Collections.unmodifiableMap(new LinkedHashMap<>(properties));
 		this.converter = converter;
 	}

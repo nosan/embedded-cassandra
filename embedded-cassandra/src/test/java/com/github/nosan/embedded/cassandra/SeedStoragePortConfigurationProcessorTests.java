@@ -25,11 +25,11 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Tests for {@link SeedPortProcessor}.
+ * Tests for {@link SeedStoragePortConfigurationProcessor}.
  *
  * @author Dmytro Nosan
  */
-class SeedPortProcessorTests {
+class SeedStoragePortConfigurationProcessorTests {
 
 	private final Map<String, Object> seedProvider = Map.of("class_name",
 			"org.apache.cassandra.locator.SimpleSeedProvider", "parameters",
@@ -40,7 +40,7 @@ class SeedPortProcessorTests {
 		CassandraConfiguration configuration = new CassandraConfiguration(
 				Map.of("seed_provider", List.of(this.seedProvider), "storage_port", 7001),
 				Map.of("cassandra.storage_port", "7002"));
-		CassandraConfiguration result = new SeedPortProcessor().process(configuration);
+		CassandraConfiguration result = new SeedStoragePortConfigurationProcessor().process(configuration);
 		assertThat(getSeeds(result)).isEqualTo("localhost:7002,[::1]:7002,127.0.0.1:7012,localhost");
 		assertThat(getSeeds(configuration)).isEqualTo("localhost:0,[::1]:0,127.0.0.1:7012,localhost");
 	}
@@ -49,7 +49,7 @@ class SeedPortProcessorTests {
 	void replacesZeroSeedPortWithConfigStoragePort() {
 		CassandraConfiguration configuration = new CassandraConfiguration(
 				Map.of("seed_provider", List.of(this.seedProvider), "storage_port", 7001), Collections.emptyMap());
-		CassandraConfiguration result = new SeedPortProcessor().process(configuration);
+		CassandraConfiguration result = new SeedStoragePortConfigurationProcessor().process(configuration);
 		assertThat(getSeeds(result)).isEqualTo("localhost:7001,[::1]:7001,127.0.0.1:7012,localhost");
 	}
 
@@ -57,7 +57,7 @@ class SeedPortProcessorTests {
 	void replacesZeroSeedPortWithDefaultStoragePort() {
 		CassandraConfiguration configuration = new CassandraConfiguration(
 				Map.of("seed_provider", List.of(this.seedProvider)), Collections.emptyMap());
-		CassandraConfiguration result = new SeedPortProcessor().process(configuration);
+		CassandraConfiguration result = new SeedStoragePortConfigurationProcessor().process(configuration);
 		assertThat(getSeeds(result)).isEqualTo("localhost:7000,[::1]:7000,127.0.0.1:7012,localhost");
 	}
 

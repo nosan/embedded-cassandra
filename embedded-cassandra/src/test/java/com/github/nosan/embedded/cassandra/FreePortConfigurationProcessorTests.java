@@ -33,11 +33,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Tests for {@link RandomPortProcessor}.
+ * Tests for {@link FreePortConfigurationProcessor}.
  *
  * @author Dmytro Nosan
  */
-class RandomPortProcessorTests {
+class FreePortConfigurationProcessorTests {
 
 	@Test
 	void replacesZeroPortsWithDistinctFreePorts() throws IOException {
@@ -50,7 +50,7 @@ class RandomPortProcessorTests {
 		systemProperties.put("cassandra.rpc_port", "0");
 		CassandraConfiguration configuration = new CassandraConfiguration(configProperties, systemProperties);
 
-		CassandraConfiguration result = new RandomPortProcessor().process(configuration);
+		CassandraConfiguration result = new FreePortConfigurationProcessor().process(configuration);
 
 		assertThat(result.getConfigProperties().get("ssl_storage_port")).isEqualTo(7001);
 		assertThat(Set.of(result.getConfigProperties().get("native_transport_port"),
@@ -68,12 +68,12 @@ class RandomPortProcessorTests {
 		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("storage_port", 0),
 				Map.of("cassandra.jmx.local.port", "0"));
 
-		CassandraConfiguration result = new RandomPortProcessor().process(configuration);
+		CassandraConfiguration result = new FreePortConfigurationProcessor().process(configuration);
 
 		assertThat(Integer.parseInt(result.getConfigProperties().get("storage_port").toString()))
-			.isBetween(RandomPortProcessor.MIN_PORT, RandomPortProcessor.MAX_PORT);
+			.isBetween(FreePortConfigurationProcessor.MIN_PORT, FreePortConfigurationProcessor.MAX_PORT);
 		assertThat(Integer.parseInt(result.getSystemProperties().get("cassandra.jmx.local.port")))
-			.isBetween(RandomPortProcessor.MIN_PORT, RandomPortProcessor.MAX_PORT);
+			.isBetween(FreePortConfigurationProcessor.MIN_PORT, FreePortConfigurationProcessor.MAX_PORT);
 	}
 
 	@Test
@@ -85,7 +85,7 @@ class RandomPortProcessorTests {
 			Iterator<Integer> candidates = List.of(busyPort, freePort).iterator();
 			CassandraConfiguration configuration = new CassandraConfiguration(Map.of("storage_port", 0), Map.of());
 
-			CassandraConfiguration result = new RandomPortProcessor(candidates::next).process(configuration);
+			CassandraConfiguration result = new FreePortConfigurationProcessor(candidates::next).process(configuration);
 
 			assertThat(result.getConfigProperties()).containsEntry("storage_port", Integer.toString(freePort));
 		}
@@ -99,7 +99,7 @@ class RandomPortProcessorTests {
 		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("storage_port", 0),
 				Map.of("cassandra.jmx.local.port", "0"));
 
-		CassandraConfiguration result = new RandomPortProcessor(candidates::next).process(configuration);
+		CassandraConfiguration result = new FreePortConfigurationProcessor(candidates::next).process(configuration);
 
 		assertThat(Set.of(result.getConfigProperties().get("storage_port"),
 				result.getSystemProperties().get("cassandra.jmx.local.port")))
@@ -112,7 +112,7 @@ class RandomPortProcessorTests {
 			int busyPort = busy.getLocalPort();
 			CassandraConfiguration configuration = new CassandraConfiguration(Map.of("storage_port", 0), Map.of());
 
-			assertThatThrownBy(() -> new RandomPortProcessor(() -> busyPort).process(configuration))
+			assertThatThrownBy(() -> new FreePortConfigurationProcessor(() -> busyPort).process(configuration))
 				.isInstanceOf(IOException.class)
 				.hasMessage("No free port found between 10000 and 32767");
 		}
