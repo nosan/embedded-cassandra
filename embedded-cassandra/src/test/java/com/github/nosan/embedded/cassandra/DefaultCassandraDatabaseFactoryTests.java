@@ -583,8 +583,8 @@ class DefaultCassandraDatabaseFactoryTests {
 		ports.add(database.getSystemProperties().get("cassandra.native_transport_port"));
 		ports.add(database.getSystemProperties().get("cassandra.storage_port"));
 		ports.add(database.getSystemProperties().get("cassandra.jmx.local.port"));
-		ports.add(database.getConfigProperties().get("ssl_storage_port"));
-		ports.add(database.getConfigProperties().get("native_transport_port_ssl"));
+		ports.add(String.valueOf(database.getConfigProperties().get("ssl_storage_port")));
+		ports.add(String.valueOf(database.getConfigProperties().get("native_transport_port_ssl")));
 		assertThat(ports).hasSize(5).doesNotContain("0");
 	}
 

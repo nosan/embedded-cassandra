@@ -53,8 +53,8 @@ class FreePortConfigurationProcessorTests {
 		CassandraConfiguration result = new FreePortConfigurationProcessor().process(configuration);
 
 		assertThat(result.getConfigProperties().get("ssl_storage_port")).isEqualTo(7001);
-		assertThat(Set.of(result.getConfigProperties().get("native_transport_port"),
-				result.getConfigProperties().get("storage_port"),
+		assertThat(Set.of(String.valueOf(result.getConfigProperties().get("native_transport_port")),
+				String.valueOf(result.getConfigProperties().get("storage_port")),
 				result.getSystemProperties().get("cassandra.jmx.local.port"),
 				result.getSystemProperties().get("cassandra.rpc_port")))
 			.hasSize(4)
@@ -87,7 +87,7 @@ class FreePortConfigurationProcessorTests {
 
 			CassandraConfiguration result = new FreePortConfigurationProcessor(candidates::next).process(configuration);
 
-			assertThat(result.getConfigProperties()).containsEntry("storage_port", Integer.toString(freePort));
+			assertThat(result.getConfigProperties()).containsEntry("storage_port", freePort);
 		}
 	}
 
@@ -101,7 +101,7 @@ class FreePortConfigurationProcessorTests {
 
 		CassandraConfiguration result = new FreePortConfigurationProcessor(candidates::next).process(configuration);
 
-		assertThat(Set.of(result.getConfigProperties().get("storage_port"),
+		assertThat(Set.of(String.valueOf(result.getConfigProperties().get("storage_port")),
 				result.getSystemProperties().get("cassandra.jmx.local.port")))
 			.containsExactlyInAnyOrder(Integer.toString(freePort), Integer.toString(otherFreePort));
 	}

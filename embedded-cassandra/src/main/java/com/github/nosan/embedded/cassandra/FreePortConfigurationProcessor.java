@@ -79,7 +79,7 @@ final class FreePortConfigurationProcessor implements CassandraConfigurationProc
 			Map<String, String> systemProperties = new LinkedHashMap<>(configuration.getSystemProperties());
 			for (String name : SYSTEM_PROPERTY_PORTS) {
 				if (isRandom(systemProperties.get(name))) {
-					systemProperties.put(name, getFreePort(sockets));
+					systemProperties.put(name, Integer.toString(getFreePort(sockets)));
 				}
 			}
 			Map<String, Object> configProperties = new LinkedHashMap<>(configuration.getConfigProperties());
@@ -99,13 +99,13 @@ final class FreePortConfigurationProcessor implements CassandraConfigurationProc
 		return "0".equals(Objects.toString(port, null));
 	}
 
-	private String getFreePort(List<ServerSocket> sockets) throws IOException {
+	private int getFreePort(List<ServerSocket> sockets) throws IOException {
 		for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
 			int port = this.candidatePorts.getAsInt();
 			ServerSocket socket = tryBind(port);
 			if (socket != null) {
 				sockets.add(socket);
-				return Integer.toString(port);
+				return port;
 			}
 		}
 		throw new IOException(String.format("No free port found between %d and %d", MIN_PORT, MAX_PORT));
