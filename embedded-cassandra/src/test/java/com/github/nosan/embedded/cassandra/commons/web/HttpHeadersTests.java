@@ -71,6 +71,15 @@ class HttpHeadersTests {
 	}
 
 	@Test
+	void getFirstOfNullValues() {
+		HttpHeaders httpHeaders = new HttpHeaders();
+		httpHeaders.put("Content-Length", null);
+		httpHeaders.add("Accept", null);
+		assertThat(httpHeaders.getFirst("Content-Length")).isEmpty();
+		assertThat(httpHeaders.getFirst("Accept")).isEmpty();
+	}
+
+	@Test
 	void setAndGet() {
 		HttpHeaders httpHeaders = getHeaders();
 		assertThat(httpHeaders.getFirst("content-type")).hasValue("application/xml");

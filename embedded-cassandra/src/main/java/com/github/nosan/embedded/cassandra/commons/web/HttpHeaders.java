@@ -17,7 +17,6 @@
 package com.github.nosan.embedded.cassandra.commons.web;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
@@ -124,7 +123,8 @@ public class HttpHeaders implements Map<String, List<String>> {
 	 * {@link Optional#empty()} if no value exists
 	 */
 	public Optional<String> getFirst(String name) {
-		return getOrDefault(name, Collections.emptyList()).stream().findFirst();
+		List<String> values = get(name);
+		return (values != null && !values.isEmpty()) ? Optional.ofNullable(values.get(0)) : Optional.empty();
 	}
 
 	@Override
