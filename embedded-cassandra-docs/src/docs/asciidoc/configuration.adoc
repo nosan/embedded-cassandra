@@ -173,6 +173,10 @@ include::{sources}/CassandraExamples.java[tag=environment-variable]
 
 NOTE: If you don't set `JAVA_HOME`, Cassandra runs on the same JDK as your code.
 
+`CASSANDRA_HOME`, `CASSANDRA_CONF`, `CASSANDRA_INCLUDE` and `CASSANDRA_LOG_DIR` aren't passed on from your
+environment, e.g., from a Cassandra installed on the machine, so Cassandra runs from its working directory.
+Set them with `addEnvironmentVariable(...)` if you need them.
+
 [[configuration-startup-timeout]]
 == Startup Timeout
 

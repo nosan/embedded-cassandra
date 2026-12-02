@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +32,7 @@ import org.mockito.ArgumentCaptor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
@@ -81,6 +83,34 @@ class UnixCassandraDatabaseTests {
 		assertThat(processBuilder.environment()).containsAllEntriesOf(database.getEnvironmentVariables());
 		assertThat(processBuilder.directory()).isEqualTo(workingDirectory.toFile());
 
+	}
+
+	@Test
+	void configureEnvironmentRemovesInheritedCassandraDirectories() {
+		Map<String, String> environment = new LinkedHashMap<>();
+		environment.put("CASSANDRA_HOME", "/opt/cassandra");
+		environment.put("CASSANDRA_CONF", "/etc/cassandra");
+		environment.put("CASSANDRA_INCLUDE", "/opt/cassandra/bin/cassandra.in.sh");
+		environment.put("CASSANDRA_LOG_DIR", "/var/log/cassandra");
+		environment.put("PATH", "/usr/bin");
+
+		this.database.configureEnvironment(environment);
+
+		assertThat(environment).containsOnly(entry("PATH", "/usr/bin"), entry("TEST", "TEST"));
+	}
+
+	@Test
+	void configureEnvironmentKeepsConfiguredCassandraDirectories() {
+		UnixCassandraDatabase database = new UnixCassandraDatabase("test", CassandraBuilder.DEFAULT_VERSION,
+				this.database.getConfigurationFile(), this.database.getWorkingDirectory(),
+				Collections.singletonMap("CASSANDRA_HOME", "/home"), new LinkedHashMap<>(), new LinkedHashMap<>(),
+				new LinkedHashSet<>());
+		Map<String, String> environment = new LinkedHashMap<>();
+		environment.put("CASSANDRA_HOME", "/opt/cassandra");
+
+		database.configureEnvironment(environment);
+
+		assertThat(environment).containsOnly(entry("CASSANDRA_HOME", "/home"));
 	}
 
 	@Test

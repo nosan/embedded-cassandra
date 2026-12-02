@@ -42,6 +42,9 @@ class UnixCassandraDatabase extends AbstractCassandraDatabase {
 
 	private static final Logger log = LoggerFactory.getLogger(UnixCassandraDatabase.class);
 
+	private static final List<String> CASSANDRA_DIRECTORIES = List.of("CASSANDRA_HOME", "CASSANDRA_CONF",
+			"CASSANDRA_INCLUDE", "CASSANDRA_LOG_DIR");
+
 	UnixCassandraDatabase(String name, Version version, Path configurationFile, Path workingDirectory,
 			Map<String, String> environmentVariables, Map<String, Object> configProperties,
 			Map<String, String> systemProperties, Set<String> jvmOptions) {
@@ -53,7 +56,7 @@ class UnixCassandraDatabase extends AbstractCassandraDatabase {
 	protected ProcessWrapper doStart() throws IOException {
 		ProcessBuilder processBuilder = new ProcessBuilder();
 		processBuilder.directory(getWorkingDirectory().toFile());
-		processBuilder.environment().putAll(getEnvironmentVariables());
+		configureEnvironment(processBuilder.environment());
 		Path executable = getWorkingDirectory().resolve("bin/cassandra");
 		if (!Files.exists(executable)) {
 			throw new FileNotFoundException(String.format("%s does not exist", executable));
@@ -70,7 +73,7 @@ class UnixCassandraDatabase extends AbstractCassandraDatabase {
 	protected void doStop(ProcessWrapper process) throws IOException {
 		ProcessBuilder processBuilder = new ProcessBuilder();
 		processBuilder.directory(getWorkingDirectory().toFile());
-		processBuilder.environment().putAll(getEnvironmentVariables());
+		configureEnvironment(processBuilder.environment());
 		long pid = process.getPid();
 		if (pid > 0) {
 			if (kill(processBuilder, pid) == 0 && process.waitFor(10, TimeUnit.SECONDS)) {
@@ -83,6 +86,12 @@ class UnixCassandraDatabase extends AbstractCassandraDatabase {
 			log.warn("[{}] Process {} could not be killed. Destroying it...", getName(), pid);
 		}
 		process.destroy();
+	}
+
+	void configureEnvironment(Map<String, String> environment) {
+		// inherited ones would point Cassandra at another installation
+		environment.keySet().removeAll(CASSANDRA_DIRECTORIES);
+		environment.putAll(getEnvironmentVariables());
 	}
 
 	void setExecutable(Path executable) throws IOException {
