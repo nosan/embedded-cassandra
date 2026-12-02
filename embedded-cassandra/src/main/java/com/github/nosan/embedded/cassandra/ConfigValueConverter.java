@@ -57,7 +57,7 @@ final class ConfigValueConverter {
 	 */
 	Object convert(Object value) throws IOException {
 		if (value instanceof Path) {
-			return ((Path) value).normalize().toAbsolutePath().toString();
+			return ((Path) value).toAbsolutePath().normalize().toString();
 		}
 		if (value instanceof File) {
 			return convert(((File) value).toPath());

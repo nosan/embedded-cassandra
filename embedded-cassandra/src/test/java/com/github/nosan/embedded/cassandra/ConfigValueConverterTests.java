@@ -49,14 +49,14 @@ class ConfigValueConverterTests {
 
 	@Test
 	void convertPathToNormalizedAbsolutePath() throws IOException {
-		Path path = Paths.get("conf", "..", "data");
-		assertThat(this.converter.convert(path)).isEqualTo(path.normalize().toAbsolutePath().toString());
+		Path path = Paths.get("..", "conf", "..", "data");
+		assertThat(this.converter.convert(path)).isEqualTo(parentOfCurrentDirectory().resolve("data").toString());
 	}
 
 	@Test
 	void convertFileToNormalizedAbsolutePath() throws IOException {
-		File file = new File("conf/../data");
-		assertThat(this.converter.convert(file)).isEqualTo(file.toPath().normalize().toAbsolutePath().toString());
+		File file = new File("../conf/../data");
+		assertThat(this.converter.convert(file)).isEqualTo(parentOfCurrentDirectory().resolve("data").toString());
 	}
 
 	@Test
@@ -118,6 +118,10 @@ class ConfigValueConverterTests {
 		assertThat(this.converter.convert("text")).isEqualTo("text");
 		assertThat(this.converter.convert(9042)).isEqualTo(9042);
 		assertThat(this.converter.convert(null)).isNull();
+	}
+
+	private static Path parentOfCurrentDirectory() {
+		return Paths.get(System.getProperty("user.dir")).getParent();
 	}
 
 }
