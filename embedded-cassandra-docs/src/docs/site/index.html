@@ -9,29 +9,40 @@
 	<meta name="description" content="Reference documentation for every Embedded Cassandra version.">
 	<style>
 		:root {
-			--bg: #f7f8fa;
+			--bg: #f6f7f9;
 			--surface: #ffffff;
-			--text: #1f2328;
-			--muted: #5b636e;
-			--border: #dfe3e8;
-			--accent: #2156a5;
-			--accent-soft: #e8effa;
+			--text: #1a1f26;
+			--muted: #5d6673;
+			--faint: #8b939e;
+			--border: #e2e6eb;
+			--accent: #1f5bb5;
+			--accent-hover: #184a94;
+			--accent-soft: #eaf1fb;
+			--on-accent: #ffffff;
+			--code-bg: #0f1720;
+			--code-text: #d7dee8;
+			--code-tag: #7fb4ff;
+			--code-value: #a5d6a7;
 			--snapshot: #8a5a00;
-			--snapshot-soft: #fdf3dc;
-			--shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+			--snapshot-soft: #fbf1db;
+			--shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 12px rgba(16, 24, 40, .06);
 		}
 
 		@media (prefers-color-scheme: dark) {
 			:root {
-				--bg: #0f1216;
-				--surface: #171b21;
-				--text: #e6e9ed;
-				--muted: #9aa3ad;
-				--border: #2a3038;
-				--accent: #7aa7ec;
-				--accent-soft: #1c2a40;
+				--bg: #0d1015;
+				--surface: #151a21;
+				--text: #e7eaee;
+				--muted: #a0a9b4;
+				--faint: #6f7884;
+				--border: #262d36;
+				--accent: #79a8f0;
+				--accent-hover: #9bbef5;
+				--accent-soft: #1a2638;
+				--on-accent: #0d1015;
+				--code-bg: #0a0d11;
 				--snapshot: #e5b45a;
-				--snapshot-soft: #2e2615;
+				--snapshot-soft: #2b2416;
 				--shadow: none;
 			}
 		}
@@ -44,143 +55,253 @@
 			margin: 0;
 			background: var(--bg);
 			color: var(--text);
-			font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+			font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+			-webkit-font-smoothing: antialiased;
 		}
 
 		a {
 			color: var(--accent);
 		}
 
-		main {
-			max-width: 880px;
+		.wrap {
+			max-width: 960px;
 			margin: 0 auto;
-			padding: 56px 16px 72px;
+			padding: 0 16px;
 		}
 
-		header h1 {
-			margin: 0 0 8px;
-			font-size: clamp(1.75rem, 4vw, 2.25rem);
-			line-height: 1.2;
+		/* Top bar */
+		.topbar {
+			border-bottom: 1px solid var(--border);
+			background: var(--surface);
 		}
 
-		header p {
-			margin: 0;
-			color: var(--muted);
-		}
-
-		.links {
+		.topbar .wrap {
 			display: flex;
-			flex-wrap: wrap;
-			gap: 8px 20px;
-			margin-top: 16px;
-			font-size: .95rem;
-		}
-
-		.hero {
-			display: flex;
-			flex-wrap: wrap;
 			align-items: center;
 			justify-content: space-between;
 			gap: 16px;
-			margin: 32px 0 40px;
-			padding: 24px;
-			background: var(--surface);
-			border: 1px solid var(--border);
-			border-radius: 12px;
-			box-shadow: var(--shadow);
+			height: 56px;
 		}
 
-		.hero .label {
-			color: var(--muted);
-			font-size: .85rem;
-			text-transform: uppercase;
-			letter-spacing: .06em;
-		}
-
-		.hero .version {
-			font-size: 1.75rem;
+		.brand {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			color: var(--text);
 			font-weight: 650;
+			text-decoration: none;
+		}
+
+		.brand svg {
+			flex: none;
+		}
+
+		.nav {
+			display: flex;
+			gap: 20px;
+			font-size: .92rem;
+		}
+
+		.nav a {
+			color: var(--muted);
+			text-decoration: none;
+		}
+
+		.nav a:hover {
+			color: var(--text);
+		}
+
+		/* Hero */
+		.hero {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 40px;
+			align-items: center;
+			padding: 64px 0 56px;
+		}
+
+		.hero h1 {
+			margin: 0 0 12px;
+			font-size: clamp(2rem, 5vw, 2.75rem);
+			line-height: 1.1;
+			letter-spacing: -.02em;
+		}
+
+		.hero p {
+			margin: 0 0 24px;
+			color: var(--muted);
+			font-size: 1.08rem;
+		}
+
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
 		}
 
 		.button {
-			display: inline-block;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
 			padding: 10px 18px;
+			border: 1px solid transparent;
 			border-radius: 8px;
-			background: var(--accent);
-			color: var(--surface);
 			font-weight: 600;
 			text-decoration: none;
 		}
 
-		.button:hover {
-			opacity: .9;
+		.button-primary {
+			background: var(--accent);
+			color: var(--on-accent);
 		}
 
-		h2 {
-			margin: 40px 0 12px;
-			font-size: 1.15rem;
+		.button-primary:hover {
+			background: var(--accent-hover);
 		}
 
-		.group {
-			margin-bottom: 20px;
+		.button-secondary {
+			border-color: var(--border);
+			background: var(--surface);
+			color: var(--text);
 		}
 
-		.group h3 {
-			margin: 0 0 8px;
-			color: var(--muted);
-			font-size: .9rem;
-			font-weight: 600;
+		.button-secondary:hover {
+			border-color: var(--faint);
 		}
 
-		.versions {
+		.snippet {
+			position: relative;
+			border-radius: 12px;
+			background: var(--code-bg);
+			box-shadow: var(--shadow);
+			overflow: hidden;
+		}
+
+		.snippet-head {
 			display: flex;
-			flex-wrap: wrap;
-			gap: 8px;
+			align-items: center;
+			justify-content: space-between;
+			padding: 8px 8px 8px 16px;
+			border-bottom: 1px solid rgba(255, 255, 255, .08);
+			color: #8b96a5;
+			font-size: .8rem;
+		}
+
+		.copy {
+			padding: 4px 10px;
+			border: 1px solid rgba(255, 255, 255, .15);
+			border-radius: 6px;
+			background: transparent;
+			color: #c5cdd8;
+			font: inherit;
+			cursor: pointer;
+		}
+
+		.copy:hover {
+			border-color: rgba(255, 255, 255, .35);
+		}
+
+		.snippet pre {
+			margin: 0;
+			padding: 16px;
+			overflow-x: auto;
+			color: var(--code-text);
+			font: .86rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		}
+
+		.snippet .t {
+			color: var(--code-tag);
+		}
+
+		.snippet .v {
+			color: var(--code-value);
+		}
+
+		/* Versions */
+		h2 {
+			margin: 0 0 4px;
+			font-size: 1.3rem;
+			letter-spacing: -.01em;
+		}
+
+		.section-intro {
+			margin: 0 0 20px;
+			color: var(--muted);
+		}
+
+		.lines {
 			margin: 0;
 			padding: 0;
 			list-style: none;
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			background: var(--surface);
+			box-shadow: var(--shadow);
+			overflow: hidden;
 		}
 
-		.versions a {
+		.line {
+			display: grid;
+			grid-template-columns: 64px 240px minmax(0, 1fr);
+			gap: 16px;
+			align-items: center;
+			padding: 16px 20px;
+		}
+
+		.line + .line {
+			border-top: 1px solid var(--border);
+		}
+
+		.line-name {
+			color: var(--faint);
+			font-weight: 600;
+		}
+
+		.line-main a {
 			display: inline-flex;
 			align-items: center;
-			gap: 6px;
-			padding: 6px 12px;
-			border: 1px solid var(--border);
-			border-radius: 999px;
-			background: var(--surface);
+			gap: 8px;
 			color: var(--text);
+			font-size: 1.05rem;
+			font-weight: 600;
 			font-variant-numeric: tabular-nums;
+			text-decoration: none;
+			white-space: nowrap;
+		}
+
+		.line-main a:hover {
+			color: var(--accent);
+		}
+
+		.line-older {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 4px 14px;
+			font-size: .9rem;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.line-older a {
+			color: var(--muted);
 			text-decoration: none;
 		}
 
-		.versions a:hover {
-			border-color: var(--accent);
+		.line-older a:hover {
 			color: var(--accent);
-		}
-
-		.versions a.latest {
-			border-color: var(--accent);
-			background: var(--accent-soft);
-			color: var(--accent);
-			font-weight: 600;
-		}
-
-		.versions a.snapshot:hover {
-			border-color: var(--snapshot);
-			color: var(--snapshot);
+			text-decoration: underline;
 		}
 
 		.tag {
-			padding: 0 6px;
-			border-radius: 4px;
-			font-size: .72rem;
+			padding: 1px 7px;
+			border-radius: 999px;
+			font-size: .7rem;
 			font-weight: 600;
+			letter-spacing: .02em;
 		}
 
 		.tag-latest {
-			background: var(--accent);
-			color: var(--surface);
+			background: var(--accent-soft);
+			color: var(--accent);
 		}
 
 		.tag-snapshot {
@@ -188,46 +309,128 @@
 			color: var(--snapshot);
 		}
 
-		details summary {
-			cursor: pointer;
-			color: var(--muted);
+		.section {
+			padding-bottom: 48px;
 		}
 
-		details .versions {
+		details {
 			margin-top: 12px;
+			font-size: .9rem;
+		}
+
+		details summary {
+			color: var(--muted);
+			cursor: pointer;
+		}
+
+		details .line-older {
+			margin-top: 8px;
+		}
+
+		.fallback {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px 16px;
+			margin: 0;
+			padding: 0;
+			list-style: none;
 		}
 
 		footer {
-			margin-top: 56px;
-			color: var(--muted);
+			border-top: 1px solid var(--border);
+			color: var(--faint);
 			font-size: .85rem;
+		}
+
+		footer .wrap {
+			padding-top: 24px;
+			padding-bottom: 32px;
+		}
+
+		@media (max-width: 760px) {
+			.hero {
+				grid-template-columns: minmax(0, 1fr);
+				gap: 28px;
+				padding: 40px 0 40px;
+			}
+
+			.line {
+				grid-template-columns: 48px minmax(0, 1fr);
+				gap: 4px 12px;
+			}
+
+			.line-older {
+				grid-column: 2;
+			}
+
+			.nav {
+				gap: 14px;
+			}
+
+			.nav .wide {
+				display: none;
+			}
 		}
 	</style>
 </head>
 <body>
-<main>
-	<header>
-		<h1>Embedded Cassandra Reference Documentation</h1>
-		<p>Start and stop a real Apache Cassandra from Java code. Pick the documentation for the version you use.</p>
-		<div class="links">
+<header class="topbar">
+	<div class="wrap">
+		<a class="brand" href="./">
+			<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+				<ellipse cx="13" cy="6.5" rx="9" ry="3.5" fill="none" stroke="currentColor" stroke-width="2"/>
+				<path d="M4 6.5v13c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-13M4 13c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5"
+					fill="none" stroke="currentColor" stroke-width="2"/>
+			</svg>
+			Embedded Cassandra
+		</a>
+		<nav class="nav">
 			<a href="https://github.com/nosan/embedded-cassandra">GitHub</a>
-			<a href="https://central.sonatype.com/artifact/com.github.nosan/embedded-cassandra">Maven Central</a>
-			<a href="https://github.com/nosan/embedded-cassandra/releases">Release notes</a>
-		</div>
-	</header>
+			<a class="wide" href="https://central.sonatype.com/artifact/com.github.nosan/embedded-cassandra">Maven Central</a>
+			<a href="https://github.com/nosan/embedded-cassandra/releases">Releases</a>
+		</nav>
+	</div>
+</header>
 
-	<div id="app">
+<main class="wrap">
+	<section class="hero">
+		<div>
+			<h1>Embedded Cassandra</h1>
+			<p>Start and stop a real Apache Cassandra from Java code, for tests or anywhere else you need one.</p>
+			<div class="actions">
+				<a class="button button-primary" id="read" href="latest/">Read the documentation</a>
+				<a class="button button-secondary" href="https://github.com/nosan/embedded-cassandra">View on GitHub</a>
+			</div>
+		</div>
+		<div class="snippet">
+			<div class="snippet-head">
+				<span>pom.xml</span>
+				<button class="copy" type="button" id="copy" hidden>Copy</button>
+			</div>
+			<pre id="dependency"><span class="t">&lt;dependency&gt;</span>
+  <span class="t">&lt;groupId&gt;</span><span class="v">com.github.nosan</span><span class="t">&lt;/groupId&gt;</span>
+  <span class="t">&lt;artifactId&gt;</span><span class="v">embedded-cassandra</span><span class="t">&lt;/artifactId&gt;</span>
+  <span class="t">&lt;version&gt;</span><span class="v" id="dependency-version">x.y.z</span><span class="t">&lt;/version&gt;</span>
+  <span class="t">&lt;scope&gt;</span><span class="v">test</span><span class="t">&lt;/scope&gt;</span>
+<span class="t">&lt;/dependency&gt;</span></pre>
+		</div>
+	</section>
+
+	<section class="section" id="app">
+		<h2>Documentation by version</h2>
+		<p class="section-intro">Pick the documentation for the version you use.</p>
 		<!-- Plain list shown when JavaScript is disabled. -->
-		<h2>All versions</h2>
-		<ul class="versions">
+		<ul class="fallback">
 			{% for file in site.static_files %}{% assign tokens = file.path | split: "/" %}{% if file.name == "index.html" and tokens.size == 3 %}
 			<li><a href="{{ tokens[1] | escape }}/">{{ tokens[1] | escape }}</a></li>
 			{% endif %}{% endfor %}
 		</ul>
-	</div>
-
-	<footer>Embedded Cassandra is released under the Apache License 2.0.</footer>
+	</section>
 </main>
+
+<footer>
+	<div class="wrap">Embedded Cassandra is released under the Apache License 2.0.</div>
+</footer>
 
 <script>
 	(function () {
@@ -259,18 +462,27 @@
 			return node;
 		}
 
-		function link(version, latest) {
-			var classes = latest ? "latest" : (version.snapshot ? "snapshot" : "");
-			var children = [version.name];
-			if (latest) {
-				children.push(el("span", {"class": "tag tag-latest"}, ["latest"]));
+		function link(version, children) {
+			return el("a", {href: version.name + "/"}, children || [version.name]);
+		}
+
+		function line(name, main, tag, older) {
+			var mainChildren = [main.name];
+			if (tag) {
+				mainChildren.push(tag);
 			}
-			return el("li", {}, [el("a", {href: version.name + "/", "class": classes}, children)]);
+			return el("li", {"class": "line"}, [
+				el("div", {"class": "line-name"}, [name]),
+				el("div", {"class": "line-main"}, [link(main, mainChildren)]),
+				el("div", {"class": "line-older"}, older.map(function (v) {
+					return link(v);
+				}))
+			]);
 		}
 
 		var app = document.getElementById("app");
 		var seen = {};
-		var versions = Array.prototype.map.call(app.querySelectorAll("a"), function (a) {
+		var versions = Array.prototype.map.call(app.querySelectorAll(".fallback a"), function (a) {
 			return a.textContent.trim();
 		}).filter(function (name) {
 			return !seen[name] && (seen[name] = true);
@@ -283,60 +495,80 @@
 			return v.snapshot;
 		});
 		var latest = releases[0];
-		var content = [];
 
 		if (latest) {
-			content.push(el("section", {"class": "hero"}, [
-				el("div", {}, [
-					el("div", {"class": "label"}, ["Latest release"]),
-					el("div", {"class": "version"}, [latest.name])
-				]),
-				el("a", {"class": "button", href: latest.name + "/"}, ["Read the documentation"])
-			]));
+			var read = document.getElementById("read");
+			read.href = latest.name + "/";
+			read.textContent = "Read the " + latest.name + " documentation";
+			document.getElementById("dependency-version").textContent = latest.name;
 		}
 
-		if (releases.length) {
-			content.push(el("h2", {}, ["Releases"]));
-			var groups = [];
-			releases.forEach(function (v) {
-				var key = v.parts[0] + ".x";
-				var group = groups[groups.length - 1];
-				if (!group || group.key !== key) {
-					groups.push(group = {key: key, items: []});
-				}
-				group.items.push(link(v, v === latest));
+		var copy = document.getElementById("copy");
+		if (navigator.clipboard) {
+			copy.hidden = false;
+			copy.addEventListener("click", function () {
+				navigator.clipboard.writeText(document.getElementById("dependency").textContent).then(function () {
+					copy.textContent = "Copied";
+					setTimeout(function () {
+						copy.textContent = "Copy";
+					}, 1500);
+				}, function () {
+				});
 			});
-			groups.forEach(function (group) {
-				content.push(el("div", {"class": "group"}, [
-					el("h3", {}, [group.key]),
-					el("ul", {"class": "versions"}, group.items)
-				]));
-			});
+		}
+
+		if (!versions.length) {
+			return;
+		}
+
+		var rows = [];
+		var groups = [];
+		releases.forEach(function (v) {
+			var key = v.parts[0] + ".x";
+			var group = groups[groups.length - 1];
+			if (!group || group.key !== key) {
+				groups.push(group = {key: key, items: []});
+			}
+			group.items.push(v);
+		});
+		groups.forEach(function (group) {
+			var main = group.items[0];
+			var tag = main === latest ? el("span", {"class": "tag tag-latest"}, ["latest"]) : null;
+			rows.push(line(group.key, main, tag, group.items.slice(1)));
+		});
+
+		var content = [
+			el("h2", {}, ["Documentation by version"]),
+			el("p", {"class": "section-intro"}, ["Pick the documentation for the version you use."])
+		];
+		if (rows.length) {
+			content.push(el("ul", {"class": "lines"}, rows));
 		}
 
 		if (snapshots.length) {
-			content.push(el("h2", {}, ["Development snapshots"]));
 			var current = snapshots[0];
-			content.push(el("ul", {"class": "versions"}, [el("li", {}, [
-				el("a", {href: current.name + "/", "class": "snapshot"},
-					[current.name, el("span", {"class": "tag tag-snapshot"}, ["in development"])])
-			])]));
+			var snapshotSection = [
+				el("ul", {"class": "lines"}, [
+					line("Next", current, el("span", {"class": "tag tag-snapshot"}, ["in development"]), [])
+				])
+			];
 			if (snapshots.length > 1) {
-				content.push(el("details", {}, [
+				snapshotSection.push(el("details", {}, [
 					el("summary", {}, ["Older snapshots (" + (snapshots.length - 1) + ")"]),
-					el("ul", {"class": "versions"}, snapshots.slice(1).map(function (v) {
-						return link(v, false);
+					el("div", {"class": "line-older"}, snapshots.slice(1).map(function (v) {
+						return link(v);
 					}))
 				]));
 			}
+			content.push(el("h2", {"style": "margin-top: 40px"}, ["Development snapshot"]));
+			content.push(el("p", {"class": "section-intro"}, ["Documentation of the version being developed on master."]));
+			content = content.concat(snapshotSection);
 		}
 
-		if (content.length) {
-			app.textContent = "";
-			content.forEach(function (node) {
-				app.appendChild(node);
-			});
-		}
+		app.textContent = "";
+		content.forEach(function (node) {
+			app.appendChild(node);
+		});
 	})();
 </script>
 </body>
