@@ -42,4 +42,6 @@ runs:
       id: version
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: echo "version=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)" >> "$GITHUB_OUTPUT"
+      run: |
+        VERSION=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
