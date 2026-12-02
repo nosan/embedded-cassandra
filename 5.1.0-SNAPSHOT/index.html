@@ -739,7 +739,7 @@ pre.rouge {
 <div class="details">
 <span id="author" class="author">Dmytro Nosan</span><br>
 <span id="revnumber">version 5.1.0-SNAPSHOT,</span>
-<span id="revdate">2026-12-02T12:03:22Z</span>
+<span id="revdate">2026-12-02T12:57:50Z</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -2150,7 +2150,7 @@ Pick your own if you want to find it easily, e.g. under <code>target/</code>:</p
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">workingDirectory</span><span class="o">(()</span> <span class="o">-&gt;</span> <span class="nc">Files</span><span class="o">.</span><span class="na">createTempDirectory</span><span class="o">(</span><span class="s">"apache-cassandra-"</span><span class="o">)).</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">workingDirectory</span><span class="o">(()</span> <span class="o">-&gt;</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"target/cassandra"</span><span class="o">)).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 </div>
@@ -2208,8 +2208,8 @@ The default one downloads them:</p>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
-    <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">(</span>
-            <span class="k">new</span> <span class="nf">WebCassandraDirectoryProvider</span><span class="o">(</span><span class="k">new</span> <span class="nc">JdkHttpClient</span><span class="o">(</span><span class="nc">Proxy</span><span class="o">.</span><span class="na">NO_PROXY</span><span class="o">))))</span>
+    <span class="o">.</span><span class="na">workingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultWorkingDirectoryInitializer</span><span class="o">(</span><span class="k">new</span> <span class="nc">WebCassandraDirectoryProvider</span><span class="o">(</span>
+            <span class="k">new</span> <span class="nf">JdkHttpClient</span><span class="o">(</span><span class="k">new</span> <span class="nc">Proxy</span><span class="o">(</span><span class="nc">Proxy</span><span class="o">.</span><span class="na">Type</span><span class="o">.</span><span class="na">HTTP</span><span class="o">,</span> <span class="k">new</span> <span class="nc">InetSocketAddress</span><span class="o">(</span><span class="s">"proxy.example.com"</span><span class="o">,</span> <span class="mi">8080</span><span class="o">))))))</span>
     <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
@@ -2340,7 +2340,7 @@ It&#8217;s on by default, and you can turn it off:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">registerShutdownHook</span><span class="o">(</span><span class="kc">true</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">registerShutdownHook</span><span class="o">(</span><span class="kc">false</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
 </div>
@@ -2658,7 +2658,7 @@ See <a href="#howto-cql">Run CQL Scripts</a>.</p>
 <div id="footer">
 <div id="footer-text">
 Version 5.1.0-SNAPSHOT<br>
-Last updated 2026-12-02 12:03:15 UTC
+Last updated 2026-12-02 12:57:43 UTC
 </div>
 </div>
 </body>
