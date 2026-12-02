@@ -70,6 +70,13 @@ class ReadOnlyHttpHeadersTests {
 	}
 
 	@Test
+	void valuesAreReadOnly() {
+		HttpHeaders httpHeaders = getHeaders();
+		assertThatThrownBy(() -> httpHeaders.values().iterator().next().add("text/plain"))
+			.isInstanceOf(UnsupportedOperationException.class);
+	}
+
+	@Test
 	void entrySet() {
 		assertThat(getHeaders().entrySet()).contains(entry("Accept", Collections.singletonList("application/json")),
 				entry("Content-Type", Arrays.asList("application/yaml", "application/xml")));

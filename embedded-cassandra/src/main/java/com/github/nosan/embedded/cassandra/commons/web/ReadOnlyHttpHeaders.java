@@ -97,7 +97,9 @@ final class ReadOnlyHttpHeaders extends HttpHeaders {
 
 	@Override
 	public Collection<List<String>> values() {
-		return toUnmodifiable(super.values(), Collections::unmodifiableCollection);
+		return super.values().stream()
+			.map(values -> toUnmodifiable(values, Collections::unmodifiableList))
+			.collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
 	}
 
 	@Override
