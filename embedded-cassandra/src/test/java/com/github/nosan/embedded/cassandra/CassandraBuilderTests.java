@@ -174,6 +174,14 @@ class CassandraBuilderTests {
 	}
 
 	@Test
+	void nullRemovesEnvironmentVariable() {
+		assertThat(this.builder.addEnvironmentVariables(mapOf("MAX_HEAP_SIZE", "512M", "HEAP_NEWSIZE", "128M"))
+			.addEnvironmentVariable("MAX_HEAP_SIZE", null)
+			.build())
+			.hasFieldOrPropertyWithValue("databaseFactory.environmentVariables", mapOf("HEAP_NEWSIZE", "128M"));
+	}
+
+	@Test
 	void systemProperties() {
 		ClassPathResource resource = new ClassPathResource("test.txt");
 		assertThat(this.builder.addSystemProperty("cassandra.rpc_port", 9160).build())
@@ -183,6 +191,13 @@ class CassandraBuilderTests {
 					mapOf("cassandra.rpc_port", 9160, "cassandra.config", resource));
 		assertThat(this.builder.systemProperties(mapOf("cassandra.config", resource)).build())
 			.hasFieldOrPropertyWithValue("databaseFactory.systemProperties", mapOf("cassandra.config", resource));
+	}
+
+	@Test
+	void nullRemovesSystemProperty() {
+		assertThat(this.builder.addSystemProperty("cassandra.ring_delay_ms", 1000)
+			.addSystemProperties(mapOf("cassandra.ring_delay_ms", null))
+			.build()).hasFieldOrPropertyWithValue("databaseFactory.systemProperties", Collections.emptyMap());
 	}
 
 	@Test

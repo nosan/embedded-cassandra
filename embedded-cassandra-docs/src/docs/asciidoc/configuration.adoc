@@ -50,6 +50,8 @@ Then several Cassandras never clash, e.g., the ones of builds that run at the sa
 A configurator listed after them wins, so to change one of their settings, set it again there, e.g.:
 
 * another heap: `addEnvironmentVariable("MAX_HEAP_SIZE", "1G")`;
+* the heap Cassandra calculates itself: `addEnvironmentVariable("MAX_HEAP_SIZE", null)`, and the same for
+`HEAP_NEWSIZE`, because `null` removes a variable;
 * a fixed client port despite `RandomPortsCassandraConfigurator`: `addConfigProperty("native_transport_port", 9042)`.
 
 CAUTION: Don't use `TestCassandraConfigurator` for a node whose data must survive a crash of the machine, or for a
@@ -160,6 +162,8 @@ Don't add the `-D` yourself.
 include::{sources}/CassandraExamples.java[tag=system-property]
 ----
 
+A `null` value removes a property added before, e.g., by a configurator.
+
 [[configuration-environment-variables]]
 == Environment Variables
 
@@ -176,6 +180,8 @@ NOTE: If you don't set `JAVA_HOME`, Cassandra runs on the same JDK as your code.
 `CASSANDRA_HOME`, `CASSANDRA_CONF`, `CASSANDRA_INCLUDE` and `CASSANDRA_LOG_DIR` aren't passed on from your
 environment, e.g., from a Cassandra installed on the machine, so Cassandra runs from its working directory.
 Set them with `addEnvironmentVariable(...)` if you need them.
+
+A `null` value removes a variable added before, e.g., by a configurator.
 
 [[configuration-startup-timeout]]
 == Startup Timeout

@@ -155,9 +155,7 @@ public class CassandraBuilder {
 			logger = LoggerFactory.getLogger(Cassandra.class);
 		}
 		Map<String, Object> environmentVariables = new LinkedHashMap<>(this.environmentVariables);
-		environmentVariables.values().removeIf(Objects::isNull);
 		Map<String, Object> systemProperties = new LinkedHashMap<>(this.systemProperties);
-		systemProperties.values().removeIf(Objects::isNull);
 		Set<String> jvmOptions = new LinkedHashSet<>(this.jvmOptions);
 		jvmOptions.removeIf(Objects::isNull);
 		Set<WorkingDirectoryCustomizer> workingDirectoryCustomizers = new LinkedHashSet<>(
@@ -430,7 +428,7 @@ public class CassandraBuilder {
 	 * builder.environmentVariables(environmentVariables);
 	 * }</pre>
 	 * @param environmentVariables a map containing the Cassandra environment variables,
-	 * must not be {@code null}
+	 * must not be {@code null}; a variable with a {@code null} value is left out
 	 * @return this builder instance for method chaining
 	 * @see #addEnvironmentVariable(String, Object)
 	 * @see #addEnvironmentVariables(Map)
@@ -438,7 +436,7 @@ public class CassandraBuilder {
 	public CassandraBuilder environmentVariables(Map<String, ?> environmentVariables) {
 		Objects.requireNonNull(environmentVariables, "Environment Variables must not be null");
 		this.environmentVariables.clear();
-		this.environmentVariables.putAll(deepCopy(environmentVariables));
+		putOrRemove(this.environmentVariables, environmentVariables);
 		return this;
 	}
 
@@ -453,8 +451,8 @@ public class CassandraBuilder {
 	 * }</pre>
 	 * @param name the name of the Cassandra environment variable, must not be
 	 * {@code null} or empty
-	 * @param value the value of the Cassandra environment variable, must not be
-	 * {@code null}
+	 * @param value the value of the Cassandra environment variable; {@code null} removes
+	 * the variable added before
 	 * @return this builder instance for method chaining
 	 * @see #addEnvironmentVariables(Map)
 	 * @see #environmentVariables(Map)
@@ -475,14 +473,14 @@ public class CassandraBuilder {
 	 * builder.addEnvironmentVariables(environmentVariables);
 	 * }</pre>
 	 * @param environmentVariables a map containing Cassandra environment variables, must
-	 * not be {@code null} or empty
+	 * not be {@code null}; a {@code null} value removes the variable added before
 	 * @return this builder instance for method chaining
 	 * @see #addEnvironmentVariable(String, Object)
 	 * @see #environmentVariables(Map)
 	 */
 	public CassandraBuilder addEnvironmentVariables(Map<String, ?> environmentVariables) {
 		Objects.requireNonNull(environmentVariables, "Environment Variables must not be null");
-		this.environmentVariables.putAll(deepCopy(environmentVariables));
+		putOrRemove(this.environmentVariables, environmentVariables);
 		return this;
 	}
 
@@ -501,14 +499,14 @@ public class CassandraBuilder {
 	 * builder.systemProperties(systemProperties);
 	 * }</pre>
 	 * @param systemProperties a map of Cassandra system properties, must not be
-	 * {@code null} or empty
+	 * {@code null}; a property with a {@code null} value is left out
 	 * @return this builder instance for method chaining
 	 * @see #addSystemProperty(String, Object)
 	 */
 	public CassandraBuilder systemProperties(Map<String, ?> systemProperties) {
 		Objects.requireNonNull(systemProperties, "System Properties must not be null");
 		this.systemProperties.clear();
-		this.systemProperties.putAll(deepCopy(systemProperties));
+		putOrRemove(this.systemProperties, systemProperties);
 		return this;
 	}
 
@@ -525,7 +523,8 @@ public class CassandraBuilder {
 	 * }</pre>
 	 * @param name the name of the Cassandra system property, must not be {@code null} or
 	 * empty
-	 * @param value the value of the Cassandra system property, must not be {@code null}
+	 * @param value the value of the Cassandra system property; {@code null} removes the
+	 * property added before
 	 * @return this builder instance for method chaining
 	 * @see #addSystemProperties(Map)
 	 */
@@ -549,13 +548,13 @@ public class CassandraBuilder {
 	 * builder.addSystemProperties(systemProperties);
 	 * }</pre>
 	 * @param systemProperties a map of Cassandra system properties, must not be
-	 * {@code null} or empty
+	 * {@code null}; a {@code null} value removes the property added before
 	 * @return this builder instance for method chaining
 	 * @see #addSystemProperty(String, Object)
 	 */
 	public CassandraBuilder addSystemProperties(Map<String, ?> systemProperties) {
 		Objects.requireNonNull(systemProperties, "System Properties must not be null");
-		this.systemProperties.putAll(deepCopy(systemProperties));
+		putOrRemove(this.systemProperties, systemProperties);
 		return this;
 	}
 
@@ -802,6 +801,17 @@ public class CassandraBuilder {
 		Objects.requireNonNull(configurator, "Cassandra Builder Configurator must not be null");
 		configurator.configure(this);
 		return this;
+	}
+
+	private static void putOrRemove(Map<String, Object> target, Map<String, ?> source) {
+		deepCopy(source).forEach((name, value) -> {
+			if (value != null) {
+				target.put(name, value);
+			}
+			else {
+				target.remove(name);
+			}
+		});
 	}
 
 	@SuppressWarnings("unchecked")
