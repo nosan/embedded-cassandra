@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.PosixFilePermission;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
@@ -45,6 +46,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.sun.net.httpserver.HttpServer;
+import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;
@@ -54,6 +56,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InOrder;
 
@@ -698,6 +702,64 @@ class WebCassandraDirectoryProviderTests {
 		this.directoryProvider.extract(archive, destination);
 
 		assertThat(destination.resolve("a/b/c.txt")).hasContent("a/b/c.txt");
+	}
+
+	@Test
+	@DisabledOnOs(OS.WINDOWS)
+	void extractKeepsExecutePermissions(@TempDir Path root) throws Exception {
+		Path archive = root.resolve("archive.tar.gz");
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		try (TarArchiveOutputStream tar = new TarArchiveOutputStream(new GzipCompressorOutputStream(bytes))) {
+			putFile(tar, "bin/nodetool", 0755);
+			putFile(tar, "conf/cassandra.yaml", 0644);
+		}
+		Files.write(archive, bytes.toByteArray());
+		Path destination = Files.createDirectories(root.resolve("destination")).toAbsolutePath();
+
+		this.directoryProvider.extract(archive, destination);
+
+		assertThat(Files.getPosixFilePermissions(destination.resolve("bin/nodetool"))).contains(
+				PosixFilePermission.OWNER_EXECUTE, PosixFilePermission.GROUP_EXECUTE,
+				PosixFilePermission.OTHERS_EXECUTE);
+		assertThat(Files.getPosixFilePermissions(destination.resolve("conf/cassandra.yaml"))).doesNotContain(
+				PosixFilePermission.OWNER_EXECUTE, PosixFilePermission.GROUP_EXECUTE,
+				PosixFilePermission.OTHERS_EXECUTE);
+	}
+
+	@Test
+	@DisabledOnOs(OS.WINDOWS)
+	void extractUsesModeOfSubclass(@TempDir Path root) throws Exception {
+		Path archive = root.resolve("archive.tar.gz");
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		try (TarArchiveOutputStream tar = new TarArchiveOutputStream(new GzipCompressorOutputStream(bytes))) {
+			putFile(tar, "bin/nodetool", 0644);
+		}
+		Files.write(archive, bytes.toByteArray());
+		Path destination = Files.createDirectories(root.resolve("destination")).toAbsolutePath();
+		WebCassandraDirectoryProvider provider = new WebCassandraDirectoryProvider(httpClient, root) {
+
+			@Override
+			protected int getMode(ArchiveEntry entry) {
+				return 0755;
+			}
+
+		};
+
+		provider.extract(archive, destination);
+
+		assertThat(Files.getPosixFilePermissions(destination.resolve("bin/nodetool"))).contains(
+				PosixFilePermission.OWNER_EXECUTE, PosixFilePermission.GROUP_EXECUTE,
+				PosixFilePermission.OTHERS_EXECUTE);
+	}
+
+	private static void putFile(TarArchiveOutputStream tar, String name, int mode) throws IOException {
+		TarArchiveEntry entry = new TarArchiveEntry(name);
+		byte[] content = name.getBytes(StandardCharsets.UTF_8);
+		entry.setSize(content.length);
+		entry.setMode(mode);
+		tar.putArchiveEntry(entry);
+		tar.write(content);
+		tar.closeArchiveEntry();
 	}
 
 	private static CassandraPackage packageWithMissingChecksum(Version version) {

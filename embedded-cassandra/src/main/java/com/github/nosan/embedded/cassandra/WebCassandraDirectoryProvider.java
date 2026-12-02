@@ -30,6 +30,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermission;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.ZonedDateTime;
@@ -40,11 +42,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.ArchiveInputStream;
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
 import org.slf4j.Logger;
@@ -301,6 +305,7 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 						Files.createDirectories(parent);
 					}
 					Files.copy(archiveInputStream, entryPath, StandardCopyOption.REPLACE_EXISTING);
+					setPosixFilePermissions(entryPath, getMode(entry));
 				}
 			}
 		}
@@ -314,6 +319,41 @@ public class WebCassandraDirectoryProvider implements CassandraDirectoryProvider
 	 */
 	protected ArchiveInputStream<? extends ArchiveEntry> createArchiveInputStream(Path archiveFile) throws IOException {
 		return new TarArchiveInputStream(new GzipCompressorInputStream(Files.newInputStream(archiveFile)));
+	}
+
+	/**
+	 * Gets the Unix mode of an archive entry, e.g. {@code 0755}. The execute bits of the
+	 * mode are applied to the extracted file.
+	 * <p>
+	 * Supports tar entries. Subclasses that extract other archive formats may override
+	 * this method.
+	 * @param entry the archive entry
+	 * @return the Unix mode, or {@code 0} if the entry has none
+	 * @since 5.1.0
+	 */
+	protected int getMode(ArchiveEntry entry) {
+		if (entry instanceof TarArchiveEntry) {
+			return ((TarArchiveEntry) entry).getMode();
+		}
+		return 0;
+	}
+
+	private static void setPosixFilePermissions(Path file, int mode) throws IOException {
+		// the scripts in bin and tools/bin, e.g. nodetool, keep their execute bits
+		if ((mode & 0111) == 0 || Files.getFileAttributeView(file, PosixFileAttributeView.class) == null) {
+			return;
+		}
+		Set<PosixFilePermission> permissions = Files.getPosixFilePermissions(file);
+		if ((mode & 0100) != 0) {
+			permissions.add(PosixFilePermission.OWNER_EXECUTE);
+		}
+		if ((mode & 0010) != 0) {
+			permissions.add(PosixFilePermission.GROUP_EXECUTE);
+		}
+		if ((mode & 0001) != 0) {
+			permissions.add(PosixFilePermission.OTHERS_EXECUTE);
+		}
+		Files.setPosixFilePermissions(file, permissions);
 	}
 
 	private void downloadAndExtract(Version version, Path downloadDirectory, Path cassandraDirectory,
