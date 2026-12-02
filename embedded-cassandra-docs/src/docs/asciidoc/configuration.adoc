@@ -25,9 +25,10 @@ This section describes what they set.
 |===
 |Setting |Why
 
-|A 512 MB heap: `-Xms512m -Xmx512m`.
+|A 512 MB heap: the `MAX_HEAP_SIZE` and `HEAP_NEWSIZE` environment variables are `512M` and `128M`.
 |By default, Cassandra sizes its heap from the machine's memory, so a few instances can use up the memory of a CI
-machine. See <<configuration-jvm-options>>.
+machine. `HEAP_NEWSIZE` is for Cassandra 4, which needs both; Cassandra 5 and later ignore it, with a warning. See
+<<configuration-heap>>.
 
 |The `cassandra.ring_delay_ms` system property is `1000`.
 |A single node has no other nodes to wait for. See <<howto-faster-startup>>.
@@ -48,7 +49,7 @@ Then several Cassandras never clash, e.g., the ones of builds that run at the sa
 
 A configurator listed after them wins, so to change one of their settings, set it again there, e.g.:
 
-* another heap: `jvmOptions("-Xms1g", "-Xmx1g")`, which replaces the heap options of `TestCassandraConfigurator`;
+* another heap: `addEnvironmentVariable("MAX_HEAP_SIZE", "1G")`;
 * a fixed client port despite `RandomPortsCassandraConfigurator`: `addConfigProperty("native_transport_port", 9042)`.
 
 CAUTION: Don't use `TestCassandraConfigurator` for a node whose data must survive a crash of the machine, or for a
@@ -112,17 +113,39 @@ A few more things worth knowing:
 [[configuration-jvm-options]]
 == JVM Options
 
-Options for Cassandra's JVM: memory, garbage collection, debugging.
+Options for Cassandra's JVM, e.g., to attach a debugger:
 
 [source,java,indent=0]
 ----
 include::{sources}/CassandraExamples.java[tag=jvm-options]
 ----
 
+The longer startup timeout is for breakpoints: while one holds Cassandra during its startup, the timeout keeps running,
+and once it's over, `start()` gives up and stops Cassandra (see <<configuration-startup-timeout>>).
+
+[[configuration-heap]]
+=== Heap
+
 By default, Cassandra sizes its heap from the machine's memory, e.g., about 8 GB on a CI machine with 16 GB, which is
 often too much for tests and CI, so it's worth setting a limit.
 Several instances, e.g., the ones that tests run at the same time, can otherwise use up all the memory of the machine,
 which then stalls instead of failing.
+
+Set the limit with the `MAX_HEAP_SIZE` environment variable, which Cassandra's start script then uses instead of its
+own calculation:
+
+[source,java,indent=0]
+----
+include::{sources}/CassandraExamples.java[tag=heap]
+----
+
+Cassandra 4 needs `HEAP_NEWSIZE` as well, e.g., a quarter of the heap, for the young generation of its CMS collector,
+and doesn't start with only one of the two.
+Cassandra 5 and later use G1, which sizes the young generation itself, so they ignore `HEAP_NEWSIZE`, with a warning.
+
+Don't use the `-Xmx` JVM option instead.
+The start script still adds the heap options it calculated, so the JVM doesn't start when that `-Xms` is larger than
+your `-Xmx`, and on Cassandra 4 the calculated young generation can take up almost all of the heap.
 
 [[configuration-system-properties]]
 == System Properties

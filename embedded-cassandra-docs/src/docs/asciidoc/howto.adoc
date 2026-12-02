@@ -232,4 +232,4 @@ The seed still takes about half a minute to start, but each other node then take
 
 The driver discovers the other nodes from any one of them, so one contact point is enough.
 
-NOTE: Each node is a separate JVM with its own memory, so consider <<configuration-jvm-options,limiting the heap>>.
+NOTE: Each node is a separate JVM with its own memory, so consider <<configuration-heap,limiting the heap>>.

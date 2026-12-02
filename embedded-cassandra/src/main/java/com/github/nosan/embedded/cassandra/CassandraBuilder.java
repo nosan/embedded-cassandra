@@ -57,7 +57,7 @@ import com.github.nosan.embedded.cassandra.commons.web.JdkHttpClient;
  * <li>{@link #addSystemProperty(String, Object) system properties} - passed to the
  * Cassandra JVM as {@code -Dname=value};</li>
  * <li>{@link #addEnvironmentVariable(String, Object) environment variables} - set for the
- * Cassandra process;</li>
+ * Cassandra process, e.g. {@code MAX_HEAP_SIZE} to limit the heap;</li>
  * <li>{@link #addJvmOptions(String...) JVM options} - passed to the Cassandra JVM as
  * is.</li>
  * </ul>
@@ -581,7 +581,7 @@ public class CassandraBuilder {
 	 * Example usage:
 	 * </p>
 	 * <pre>{@code
-	 * builder.jvmOptions(Arrays.asList("-Xmx1024m", "-Xms512m"));
+	 * builder.jvmOptions(Arrays.asList("-XX:+ExitOnOutOfMemoryError", "-Xss512k"));
 	 * }</pre>
 	 * @param jvmOptions a collection of JVM options to set, must not be {@code null} or
 	 * contain {@code null} elements
@@ -606,7 +606,7 @@ public class CassandraBuilder {
 	 * Example usage:
 	 * </p>
 	 * <pre>{@code
-	 * builder.addJvmOptions("-Xmx1024m", "-Xms512m");
+	 * builder.addJvmOptions("-XX:+ExitOnOutOfMemoryError", "-Xss512k");
 	 * }</pre>
 	 * @param jvmOptions the JVM options to add, must not be {@code null} or contain
 	 * {@code null} elements
@@ -629,7 +629,7 @@ public class CassandraBuilder {
 	 * Example usage:
 	 * </p>
 	 * <pre>{@code
-	 * builder.addJvmOptions(Arrays.asList("-Xmx2048m", "-Xms1024m"));
+	 * builder.addJvmOptions(Arrays.asList("-XX:+ExitOnOutOfMemoryError", "-Xss512k"));
 	 * }</pre>
 	 * @param jvmOptions a collection of JVM options to add; must not be {@code null} or
 	 * contain {@code null} elements

@@ -20,8 +20,9 @@ package com.github.nosan.embedded.cassandra;
  * A {@link CassandraBuilderConfigurator} for a single Cassandra node in tests, whose data
  * is deleted when it stops:
  * <ul>
- * <li>a 512 MB heap ({@code -Xms512m -Xmx512m}), instead of one sized from the memory of
- * the machine;</li>
+ * <li>a 512 MB heap ({@code MAX_HEAP_SIZE=512M}), instead of one sized from the memory of
+ * the machine, with a 128 MB young generation ({@code HEAP_NEWSIZE=128M}) for the CMS
+ * collector of Cassandra 4, instead of one sized from its cores;</li>
  * <li>a ring delay of one second ({@code cassandra.ring_delay_ms}), because a single node
  * has no other nodes to wait for;</li>
  * <li>no snapshots before {@code TRUNCATE} and {@code DROP} ({@code auto_snapshot});</li>
@@ -35,7 +36,7 @@ package com.github.nosan.embedded.cassandra;
  *
  * <pre class="code">
  * Cassandra cassandra = new CassandraBuilder().configure(new TestCassandraConfigurator())
- * 	.jvmOptions("-Xms1g", "-Xmx1g")
+ * 	.addEnvironmentVariable("MAX_HEAP_SIZE", "1G")
  * 	.build();
  * </pre>
  * <p>
@@ -52,7 +53,8 @@ public final class TestCassandraConfigurator implements CassandraBuilderConfigur
 
 	@Override
 	public void configure(CassandraBuilder builder) {
-		builder.addJvmOptions("-Xms512m", "-Xmx512m")
+		builder.addEnvironmentVariable("MAX_HEAP_SIZE", "512M")
+			.addEnvironmentVariable("HEAP_NEWSIZE", "128M")
 			.addSystemProperty("cassandra.ring_delay_ms", 1000)
 			.addConfigProperty("auto_snapshot", false)
 			.addSystemProperty("cassandra.unsafesystem", true)

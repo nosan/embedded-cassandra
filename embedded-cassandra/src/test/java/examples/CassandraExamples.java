@@ -142,8 +142,17 @@ public class CassandraExamples {
 
 	private void jvmOptions() {
 		// tag::jvm-options[]
-		new CassandraBuilder().addJvmOptions("-Xmx512m").build();
+		new CassandraBuilder()
+			.addJvmOptions("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=localhost:5005")
+			.startupTimeout(Duration.ofHours(1))
+			.build();
 		// end::jvm-options[]
+	}
+
+	private void heap() {
+		// tag::heap[]
+		new CassandraBuilder().addEnvironmentVariable("MAX_HEAP_SIZE", "512M").build();
+		// end::heap[]
 	}
 
 	private void clientEncryptionOptions() {
@@ -240,7 +249,7 @@ public class CassandraExamples {
 
 	private void configurator() {
 		// tag::configurator[]
-		CassandraBuilderConfigurator smallHeap = (builder) -> builder.addJvmOptions("-Xms256m", "-Xmx512m");
+		CassandraBuilderConfigurator smallHeap = (builder) -> builder.addEnvironmentVariable("MAX_HEAP_SIZE", "512M");
 
 		Cassandra cassandra = new CassandraBuilder().configure(smallHeap).build();
 		// end::configurator[]
@@ -248,7 +257,7 @@ public class CassandraExamples {
 
 	private void configuratorAndThen() {
 		// tag::configurator-and-then[]
-		CassandraBuilderConfigurator smallHeap = (builder) -> builder.addJvmOptions("-Xms256m", "-Xmx512m");
+		CassandraBuilderConfigurator smallHeap = (builder) -> builder.addEnvironmentVariable("MAX_HEAP_SIZE", "512M");
 		CassandraBuilderConfigurator fastStartup = (builder) -> builder.addSystemProperty("cassandra.ring_delay_ms",
 				1000);
 

@@ -48,7 +48,7 @@ A single node can skip most of that wait, and the defaults for tests do; see <<h
 Yes.
 Each one has its own files, so they never share data.
 They do need different ports, so use <<howto-random-ports,random ports>>.
-Each one is also a separate JVM with its own memory, so consider <<configuration-jvm-options,limiting the heap>>.
+Each one is also a separate JVM with its own memory, so consider <<configuration-heap,limiting the heap>>.
 `TestCassandraConfigurator` limits the heap, and `RandomPortsCassandraConfigurator` picks free ports (see
 <<configuration-test-defaults>>).
 

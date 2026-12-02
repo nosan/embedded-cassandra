@@ -32,9 +32,10 @@ class TestCassandraConfiguratorTests {
 
 	@Test
 	void smallHeap() {
-		assertThat(this.builder).extracting("jvmOptions")
-			.asInstanceOf(InstanceOfAssertFactories.ITERABLE)
-			.containsExactly("-Xms512m", "-Xmx512m");
+		assertThat(this.builder).extracting("environmentVariables")
+			.asInstanceOf(InstanceOfAssertFactories.MAP)
+			.containsEntry("MAX_HEAP_SIZE", "512M")
+			.containsEntry("HEAP_NEWSIZE", "128M");
 	}
 
 	@Test

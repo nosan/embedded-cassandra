@@ -88,8 +88,8 @@ authentication, encryption.
 * `configFile(...)` replaces the whole `cassandra.yaml`, if you already have one.
 * `addSystemProperty(...)` passes `-Dname=value` to Cassandra's JVM, for startup flags like
 `cassandra.superuser_setup_delay_ms`.
-* `addJvmOptions(...)` passes JVM options, such as `-Xmx512m`.
-* `addEnvironmentVariable(...)` sets environment variables, such as `JAVA_HOME`.
+* `addJvmOptions(...)` passes JVM options, such as a debugger agent.
+* `addEnvironmentVariable(...)` sets environment variables, such as `JAVA_HOME`, or `MAX_HEAP_SIZE` to limit the heap.
 
 If the same setting is in two places, Cassandra decides which wins.
 For example, the `cassandra.native_transport_port` system property beats `native_transport_port` in `cassandra.yaml`.

@@ -52,7 +52,7 @@ class UsageIntegrationTests {
 	@Test
 	void usesDefaults(Cassandra cassandra) {
 		Settings settings = cassandra.getSettings();
-		assertThat(settings.getJvmOptions()).contains("-Xmx512m");
+		assertThat(settings.getEnvironmentVariables()).containsEntry("MAX_HEAP_SIZE", "512M");
 	}
 
 	// tag::usage[]
