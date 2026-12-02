@@ -100,6 +100,8 @@ class DefaultCassandra implements Cassandra {
 		log.info("Starting Cassandra '{}' (version {}) in '{}'", this.name, this.version, this.workingDirectory);
 		long start = System.nanoTime();
 		init();
+		// the shutdown hook may clear this.database before start() returns
+		CassandraDatabase database = this.database;
 		doStart();
 		await();
 		if (log.isInfoEnabled()) {
@@ -109,7 +111,6 @@ class DefaultCassandra implements Cassandra {
 		}
 		// if the database process exits on its own (e.g. crashes), clean up; ignore exits
 		// of previous processes
-		CassandraDatabase database = this.database;
 		database.onExit().thenRun(() -> onExit(database));
 	}
 

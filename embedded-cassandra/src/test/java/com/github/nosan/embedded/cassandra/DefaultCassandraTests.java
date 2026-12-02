@@ -17,6 +17,7 @@
 package com.github.nosan.embedded.cassandra;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Arrays;
@@ -150,6 +151,23 @@ class DefaultCassandraTests {
 	}
 
 	@Test
+	void shutdownHookStopsCassandraBeforeStartReturns(@TempDir Path workingDirectory) throws IOException {
+		CassandraDatabase database = mockDatabase(workingDirectory);
+		DefaultCassandra cassandra = new DefaultCassandra("test", Version.parse("5.0.9"), workingDirectory, true,
+				(directory, version) -> {
+				}, WorkingDirectoryDestroyer.doNothing(), Duration.ofSeconds(10), Collections.emptySet(),
+				(directory) -> database, LoggerFactory.getLogger(DefaultCassandraTests.class));
+		// the settings are read once Cassandra has started, just before start() returns
+		when(database.getEnvironmentVariables()).thenAnswer((invocation) -> {
+			getShutdownHook(cassandra).run();
+			return Collections.emptyMap();
+		});
+		cassandra.start();
+		verify(database).stop();
+		assertThat(cassandra.isRunning()).isFalse();
+	}
+
+	@Test
 	void destroyWorkingDirectoryOnStop(@TempDir Path workingDirectory) throws IOException {
 		WorkingDirectoryDestroyer destroyer = mock(WorkingDirectoryDestroyer.class);
 		Cassandra cassandra = createCassandra(workingDirectory, destroyer, mockDatabase(workingDirectory));
@@ -253,6 +271,12 @@ class DefaultCassandraTests {
 			return null;
 		}).when(output).attach(any());
 		return output;
+	}
+
+	private static Thread getShutdownHook(DefaultCassandra cassandra) throws ReflectiveOperationException {
+		Field field = DefaultCassandra.class.getDeclaredField("shutdownHookThread");
+		field.setAccessible(true);
+		return (Thread) field.get(cassandra);
 	}
 
 	@SuppressWarnings("unchecked")
