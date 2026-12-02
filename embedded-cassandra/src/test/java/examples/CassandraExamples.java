@@ -20,7 +20,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
@@ -76,7 +75,7 @@ public class CassandraExamples {
 
 	private void workingDirectory() {
 		// tag::working-directory[]
-		new CassandraBuilder().workingDirectory(() -> Files.createTempDirectory("apache-cassandra-")).build();
+		new CassandraBuilder().workingDirectory(() -> Paths.get("target/cassandra")).build();
 		// end::working-directory[]
 	}
 
@@ -280,8 +279,8 @@ public class CassandraExamples {
 	private void proxy() {
 		// tag::proxy[]
 		new CassandraBuilder()
-			.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(
-					new WebCassandraDirectoryProvider(new JdkHttpClient(Proxy.NO_PROXY))))
+			.workingDirectoryInitializer(new DefaultWorkingDirectoryInitializer(new WebCassandraDirectoryProvider(
+					new JdkHttpClient(new Proxy(Proxy.Type.HTTP, new InetSocketAddress("proxy.example.com", 8080))))))
 			.build();
 		// end::proxy[]
 	}
@@ -321,7 +320,7 @@ public class CassandraExamples {
 
 	private void shutdownHook() {
 		// tag::shutdown-hook[]
-		new CassandraBuilder().registerShutdownHook(true).build();
+		new CassandraBuilder().registerShutdownHook(false).build();
 		// end::shutdown-hook[]
 	}
 
