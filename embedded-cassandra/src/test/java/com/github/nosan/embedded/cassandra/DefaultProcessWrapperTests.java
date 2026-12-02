@@ -191,4 +191,21 @@ class DefaultProcessWrapperTests {
 		}
 	}
 
+	@Test
+	@Timeout(10)
+	void failingConsumerDoesNotStopReading() throws InterruptedException {
+		Process mock = mock(Process.class);
+		when(mock.getInputStream())
+			.thenReturn(new ByteArrayInputStream("first\nsecond\n".getBytes(StandardCharsets.UTF_8)));
+		when(mock.getErrorStream()).thenReturn(InputStream.nullInputStream());
+		DefaultProcessWrapper process = new DefaultProcessWrapper("mock", mock);
+		List<String> lines = new CopyOnWriteArrayList<>();
+		process.getStdOut().attach((line) -> {
+			lines.add(line);
+			throw new IllegalStateException(line);
+		});
+		((Thread) process.getStdOut()).join();
+		assertThat(lines).containsExactly("first", "second");
+	}
+
 }

@@ -170,7 +170,7 @@ final class DefaultProcessWrapper implements ProcessWrapper {
 				String line;
 				while ((line = readLine(bufferedReader)) != null) {
 					for (Consumer<? super String> consumer : this.consumers) {
-						consumer.accept(line);
+						accept(consumer, line);
 					}
 				}
 			}
@@ -194,6 +194,16 @@ final class DefaultProcessWrapper implements ProcessWrapper {
 		private void doStart() {
 			if (this.started.compareAndSet(false, true)) {
 				start();
+			}
+		}
+
+		private void accept(Consumer<? super String> consumer, String line) {
+			try {
+				consumer.accept(line);
+			}
+			catch (Exception ex) {
+				// keep reading, or the process blocks on a full pipe
+				log.error("Unexpected error while handling a line in thread '{}'", getName(), ex);
 			}
 		}
 
