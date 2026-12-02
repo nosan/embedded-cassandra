@@ -403,7 +403,7 @@ class DefaultCassandraDatabaseFactoryTests {
 		initWorkingDir(workingDirectory);
 		this.configProperties.put("a.", true);
 		assertThatThrownBy(() -> create(Version.parse("4.0"), workingDirectory))
-			.hasStackTraceContaining("Config property must not be empty");
+			.hasStackTraceContaining("Config property: 'a.' is invalid");
 	}
 
 	@Test

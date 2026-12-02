@@ -27,6 +27,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 /**
  * Tests for {@link ConfigPropertiesMergeConfigurationProcessor}.
@@ -63,6 +64,30 @@ class ConfigPropertiesMergeConfigurationProcessorTests {
 			.process(configuration);
 		assertThat(result.getConfigProperties()).isEqualTo(Map.of("a", Map.of("b", Map.of("c", 1))));
 		assertThat(configuration.getConfigProperties()).isEmpty();
+	}
+
+	@Test
+	void nestedPropertyOfTopLevelValueIsRejected() {
+		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("num_tokens", 16),
+				Collections.emptyMap());
+		assertThatIllegalArgumentException().isThrownBy(() -> process(configuration, Map.of("num_tokens.x", 1)))
+			.withMessageContaining("Property: 'num_tokens' has a type: 'java.lang.Integer'");
+	}
+
+	@Test
+	void nestedPropertyOfDeepValueIsRejected() {
+		CassandraConfiguration configuration = new CassandraConfiguration(Map.of("x", Map.of("y", Map.of("z", 5))),
+				Collections.emptyMap());
+		assertThatIllegalArgumentException().isThrownBy(() -> process(configuration, Map.of("x.y.z.w", 1)))
+			.withMessageContaining("Property: 'x.y.z' has a type: 'java.lang.Integer'");
+	}
+
+	@Test
+	void trailingDotIsInvalid() {
+		CassandraConfiguration configuration = new CassandraConfiguration(Collections.emptyMap(),
+				Collections.emptyMap());
+		assertThatIllegalArgumentException().isThrownBy(() -> process(configuration, Map.of("a.b.", 1)))
+			.withMessage("Config property: 'a.b.' is invalid");
 	}
 
 	@Test

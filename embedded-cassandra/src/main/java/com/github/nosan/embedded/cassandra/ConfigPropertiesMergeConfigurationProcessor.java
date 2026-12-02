@@ -74,21 +74,23 @@ final class ConfigPropertiesMergeConfigurationProcessor implements CassandraConf
 	 * {@code value} is {@code null}).
 	 * @param target the properties to start from (not modified)
 	 * @param fullName the full property name, used in error messages
-	 * @param parentName the name of the parent property, used in error messages
+	 * @param parentPath the keys of the parent properties joined with dots, or
+	 * {@code null} for a top-level property, used in error messages
 	 * @param name the (possibly dotted) property name relative to {@code target}
 	 * @param value the property value
 	 * @return a new map containing the property
 	 */
 	@SuppressWarnings("unchecked")
-	private Map<String, Object> withProperty(Map<String, Object> target, String fullName, String parentName,
+	private Map<String, Object> withProperty(Map<String, Object> target, String fullName, String parentPath,
 			String name, Object value) {
 		PropertyName propertyName = new PropertyName(name);
 		String key = propertyName.getKey();
 		if (key.isEmpty()) {
-			throw new IllegalArgumentException(
-					propertyName.hasNested() ? String.format("Config property: '%s' is invalid", fullName)
-							: "Config property must not be empty");
+			throw new IllegalArgumentException((propertyName.hasNested() || parentPath != null)
+					? String.format("Config property: '%s' is invalid", fullName)
+					: "Config property must not be empty");
 		}
+		String path = (parentPath != null) ? parentPath + "." + key : key;
 		Object existing = target.get(key);
 		Map<String, Object> result = new LinkedHashMap<>(target);
 		if (propertyName.hasNested()) {
@@ -102,12 +104,12 @@ final class ConfigPropertiesMergeConfigurationProcessor implements CassandraConf
 					return result;
 				}
 				throw new IllegalArgumentException(String.format(
-						"Config property: '%s: %s'" + " cannot be set. Property: '%s.%s' has a type: '%s'"
+						"Config property: '%s: %s'" + " cannot be set. Property: '%s' has a type: '%s'"
 								+ " and it cannot have nested properties.",
-						fullName, value, parentName, key, existing.getClass().getCanonicalName()));
+						fullName, value, path, existing.getClass().getCanonicalName()));
 			}
 			Map<String, Object> parent = (existing != null) ? (Map<String, Object>) existing : Collections.emptyMap();
-			result.put(key, withProperty(parent, fullName, key, propertyName.getNested(), value));
+			result.put(key, withProperty(parent, fullName, path, propertyName.getNested(), value));
 			return result;
 		}
 		if (value == null) {
@@ -158,25 +160,32 @@ final class ConfigPropertiesMergeConfigurationProcessor implements CassandraConf
 		private final String nested;
 
 		PropertyName(String name) {
-			String unescaped = name;
-			int index = -1;
-			// find the first unescaped '.', unescaping the backslashes in front of every
-			// '.' visited along the way
-			while ((index = unescaped.indexOf('.', index + 1)) != -1) {
-				int backslashes = countPrecedingBackslashes(unescaped, index);
-				String prefix = unescaped.substring(index - backslashes, index).replace("\\\\", "\\");
-				unescaped = unescaped.substring(0, index - backslashes) + prefix + unescaped.substring(index);
-				index -= (backslashes / 2);
-				if (backslashes % 2 == 0) {
-					break;
+			StringBuilder key = new StringBuilder();
+			int backslashes = 0;
+			for (int i = 0; i < name.length(); i++) {
+				char c = name.charAt(i);
+				if (c == '\\') {
+					backslashes++;
+					continue;
 				}
-				// odd number of backslashes: the '.' is escaped; drop the escaping
-				// backslash and keep looking
-				unescaped = unescaped.substring(0, index - 1) + unescaped.substring(index);
-				index--;
+				if (c != '.') {
+					key.append("\\".repeat(backslashes)).append(c);
+					backslashes = 0;
+					continue;
+				}
+				// before a '.', each pair of backslashes is one backslash, and an odd one
+				// escapes the '.'
+				key.append("\\".repeat(backslashes / 2));
+				if (backslashes % 2 == 0) {
+					this.key = key.toString();
+					this.nested = name.substring(i + 1);
+					return;
+				}
+				key.append('.');
+				backslashes = 0;
 			}
-			this.key = (index != -1) ? unescaped.substring(0, index) : unescaped;
-			this.nested = (index != -1) ? unescaped.substring(index + 1) : null;
+			this.key = key.append("\\".repeat(backslashes)).toString();
+			this.nested = null;
 		}
 
 		String getKey() {
@@ -189,14 +198,6 @@ final class ConfigPropertiesMergeConfigurationProcessor implements CassandraConf
 
 		boolean hasNested() {
 			return this.nested != null;
-		}
-
-		private int countPrecedingBackslashes(String name, int index) {
-			int backslashes = 0;
-			for (int i = index - 1; i >= 0 && name.charAt(i) == '\\'; i--) {
-				backslashes++;
-			}
-			return backslashes;
 		}
 
 	}
