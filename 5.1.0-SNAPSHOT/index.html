@@ -739,7 +739,7 @@ pre.rouge {
 <div class="details">
 <span id="author" class="author">Dmytro Nosan</span><br>
 <span id="revnumber">version 5.1.0-SNAPSHOT,</span>
-<span id="revdate">2026-12-02T09:48:45Z</span>
+<span id="revdate">2026-12-02T10:54:59Z</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -786,7 +786,11 @@ pre.rouge {
 <li><a href="#configuration-test-defaults">4.1. Defaults for Tests</a></li>
 <li><a href="#configuration-version">4.2. Version</a></li>
 <li><a href="#configuration-config-properties">4.3. Config Properties</a></li>
-<li><a href="#configuration-jvm-options">4.4. JVM Options</a></li>
+<li><a href="#configuration-jvm-options">4.4. JVM Options</a>
+<ul class="sectlevel3">
+<li><a href="#configuration-heap">4.4.1. Heap</a></li>
+</ul>
+</li>
 <li><a href="#configuration-system-properties">4.5. System Properties</a></li>
 <li><a href="#configuration-environment-variables">4.6. Environment Variables</a></li>
 <li><a href="#configuration-startup-timeout">4.7. Startup Timeout</a></li>
@@ -1800,7 +1804,7 @@ The seed still takes about half a minute to start, but each other node then take
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-Each node is a separate JVM with its own memory, so consider <a href="#configuration-jvm-options">limiting the heap</a>.
+Each node is a separate JVM with its own memory, so consider <a href="#configuration-heap">limiting the heap</a>.
 </td>
 </tr>
 </table>
@@ -1842,9 +1846,10 @@ This section describes what they set.</p>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A 512 MB heap: <code>-Xms512m -Xmx512m</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A 512 MB heap: the <code>MAX_HEAP_SIZE</code> and <code>HEAP_NEWSIZE</code> environment variables are <code>512M</code> and <code>128M</code>.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">By default, Cassandra sizes its heap from the machine&#8217;s memory, so a few instances can use up the memory of a CI
-machine. See <a href="#configuration-jvm-options">JVM Options</a>.</p></td>
+machine. <code>HEAP_NEWSIZE</code> is for Cassandra 4, which needs both; Cassandra 5 and later ignore it, with a warning. See
+<a href="#configuration-heap">Heap</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The <code>cassandra.ring_delay_ms</code> system property is <code>1000</code>.</p></td>
@@ -1873,7 +1878,11 @@ Then several Cassandras never clash, e.g., the ones of builds that run at the sa
 <div class="ulist">
 <ul>
 <li>
-<p>another heap: <code>jvmOptions("-Xms1g", "-Xmx1g")</code>, which replaces the heap options of <code>TestCassandraConfigurator</code>;</p>
+<p>another heap: <code>addEnvironmentVariable("MAX_HEAP_SIZE", "1G")</code>;</p>
+</li>
+<li>
+<p>the heap Cassandra calculates itself: <code>addEnvironmentVariable("MAX_HEAP_SIZE", null)</code>, and the same for
+<code>HEAP_NEWSIZE</code>, because <code>null</code> removes a variable;</p>
 </li>
 <li>
 <p>a fixed client port despite <code>RandomPortsCassandraConfigurator</code>: <code>addConfigProperty("native_transport_port", 9042)</code>.</p>
@@ -1981,18 +1990,47 @@ Above, <code>client_encryption_options.enabled</code> changes only <code>enabled
 <div class="sect2">
 <h3 id="configuration-jvm-options"><a class="anchor" href="#configuration-jvm-options"></a>4.4. JVM Options</h3>
 <div class="paragraph">
-<p>Options for Cassandra&#8217;s JVM: memory, garbage collection, debugging.</p>
+<p>Options for Cassandra&#8217;s JVM, e.g., to attach a debugger:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addJvmOptions</span><span class="o">(</span><span class="s">"-Xmx512m"</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">()</span>
+    <span class="o">.</span><span class="na">addJvmOptions</span><span class="o">(</span><span class="s">"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=localhost:5005"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">startupTimeout</span><span class="o">(</span><span class="nc">Duration</span><span class="o">.</span><span class="na">ofHours</span><span class="o">(</span><span class="mi">1</span><span class="o">))</span>
+    <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>The longer startup timeout is for breakpoints: while one holds Cassandra during its startup, the timeout keeps running,
+and once it&#8217;s over, <code>start()</code> gives up and stops Cassandra (see <a href="#configuration-startup-timeout">Startup Timeout</a>).</p>
+</div>
+<div class="sect3">
+<h4 id="configuration-heap"><a class="anchor" href="#configuration-heap"></a>4.4.1. Heap</h4>
 <div class="paragraph">
 <p>By default, Cassandra sizes its heap from the machine&#8217;s memory, e.g., about 8 GB on a CI machine with 16 GB, which is
 often too much for tests and CI, so it&#8217;s worth setting a limit.
 Several instances, e.g., the ones that tests run at the same time, can otherwise use up all the memory of the machine,
 which then stalls instead of failing.</p>
+</div>
+<div class="paragraph">
+<p>Set the limit with the <code>MAX_HEAP_SIZE</code> environment variable, which Cassandra&#8217;s start script then uses instead of its
+own calculation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">addEnvironmentVariable</span><span class="o">(</span><span class="s">"MAX_HEAP_SIZE"</span><span class="o">,</span> <span class="s">"512M"</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Cassandra 4 needs <code>HEAP_NEWSIZE</code> as well, e.g., a quarter of the heap, for the young generation of its CMS collector,
+and doesn&#8217;t start with only one of the two.
+Cassandra 5 and later use G1, which sizes the young generation itself, so they ignore <code>HEAP_NEWSIZE</code>, with a warning.</p>
+</div>
+<div class="paragraph">
+<p>Don&#8217;t use the <code>-Xmx</code> JVM option instead.
+The start script still adds the heap options it calculated, so the JVM doesn&#8217;t start when that <code>-Xms</code> is larger than
+your <code>-Xmx</code>, and on Cassandra 4 the calculated young generation can take up almost all of the heap.</p>
+</div>
 </div>
 </div>
 <div class="sect2">
@@ -2009,6 +2047,9 @@ Don&#8217;t add the <code>-D</code> yourself.</p>
     <span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.jmx.local.port"</span><span class="o">,</span> <span class="mi">7199</span><span class="o">)</span>
     <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>A <code>null</code> value removes a property added before, e.g., by a configurator.</p>
 </div>
 </div>
 <div class="sect2">
@@ -2034,6 +2075,14 @@ If you don&#8217;t set <code>JAVA_HOME</code>, Cassandra runs on the same JDK as
 </tr>
 </table>
 </div>
+<div class="paragraph">
+<p><code>CASSANDRA_HOME</code>, <code>CASSANDRA_CONF</code>, <code>CASSANDRA_INCLUDE</code> and <code>CASSANDRA_LOG_DIR</code> aren&#8217;t passed on from your
+environment, e.g., from a Cassandra installed on the machine, so Cassandra runs from its working directory.
+Set them with <code>addEnvironmentVariable(&#8230;&#8203;)</code> if you need them.</p>
+</div>
+<div class="paragraph">
+<p>A <code>null</code> value removes a variable added before, e.g., by a configurator.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="configuration-startup-timeout"><a class="anchor" href="#configuration-startup-timeout"></a>4.7. Startup Timeout</h3>
@@ -2055,7 +2104,7 @@ On a slow or busy CI machine, you may need more:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="nc">CassandraBuilderConfigurator</span> <span class="n">smallHeap</span> <span class="o">=</span> <span class="o">(</span><span class="n">builder</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">builder</span><span class="o">.</span><span class="na">addJvmOptions</span><span class="o">(</span><span class="s">"-Xms256m"</span><span class="o">,</span> <span class="s">"-Xmx512m"</span><span class="o">);</span>
+<pre class="rouge highlight"><code data-lang="java"><span class="nc">CassandraBuilderConfigurator</span> <span class="n">smallHeap</span> <span class="o">=</span> <span class="o">(</span><span class="n">builder</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">builder</span><span class="o">.</span><span class="na">addEnvironmentVariable</span><span class="o">(</span><span class="s">"MAX_HEAP_SIZE"</span><span class="o">,</span> <span class="s">"512M"</span><span class="o">);</span>
 
 <span class="nc">Cassandra</span> <span class="n">cassandra</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">CassandraBuilder</span><span class="o">().</span><span class="na">configure</span><span class="o">(</span><span class="n">smallHeap</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
@@ -2066,7 +2115,7 @@ They are applied in order, so a later one can override what an earlier one sets:
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="nc">CassandraBuilderConfigurator</span> <span class="n">smallHeap</span> <span class="o">=</span> <span class="o">(</span><span class="n">builder</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">builder</span><span class="o">.</span><span class="na">addJvmOptions</span><span class="o">(</span><span class="s">"-Xms256m"</span><span class="o">,</span> <span class="s">"-Xmx512m"</span><span class="o">);</span>
+<pre class="rouge highlight"><code data-lang="java"><span class="nc">CassandraBuilderConfigurator</span> <span class="n">smallHeap</span> <span class="o">=</span> <span class="o">(</span><span class="n">builder</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">builder</span><span class="o">.</span><span class="na">addEnvironmentVariable</span><span class="o">(</span><span class="s">"MAX_HEAP_SIZE"</span><span class="o">,</span> <span class="s">"512M"</span><span class="o">);</span>
 <span class="nc">CassandraBuilderConfigurator</span> <span class="n">fastStartup</span> <span class="o">=</span> <span class="o">(</span><span class="n">builder</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">builder</span><span class="o">.</span><span class="na">addSystemProperty</span><span class="o">(</span><span class="s">"cassandra.ring_delay_ms"</span><span class="o">,</span>
         <span class="mi">1000</span><span class="o">);</span>
 
@@ -2359,7 +2408,7 @@ A single node can skip most of that wait, and the defaults for tests do; see <a 
 <p>Yes.
 Each one has its own files, so they never share data.
 They do need different ports, so use <a href="#howto-random-ports">random ports</a>.
-Each one is also a separate JVM with its own memory, so consider <a href="#configuration-jvm-options">limiting the heap</a>.
+Each one is also a separate JVM with its own memory, so consider <a href="#configuration-heap">limiting the heap</a>.
 <code>TestCassandraConfigurator</code> limits the heap, and <code>RandomPortsCassandraConfigurator</code> picks free ports (see
 <a href="#configuration-test-defaults">Defaults for Tests</a>).</p>
 </div>
@@ -2549,10 +2598,10 @@ authentication, encryption.</p>
 <code>cassandra.superuser_setup_delay_ms</code>.</p>
 </li>
 <li>
-<p><code>addJvmOptions(&#8230;&#8203;)</code> passes JVM options, such as <code>-Xmx512m</code>.</p>
+<p><code>addJvmOptions(&#8230;&#8203;)</code> passes JVM options, such as a debugger agent.</p>
 </li>
 <li>
-<p><code>addEnvironmentVariable(&#8230;&#8203;)</code> sets environment variables, such as <code>JAVA_HOME</code>.</p>
+<p><code>addEnvironmentVariable(&#8230;&#8203;)</code> sets environment variables, such as <code>JAVA_HOME</code>, or <code>MAX_HEAP_SIZE</code> to limit the heap.</p>
 </li>
 </ul>
 </div>
@@ -2609,7 +2658,7 @@ See <a href="#howto-cql">Run CQL Scripts</a>.</p>
 <div id="footer">
 <div id="footer-text">
 Version 5.1.0-SNAPSHOT<br>
-Last updated 2026-12-02 09:48:28 UTC
+Last updated 2026-12-02 10:54:53 UTC
 </div>
 </div>
 </body>
