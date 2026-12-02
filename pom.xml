@@ -44,7 +44,7 @@
     </scm>
 
     <properties>
-        <revision>5.1.0-SNAPSHOT</revision>
+        <revision>5.1.1-SNAPSHOT</revision>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>11</java.version>
