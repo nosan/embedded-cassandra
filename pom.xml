@@ -48,7 +48,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>11</java.version>
-        <junit5.version>5.14.5</junit5.version>
+        <junit5.version>6.1.3</junit5.version>
         <checkstyle.version>10.26.1</checkstyle.version>
         <cassandra-java-driver-core.version>4.19.4</cassandra-java-driver-core.version>
         <assertj.version>3.27.7</assertj.version>
