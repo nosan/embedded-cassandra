@@ -90,7 +90,7 @@ class UnixCassandraDatabase extends AbstractCassandraDatabase {
 
 	void configureEnvironment(Map<String, String> environment) {
 		// inherited ones would point Cassandra at another installation
-		environment.keySet().removeAll(CASSANDRA_DIRECTORIES);
+		CASSANDRA_DIRECTORIES.forEach(environment.keySet()::remove);
 		environment.putAll(getEnvironmentVariables());
 	}
 
