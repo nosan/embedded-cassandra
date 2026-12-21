@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "org.apache.maven:apache-maven"
+        versions: [ ">= 3.10" ]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
