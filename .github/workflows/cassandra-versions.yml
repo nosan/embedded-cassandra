@@ -1,0 +1,62 @@
+name: Cassandra Versions
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Update Cassandra Versions
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 10
+    steps:
+      - name: Check Out Code
+        uses: actions/checkout@v7
+      - name: Update Versions
+        id: versions
+        env:
+          TESTS: 'embedded-cassandra/src/test/java/com/github/nosan/embedded/cassandra/CassandraVersionsIntegrationTests.java'
+          FILES: >-
+            embedded-cassandra/src/main/java/com/github/nosan/embedded/cassandra/CassandraBuilder.java
+            embedded-cassandra/src/test/java/com/github/nosan/embedded/cassandra/CassandraVersionsIntegrationTests.java
+            embedded-cassandra/src/test/java/examples/CassandraExamples.java
+            embedded-cassandra-docs/src/docs/asciidoc/concepts.adoc
+            embedded-cassandra-docs/src/docs/asciidoc/configuration.adoc
+            embedded-cassandra-docs/src/docs/asciidoc/faq.adoc
+        run: |
+          RELEASES=$(curl -fsSL https://downloads.apache.org/cassandra/ | grep -oE 'href="[0-9]+\.[0-9]+\.[0-9]+/"' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          UPDATED=()
+          CHANGES=()
+          for CURRENT in $(grep -oE '"[0-9]+\.[0-9]+\.[0-9]+"' "$TESTS" | tr -d '"'); do
+            PATTERN=$(echo "$CURRENT" | sed 's/\./\\./g')
+            LATEST=$( { printf '%s\n' $RELEASES; echo "$CURRENT"; } | grep -E "^${PATTERN%\\.*}\.[0-9]+$" | sort -V | tail -1)
+            if [ "$LATEST" != "$CURRENT" ]; then
+              sed -i "s/\b$PATTERN\b/$LATEST/g" $FILES
+              UPDATED+=("$LATEST")
+              CHANGES+=("- $CURRENT → $LATEST ([changes](https://github.com/apache/cassandra/blob/cassandra-$LATEST/CHANGES.txt))")
+            fi
+          done
+          echo "versions=$(IFS=,; echo "${UPDATED[*]}" | sed 's/,/, /g')" >> "$GITHUB_OUTPUT"
+          {
+            echo 'changes<<EOF'
+            printf '%s\n' "${CHANGES[@]}"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+          git diff --stat
+      - name: Create Pull Request
+        if: ${{ steps.versions.outputs.versions != '' }}
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.RELEASE_TOKEN }}
+          branch: cassandra-versions
+          delete-branch: true
+          commit-message: Upgrade to Apache Cassandra ${{ steps.versions.outputs.versions }}
+          title: Upgrade to Apache Cassandra ${{ steps.versions.outputs.versions }}
+          body: |
+            New Apache Cassandra releases:
+
+            ${{ steps.versions.outputs.changes }}
